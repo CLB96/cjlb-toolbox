@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useState } from 'react'
 import { Button } from '../../../ui/Button'
 import { toast } from '../../../ui/toastStore'
@@ -77,7 +78,7 @@ export function EditRow({ task, span, width, parents }: Props) {
             </select>
           </label>
           <label>
-            💬
+            <Icon name="comment" inline />
             <input
               className="gt-input gt-edit-inline__comment"
               type="text"

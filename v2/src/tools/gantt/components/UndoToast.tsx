@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { STATIC_TEXTS, type Lang } from '../i18n'
 
 export interface PendingUndo {
@@ -20,7 +21,7 @@ export function UndoToast({ pending, lang, onUndo }: Props) {
     <div className="glass toast gt-undo-toast" role="status">
       <span>{pending.message}</span>
       <button type="button" className="gt-undo-toast__btn" onClick={onUndo}>
-        {`${STATIC_TEXTS.undo[lang]} ↩`}
+        {STATIC_TEXTS.undo[lang]}<Icon name="undo" inline />
       </button>
     </div>
   )

@@ -108,6 +108,12 @@ export function pieArcs(pie: PieData): ArcSegment[] {
   PIE_ORDER.forEach((key) => {
     const v = pie.counts[key]
     if (!v) return
+    // Una sola categoría: anillo completo, centrado y sin el corte ni el desplazamiento del seleccionado
+    if (v === pie.total) {
+      const ring = `M${cx},${cy - R} A${R},${R} 0 1 1 ${cx},${cy + R} A${R},${R} 0 1 1 ${cx},${cy - R} Z M${cx},${cy - ri} A${ri},${ri} 0 1 0 ${cx},${cy + ri} A${ri},${ri} 0 1 0 ${cx},${cy - ri} Z`
+      out.push({ key, d: ring })
+      return
+    }
     const angle = (v / pie.total) * Math.PI * 2
     out.push({ key, d: arc(sa + GAP, sa + angle - GAP, pie.sel === key) })
     sa += angle

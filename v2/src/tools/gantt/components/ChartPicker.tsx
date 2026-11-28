@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../../../ui/Button'
 import { Dialog } from '../../../ui/Dialog'
@@ -75,8 +76,8 @@ export function ChartPicker({ disabled }: { disabled: boolean }) {
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
       >
-        <span aria-hidden="true">📊</span> <span className="gt-picker__name">{active.name}</span>
-        <small>· {charts.length}/{MAX_CHARTS}</small> <span aria-hidden="true">▾</span>
+        <Icon name="chart" inline /><span className="gt-picker__name">{active.name}</span>
+        <small>· {charts.length}/{MAX_CHARTS}</small><Icon name="chevd" inline />
       </button>
       {open && (
         <div className="gt-pop glass glass--dense" role="menu">
@@ -92,7 +93,7 @@ export function ChartPicker({ disabled }: { disabled: boolean }) {
                   setOpen(false)
                 }}
               >
-                <span className="gt-pop__check" aria-hidden="true">{c.id === activeId ? '✓' : ''}</span>
+                <span className="gt-pop__check" aria-hidden="true">{c.id === activeId ? <Icon name="check" /> : null}</span>
                 <span className="gt-pop__label">{c.name}</span>
                 <em>{t('taskCount', c.count)}</em>
               </button>
@@ -103,7 +104,7 @@ export function ChartPicker({ disabled }: { disabled: boolean }) {
                 aria-label={`${t('chartsRename')} ${c.name}`}
                 onClick={() => openDialog({ mode: 'rename', id: c.id, name: c.name })}
               >
-                ✎
+                <Icon name="edit" />
               </button>
               <button
                 type="button"
@@ -112,7 +113,7 @@ export function ChartPicker({ disabled }: { disabled: boolean }) {
                 aria-label={`${t('chartsDelete')} ${c.name}`}
                 onClick={() => remove(c.id, c.name)}
               >
-                🗑
+                <Icon name="trash" />
               </button>
             </div>
           ))}

@@ -93,9 +93,9 @@ describe('GanttTool', () => {
     await waitFor(() => expect(rows()).toHaveLength(7))
     expect(rowNames()).toEqual(['Proyecto línea 3', '↳ Moldes', '↳ Herramental', '↳ Fixture A', '↳ Fixture B', 'Zeta independiente', 'alfa independiente'])
     const herramental = rows()[2]!
-    fireEvent.click(within(herramental).getByRole('button', { name: '▼' }))
+    fireEvent.click(within(herramental).getByRole('button', { name: /^Plegar/ }))
     expect(rowNames()).not.toContain('↳ Fixture A')
-    fireEvent.click(within(rows()[2]!).getByRole('button', { name: '▶' }))
+    fireEvent.click(within(rows()[2]!).getByRole('button', { name: /^Expandir/ }))
     expect(rowNames()).toContain('↳ Fixture A')
   })
 
@@ -222,7 +222,7 @@ describe('GanttTool', () => {
     fireEvent.mouseUp(document, { clientX: 160 })
     expect(screen.getByText('2026-10-21 → 2026-10-25 · 5d')).toBeInTheDocument()
     expect(screen.getByText('Duración +2d —')).toBeInTheDocument()
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Deshacer ↩' })))
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Deshacer' })))
     expect(screen.getByText('2026-10-21 → 2026-10-23 · 3d')).toBeInTheDocument()
     expect(toasts()).toContain('Deshecho ↩')
   })
@@ -238,7 +238,7 @@ describe('GanttTool', () => {
     expect(screen.getByText('+2 días →')).toBeInTheDocument()
     fireEvent.touchEnd(document, { touches: [], changedTouches: [{ clientX: 114, clientY: 0 }] })
     expect(screen.getByText('2026-10-23 → 2026-10-25 · 3d')).toBeInTheDocument()
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Deshacer ↩' })))
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'Deshacer' })))
     expect(screen.getByText('2026-10-21 → 2026-10-23 · 3d')).toBeInTheDocument()
   })
 

@@ -1,3 +1,5 @@
+import { Icon, type IconName } from '../../../ui/Icon'
+import { IconText } from '../../../ui/IconText'
 import { useGantt, useGanttApi } from '../GanttStoreProvider'
 import { STATIC_TEXTS, useGanttT } from '../i18n'
 import type { Stats } from '../logic/stats'
@@ -9,12 +11,12 @@ export function Overview({ stats }: { stats: Stats }) {
   const api = useGanttApi()
   const open = useGantt((s) => s.prefs.statsOpen)
   const cards = [
-    { chip: t('statOverview'), icon: '📌', value: stats.visible, label: STATIC_TEXTS.visibleTasks[lang], tone: '' },
-    { chip: t('statDoing'), icon: '⚡', value: stats.prog, label: t('statProgLabel'), tone: 'prog' },
-    { chip: t('statDone'), icon: '✅', value: stats.done, label: t('statDoneLabel'), tone: 'done' },
-    { chip: t('statFocus'), icon: '🕓', value: stats.pend, label: t('statPendLabel'), tone: 'pend' },
-    { chip: t('statRisk'), icon: '⛔', value: stats.bloc, label: t('statBlocLabel'), tone: 'bloc' },
-    { chip: t('statLate'), icon: '⏰', value: stats.late, label: t('statLateLabel'), tone: 'late' },
+    { chip: t('statOverview'), icon: 'pin' as IconName, value: stats.visible, label: STATIC_TEXTS.visibleTasks[lang], tone: '' },
+    { chip: t('statDoing'), icon: 'bolt' as IconName, value: stats.prog, label: t('statProgLabel'), tone: 'prog' },
+    { chip: t('statDone'), icon: 'check' as IconName, value: stats.done, label: t('statDoneLabel'), tone: 'done' },
+    { chip: t('statFocus'), icon: 'timer' as IconName, value: stats.pend, label: t('statPendLabel'), tone: 'pend' },
+    { chip: t('statRisk'), icon: 'block' as IconName, value: stats.bloc, label: t('statBlocLabel'), tone: 'bloc' },
+    { chip: t('statLate'), icon: 'alarm' as IconName, value: stats.late, label: t('statLateLabel'), tone: 'late' },
   ]
   return (
     <Panel
@@ -29,7 +31,7 @@ export function Overview({ stats }: { stats: Stats }) {
           <div key={c.chip + c.icon} className="gt-stat">
             <div className="gt-stat__top">
               <span className="gt-stat__chip">{c.chip}</span>
-              <span aria-hidden="true">{c.icon}</span>
+              <span className={`gt-stat__ico${c.tone ? ` gt-tone-${c.tone}` : ''}`}><Icon name={c.icon} /></span>
             </div>
             <div className={`gt-stat__num${c.tone ? ` gt-tone-${c.tone}` : ''}`}>{c.value}</div>
             <div className="gt-stat__label">{c.label}</div>
@@ -48,9 +50,9 @@ export function Overview({ stats }: { stats: Stats }) {
           <div className="gt-progress__fill" style={{ width: `${stats.pct}%` }} />
         </div>
         <div className="gt-pulses">
-          <span className="gt-chip">{t('pulseToday', stats.activeToday)}</span>
-          <span className="gt-chip">{t('pulseNext', stats.upcoming)}</span>
-          <span className="gt-chip">{t('pulseDays', stats.plannedDays)}</span>
+          <span className="gt-chip"><IconText icon="pin" text={t('pulseToday', stats.activeToday)} /></span>
+          <span className="gt-chip"><IconText icon="calendar" text={t('pulseNext', stats.upcoming)} /></span>
+          <span className="gt-chip"><IconText icon="timer" text={t('pulseDays', stats.plannedDays)} /></span>
         </div>
       </div>
     </Panel>

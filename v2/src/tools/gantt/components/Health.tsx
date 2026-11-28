@@ -1,3 +1,4 @@
+import { IconText } from '../../../ui/IconText'
 import { useGantt, useGanttApi } from '../GanttStoreProvider'
 import { translateMap, useGanttT } from '../i18n'
 import { pieArcs, type PieData } from '../logic/stats'
@@ -56,9 +57,9 @@ export function Health({ pie }: { pie: PieData }) {
             <span className="gt-chip">{t('pieOverdue', pie.overdueInSel)}</span>
           </div>
           <div className="gt-pulses gt-pulses--micro">
-            <span className="gt-chip">{t('pieActive', pie.activeCount)}</span>
-            <span className="gt-chip">{t('pieOverdueTotal', pie.overdueCount)}</span>
-            <span className="gt-chip">{t('pieToday', pie.todayCount)}</span>
+            <span className="gt-chip"><IconText icon="target" text={t('pieActive', pie.activeCount)} /></span>
+            <span className="gt-chip"><IconText icon="alert" text={t('pieOverdueTotal', pie.overdueCount)} /></span>
+            <span className="gt-chip"><IconText icon="pin" text={t('pieToday', pie.todayCount)} /></span>
           </div>
         </div>
       </div>

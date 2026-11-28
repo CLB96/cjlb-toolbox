@@ -9,6 +9,7 @@ export type IconName =
   | 'folder' | 'settings' | 'history' | 'upload' | 'pin' | 'timer' | 'down' | 'up' | 'bolt'
   | 'layers' | 'drop' | 'flag' | 'alert' | 'wrench' | 'move' | 'snow'
   | 'file' | 'chart' | 'table' | 'target'
+  | 'copy' | 'comment' | 'block' | 'alarm' | 'calendar' | 'image'
 
 interface Def {
   /** Trazos en el color del texto. */
@@ -73,6 +74,12 @@ const DEFS: Record<IconName, Def> = {
   chart: { main: ['M3 3v16a2 2 0 0 0 2 2h16'], acc: ['M18 17V9', 'M13 17V5', 'M8 17v-3'] },
   table: { main: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'], acc: ['M3 9h18', 'M3 15h18', 'M12 9v12'] },
   target: { main: [], circ: [[12, 12, 10], [12, 12, 6]], dots: [[12, 12]] },
+  copy: { main: ['M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z'], acc: ['M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'] },
+  comment: { main: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], acc: ['M8 9h8', 'M8 13h5'] },
+  block: { main: [], circ: [[12, 12, 10]], acc: ['m4.9 4.9 14.2 14.2'] },
+  alarm: { main: ['M5 3 2 6', 'm22 6-3-3'], circ: [[12, 13, 8]], acc: ['M12 9v4l2 2'] },
+  calendar: { main: ['M8 2v4', 'M16 2v4', 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'], acc: ['M3 10h18'] },
+  image: { main: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'], acc: ['m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21'], dots: [[9, 9]] },
   close: { main: ['M18 6 6 18'], acc: ['m6 6 12 12'] },
   path: { main: [], circ: [[10, 14, 6]], dashedCirc: true, acc: ['M19 3v6', 'M16 6h6'] },
   piece: { main: ['M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z', 'M14 2v6h6'], acc: ['M12 18v-6', 'M9 15h6'] },

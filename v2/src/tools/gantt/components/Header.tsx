@@ -1,3 +1,4 @@
+import { IconText } from '../../../ui/IconText'
 import { SavedIndicator } from '../../../persistence/SavedIndicator'
 import { Button } from '../../../ui/Button'
 import { GlassPanel } from '../../../ui/GlassPanel'
@@ -31,10 +32,10 @@ export function Header({ today, pct, lastSavedAt, disabled, onHistory, onExcel, 
       <SavedIndicator lastSavedAt={lastSavedAt} />
       <div className="gt-head__actions">
         <Button variant="ghost" onClick={onHistory} disabled={disabled}>
-          {t('history')}
+          <IconText icon="history" text={t('history')} />
         </Button>
         <Button variant="ghost" onClick={() => fileRef.current?.click()} disabled={disabled}>
-          {t('importExcel')}
+          <IconText icon="upload" text={t('importExcel')} />
         </Button>
         <input
           ref={fileRef}
@@ -49,10 +50,10 @@ export function Header({ today, pct, lastSavedAt, disabled, onHistory, onExcel, 
           }}
         />
         <ActionButton variant="ghost" onClick={onExcel} disabled={disabled}>
-          {t('menuExportExcel')}
+          <IconText icon="export" text={t('menuExportExcel')} />
         </ActionButton>
         <ActionButton onClick={onPng} disabled={disabled}>
-          {t('menuExportPNG')}
+          <IconText icon="image" text={t('menuExportPNG')} />
         </ActionButton>
       </div>
     </GlassPanel>

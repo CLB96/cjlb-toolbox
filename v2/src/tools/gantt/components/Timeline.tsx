@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { toast } from '../../../ui/toastStore'
@@ -154,8 +155,8 @@ export function Timeline({ view, disabled, onBarCommit }: Props) {
           <td className="gt-task-col" style={colStyle}>
             <div className="gt-task-info" style={{ paddingLeft: 4 + depth * 18 }}>
               {isParent ? (
-                <button type="button" className="gt-action-btn gt-collapse-btn" aria-expanded={!collapsedSet.has(task.id)} onClick={() => api.getState().toggleCollapse(task.id)}>
-                  {collapsedSet.has(task.id) ? '▶' : '▼'}
+                <button type="button" className="gt-action-btn gt-collapse-btn" aria-expanded={!collapsedSet.has(task.id)} aria-label={`${collapsedSet.has(task.id) ? 'Expandir' : 'Plegar'} ${task.name}`} onClick={() => api.getState().toggleCollapse(task.id)}>
+                  <Icon name={collapsedSet.has(task.id) ? 'chevr' : 'chevd'} />
                 </button>
               ) : (
                 <span className="gt-collapse-spacer" />
@@ -178,10 +179,10 @@ export function Timeline({ view, disabled, onBarCommit }: Props) {
                 </span>
               )}
               <button type="button" className="gt-action-btn" aria-label={`✎ ${task.name}`} disabled={disabled} onClick={() => api.getState().setEditing(task.id)}>
-                ✎
+                <Icon name="edit" />
               </button>
               <button type="button" className="gt-action-btn" aria-label={`⧉ ${task.name}`} disabled={disabled} onClick={() => duplicate(task.id)}>
-                ⧉
+                <Icon name="copy" />
               </button>
               <div className="gt-task-main">
                 <span className="gt-task-name" title={task.name}>
@@ -192,13 +193,13 @@ export function Timeline({ view, disabled, onBarCommit }: Props) {
               </div>
               {task.comment && (
                 <span className="gt-comment" title={task.comment} aria-label={STATIC_TEXTS.commentAria + task.comment}>
-                  💬
+                  <Icon name="comment" />
                 </span>
               )}
               {overdue && <span className="gt-badge gt-badge--over">{t('statusOver')}</span>}
               <span className={`gt-badge gt-badge--${status}`}>{t(STATUS_KEY[status])}</span>
               <button type="button" className="gt-action-btn gt-del-btn" aria-label={`× ${task.name}`} disabled={disabled} onClick={() => remove(task.id)}>
-                ×
+                <Icon name="close" />
               </button>
             </div>
           </td>

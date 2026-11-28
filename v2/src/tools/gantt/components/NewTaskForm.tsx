@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useState } from 'react'
 import { toast } from '../../../ui/toastStore'
 import { useGantt, useGanttApi } from '../GanttStoreProvider'
@@ -95,7 +96,7 @@ export function NewTaskForm({ today, parents, disabled }: Props) {
         </div>
         <div className="gt-row gt-row--comment">
           <span className="gt-comment-icon" title="Comentario" aria-hidden="true">
-            💬
+            <Icon name="comment" />
           </span>
           <input
             className="gt-input"
