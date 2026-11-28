@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '../../../ui/Button'
+import { ElasticSlider } from '../../../ui/ElasticSlider'
 import { Marker } from '../../../ui/Marker'
 import { toast } from '../../../ui/toastStore'
 import { useCapa, useCapaApi } from '../CapaflowStoreProvider'
@@ -91,7 +92,7 @@ export function PlanSection({ onExport }: { onExport: () => unknown }) {
         <>
           <div className="cf-photo-bar">
             <label htmlFor={sliderId} className="cf-muted">{t('v2.markerSize')}</label>
-            <input id={sliderId} type="range" min={MARKER_MIN} max={MARKER_MAX} step={2} value={markerSize} onChange={(e) => api.getState().setMarkerSize(parseInt(e.target.value, 10))} />
+            <ElasticSlider id={sliderId} min={MARKER_MIN} max={MARKER_MAX} step={2} value={markerSize} onChange={(e) => api.getState().setMarkerSize(parseInt(e.target.value, 10))} />
             <span className="cf-muted">{`${markerSize}px`}</span>
             {photoName && <strong className="cf-file">{photoName}</strong>}
             <Button variant="ghost" aria-pressed={!fit} onClick={() => api.getState().setPhotoFit(!fit)}>{t('v2.realSize')}</Button>
