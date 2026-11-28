@@ -16,10 +16,10 @@ select.ff__control option { background: var(--glass-solid, #1d1238); color: var(
 
 /* contorno con hueco: legend vacía en reposo, del ancho de la etiqueta al flotar */
 .ff__outline {
-  position: absolute; inset: -5px 0 0; margin: 0; padding: 0 9px; min-width: 0; pointer-events: none; border: 1px solid var(--edge);
+  position: absolute; inset: 0; margin: 0; padding: 0 9px; min-width: 0; pointer-events: none; border: 1px solid var(--edge);
   border-radius: 12px; transition: border-color 0.25s, box-shadow 0.25s;
 }
-.ff__outline legend { float: unset; width: auto; max-width: 0.01px; height: 11px; padding: 0; overflow: hidden; visibility: hidden; font-size: 12px; font-weight: 600; transition: max-width 0.2s; white-space: nowrap; }
+.ff__outline legend { float: unset; width: auto; max-width: 0.01px; height: 0; line-height: 0; padding: 0; overflow: hidden; visibility: hidden; font-size: 12px; font-weight: 600; transition: max-width 0.2s; white-space: nowrap; }
 .ff__outline legend span { display: inline-block; padding: 0 5px; opacity: 0; }
 .ff:focus-within .ff__outline { border-color: var(--accent-1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-1) 24%, transparent); }
 
@@ -32,7 +32,7 @@ select.ff__control option { background: var(--glass-solid, #1d1238); color: var(
 .ff:focus-within .ff__label,
 .ff--float .ff__label,
 .ff:has(.ff__control:not(:placeholder-shown)) .ff__label {
-  top: -5px; transform: translateY(-50%) scale(0.8); color: var(--fg); font-weight: 600; max-width: none; overflow: visible;
+  top: 0; transform: translateY(-50%) scale(0.8); color: var(--fg); font-weight: 600; max-width: none; overflow: visible;
 }
 .ff:focus-within .ff__label { color: var(--accent-1); }
 .ff:focus-within .ff__outline legend,
