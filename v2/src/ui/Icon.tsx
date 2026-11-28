@@ -8,6 +8,7 @@ export type IconName =
   | 'path' | 'piece' | 'export' | 'home' | 'eye' | 'plus' | 'minus' | 'close' | 'check' | 'next' | 'chevd' | 'chevr'
   | 'folder' | 'settings' | 'history' | 'upload' | 'pin' | 'timer' | 'down' | 'up' | 'bolt'
   | 'layers' | 'drop' | 'flag' | 'alert' | 'wrench' | 'move' | 'snow'
+  | 'file' | 'chart' | 'table' | 'target'
 
 interface Def {
   /** Trazos en el color del texto. */
@@ -68,6 +69,10 @@ const DEFS: Record<IconName, Def> = {
   wrench: { main: ['M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'] },
   move: { main: ['m5 9-3 3 3 3', 'm9 5 3-3 3 3', 'm15 19-3 3-3-3', 'm19 9 3 3-3 3'], acc: ['M2 12h20', 'M12 2v20'] },
   snow: { main: ['m20 16-4-4 4-4', 'm4 8 4 4-4 4', 'm16 4-4 4-4-4', 'm8 20 4-4 4 4'], acc: ['M2 12h20', 'M12 2v20'] },
+  file: { main: ['M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z'], acc: ['M14 2v6h6'] },
+  chart: { main: ['M3 3v16a2 2 0 0 0 2 2h16'], acc: ['M18 17V9', 'M13 17V5', 'M8 17v-3'] },
+  table: { main: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z'], acc: ['M3 9h18', 'M3 15h18', 'M12 9v12'] },
+  target: { main: [], circ: [[12, 12, 10], [12, 12, 6]], dots: [[12, 12]] },
   close: { main: ['M18 6 6 18'], acc: ['m6 6 12 12'] },
   path: { main: [], circ: [[10, 14, 6]], dashedCirc: true, acc: ['M19 3v6', 'M16 6h6'] },
   piece: { main: ['M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z', 'M14 2v6h6'], acc: ['M12 18v-6', 'M9 15h6'] },

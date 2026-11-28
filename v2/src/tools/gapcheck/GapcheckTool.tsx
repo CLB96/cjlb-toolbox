@@ -1,3 +1,4 @@
+import { Icon } from '../../ui/Icon'
 import { useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { useI18n } from '../../i18n/useI18n'
@@ -80,7 +81,7 @@ function GapcheckBody({ toolId }: Props) {
           <div className="gc-main">
             <GlassPanel as="section" className="gc-card gc-chart-slot" aria-labelledby="gc-chart-title">
               <h2 id="gc-chart-title" className="gc-card__title">
-                📊 {t('chart')}
+                <Icon name="chart" inline />{t('chart')}
               </h2>
               <Filters />
               <GapcheckChart />

@@ -1,4 +1,4 @@
-import { IconText } from './IconText'
+import { IconText } from '../../../ui/IconText'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { Segmented } from '../../../ui/Segmented'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'

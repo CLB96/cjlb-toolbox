@@ -1,4 +1,4 @@
-import { IconText } from './IconText'
+import { IconText } from '../../../ui/IconText'
 import { useState, type ChangeEvent, type DragEvent } from 'react'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { Icon } from '../../../ui/Icon'

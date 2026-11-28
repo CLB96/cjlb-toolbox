@@ -53,12 +53,12 @@ test('abierta: columnas, filas en orden, valor crudo, objetivo y estado', () => 
   const rows = screen.getAllByRole('row').slice(1)
   expect(rows).toHaveLength(3)
   const cells = (r: HTMLElement) => within(r).getAllByRole('cell').map((c) => c.textContent)
-  expect(cells(rows[0])).toEqual(['P1', '1', '0', `${target.toFixed(2)} mm`, '✅ Cumple'])
+  expect(cells(rows[0])).toEqual(['P1', '1', '0', `${target.toFixed(2)} mm`, 'Cumple'])
   expect(cells(rows[1])[1]).toBe('2')
-  expect(cells(rows[1])[4]).toBe('❌ No cumple')
+  expect(cells(rows[1])[4]).toBe('No cumple')
   expect(cells(rows[2])[0]).toBe('P2')
-  expect(within(rows[0]).getByText('✅ Cumple')).toHaveClass('gc-status--good')
-  expect(within(rows[1]).getByText('❌ No cumple')).toHaveClass('gc-status--danger')
+  expect(within(rows[0]).getByText('Cumple')).toHaveClass('gc-status--good')
+  expect(within(rows[1]).getByText('No cumple')).toHaveClass('gc-status--danger')
 })
 
 test('respeta filtros visibles y omite valores vacíos', () => {

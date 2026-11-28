@@ -1,4 +1,4 @@
-import { IconText } from './IconText'
+import { IconText } from '../../../ui/IconText'
 import { useBondlineT } from '../i18n'
 import type { CoolingCheck } from '../logic/cooling'
 import type { ActivationResult } from '../logic/results'

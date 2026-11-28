@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useState, type DragEvent } from 'react'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { useGapcheckT } from '../i18n'
@@ -28,7 +29,7 @@ export function EmptyState({ disabled, onFile }: Props) {
   return (
     <GlassPanel as="section" className="gc-card gc-empty" aria-labelledby="gc-import-title">
       <h2 id="gc-import-title" className="gc-card__title">
-        <span aria-hidden="true">📁</span> {t('importData')}
+        <Icon name="folder" inline />{t('importData')}
       </h2>
       <p className="gc-muted">{t('uploadSubtitle')}</p>
       <label
@@ -39,7 +40,7 @@ export function EmptyState({ disabled, onFile }: Props) {
       >
         <FileInput disabled={disabled} onFile={onFile} />
         <span className="gc-drop__icon" aria-hidden="true">
-          📤
+          <Icon name="upload" />
         </span>
         <span className="gc-drop__text">
           <RichText text={t('dropText')} />

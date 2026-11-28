@@ -1,4 +1,4 @@
-import { Icon, type IconName } from '../../../ui/Icon'
+import { Icon, type IconName } from './Icon'
 
 /** Quita lo que va antes de la primera letra o cifra: el emoji o símbolo con que el original abre sus títulos. */
 export const stripLead = (text: string): string => text.replace(/^[^\p{L}\p{N}]+/u, '')

@@ -1,4 +1,4 @@
-import { IconText } from './IconText'
+import { IconText } from '../../../ui/IconText'
 import { Icon } from '../../../ui/Icon'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
 import { useBondlineT, type BondlineKey } from '../i18n'

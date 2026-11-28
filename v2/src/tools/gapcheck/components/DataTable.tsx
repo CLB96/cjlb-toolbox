@@ -1,13 +1,15 @@
+import { Icon, type IconName } from '../../../ui/Icon'
+import { IconText } from '../../../ui/IconText'
 import { useShallow } from 'zustand/react/shallow'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { useGapcheck, useGapcheckApi } from '../GapcheckStoreProvider'
 import { useGapcheckT, type GapcheckKey } from '../i18n'
 import { statusOf, type GapStatus } from '../logic/status'
 
-const STATUS_VIEW: Record<GapStatus, { text: GapcheckKey; cls: string }> = {
-  met: { text: 'statusMet', cls: 'gc-status--good' },
-  warning: { text: 'statusWarning', cls: 'gc-status--warning' },
-  notMet: { text: 'statusNotMet', cls: 'gc-status--danger' },
+const STATUS_VIEW: Record<GapStatus, { text: GapcheckKey; cls: string; icon: IconName }> = {
+  met: { text: 'statusMet', cls: 'gc-status--good', icon: 'check' },
+  warning: { text: 'statusWarning', cls: 'gc-status--warning', icon: 'alert' },
+  notMet: { text: 'statusNotMet', cls: 'gc-status--danger', icon: 'close' },
 }
 
 /** Tabla de datos colapsable (inventario §7): objetivo aplicado, puntos e iteraciones visibles. */
@@ -38,8 +40,8 @@ export function DataTable() {
           aria-controls={tableOpen ? 'gc-table-body' : undefined}
           onClick={() => api.getState().setTableOpen(!tableOpen)}
         >
-          <span aria-hidden="true">{tableOpen ? '▾' : '▸'}</span>{' '}
-          <span aria-hidden="true">📋</span> {t('table')}
+          <Icon name={tableOpen ? 'chevd' : 'chevr'} inline />
+          <Icon name="table" inline />{t('table')}
         </button>
       </h2>
       {tableOpen && (
@@ -68,7 +70,7 @@ export function DataTable() {
                           <td className="gc-table__value">{`${value}`}</td>
                           <td>{targetText}</td>
                           <td>
-                            <span className={`gc-status ${view.cls}`}>{t(view.text)}</span>
+                            <span className={`gc-status ${view.cls}`}><IconText icon={view.icon} text={t(view.text)} /></span>
                           </td>
                         </tr>,
                       ]

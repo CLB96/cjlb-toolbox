@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '../../../ui/Button'
 import { GlassPanel } from '../../../ui/GlassPanel'
@@ -45,7 +46,7 @@ export function TargetPanel({ disabled }: { disabled: boolean }) {
   return (
     <GlassPanel as="section" className="gc-card gc-target" aria-labelledby="gc-target-title">
       <h2 id="gc-target-title" className="gc-card__title">
-        <span aria-hidden="true">🎯</span> {t('targets')}
+        <Icon name="target" inline />{t('targets')}
       </h2>
       <div className="gc-sub" id="gc-covering-type">
         {STATIC_TEXTS.coveringType}
@@ -84,7 +85,7 @@ export function TargetPanel({ disabled }: { disabled: boolean }) {
         </span>
       </div>
       <Button onClick={applyComparison} disabled={disabled}>
-        <span aria-hidden="true">🔄</span> {t('updateBtn')}
+        <Icon name="rotr" inline />{t('updateBtn')}
       </Button>
     </GlassPanel>
   )

@@ -1,4 +1,4 @@
-import { IconText } from './IconText'
+import { IconText } from '../../../ui/IconText'
 import { Icon } from '../../../ui/Icon'
 import { useI18n } from '../../../i18n/useI18n'
 import { GlassPanel } from '../../../ui/GlassPanel'

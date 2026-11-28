@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { Button } from '../../../ui/Button'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { SavedIndicator } from '../../../persistence/SavedIndicator'
@@ -28,7 +29,7 @@ export function Header({ file, lastSavedAt, disabled, onFile, onHistory, onExpor
       <h1 className="gc-head__title">{t('pageTitle')}</h1>
       {file && (
         <span className="gc-file">
-          <span aria-hidden="true">📄</span>
+          <Icon name="file" inline />
           <strong>{file.name}</strong>
           <span aria-hidden="true">·</span>
           <span>{t('fileDims', { n: file.iterations, m: file.points })}</span>
@@ -43,11 +44,11 @@ export function Header({ file, lastSavedAt, disabled, onFile, onHistory, onExpor
           </label>
         )}
         <Button variant="ghost" onClick={onHistory} disabled={disabled}>
-          <span aria-hidden="true">🕘</span> {t('history')}
+          <Icon name="history" inline />{t('history')}
         </Button>
         {file && (
           <ActionButton onClick={onExport} disabled={disabled}>
-            <span aria-hidden="true">⬇</span> {t('exportPng')}
+            <Icon name="export" inline />{t('exportPng')}
           </ActionButton>
         )}
       </div>

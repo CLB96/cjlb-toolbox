@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { GlassPanel } from '../../../ui/GlassPanel'
@@ -108,8 +109,8 @@ export function Layout({ disabled }: { disabled: boolean }) {
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          <span aria-hidden="true">{open ? '▾' : '▸'}</span>{' '}
-          <span aria-hidden="true">📐</span> {t('gapLayout')}
+          <Icon name={open ? 'chevd' : 'chevr'} inline />
+          <Icon name="measure" inline />{t('gapLayout')}
         </button>
       </h2>
       {open && (
@@ -127,7 +128,7 @@ export function Layout({ disabled }: { disabled: boolean }) {
             >
               <ImageInput disabled={disabled} testId="gc-layout-input" onFile={onFile} />
               <span className="gc-drop__icon" aria-hidden="true">
-                📐
+                <Icon name="measure" />
               </span>
               <span className="gc-drop__text">
                 <RichText text={t('gapLayoutDrop')} />
