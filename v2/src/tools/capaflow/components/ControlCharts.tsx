@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { GlassPanel } from '../../../ui/GlassPanel'
+import { Segmented } from '../../../ui/Segmented'
 import { drawControl } from '../draw/drawControl'
 import { useCapaT } from '../i18n'
 import { buildControlChartScreen, type AnalysisResult, type CCTypeChoice } from '../logic'
@@ -70,19 +71,8 @@ export function ControlCharts({ id, r, choice }: Props) {
           <span className="cf-dot cf-dot--orange" aria-hidden="true" />
           {t('cc.title')}
         </h2>
-        <div className="cf-seg" role="group" aria-label={t('cc.title')}>
-          {pills.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`cf-seg__btn${choice === p.id ? ' is-on' : ''}`}
-              aria-pressed={choice === p.id}
-              onClick={() => api.getState().setCCType(id, p.id)}
-            >
-              {p.text}
-            </button>
-          ))}
-        </div>
+        <Segmented className="cf-seg" label={t('cc.title')} value={choice} onChange={(c) => api.getState().setCCType(id, c)}
+          options={pills.map((p) => ({ value: p.id, label: p.text }))} />
       </div>
       <div className="cf-cc-pair">
         <Half

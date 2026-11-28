@@ -26,7 +26,7 @@
 .cf-point.is-on { color: var(--btn-fg); background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: transparent; font-weight: 600; }
 .cf-point--new { border-style: dashed; }
 .cf-point:disabled { opacity: 0.5; cursor: not-allowed; }
-.cf-point:focus-visible, .cf-seg__btn:focus-visible, .cf-toggle:focus-visible, .cf-tray__item:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
+.cf-point:focus-visible, .cf-toggle:focus-visible, .cf-tray__item:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
 
 /* dos columnas */
 .cf-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -112,9 +112,8 @@
 
 /* gráficas de control */
 .cf-cc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.cf-seg { display: inline-flex; flex-wrap: wrap; padding: 3px; border-radius: 999px; background: var(--glass-dense); gap: 2px; }
-.cf-seg__btn { border: 0; background: transparent; color: var(--fg-muted); padding: 6px 12px; border-radius: 999px; font: 500 13px var(--font-body); cursor: pointer; }
-.cf-seg__btn.is-on { color: var(--btn-fg); background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); }
+.vz-seg.cf-seg { display: inline-grid; }
+.vz-seg.cf-seg button { padding: 6px 12px; font: 500 13px var(--font-body); }
 .cf-cc-pair { display: grid; gap: 14px; }
 .cf-cc-card { display: grid; gap: 8px; }
 .cf-cc-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }

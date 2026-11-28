@@ -1,7 +1,7 @@
 import { useLayoutEffect, type RefObject } from 'react'
 
 /** Cabeceras propias de cada herramienta (la fila a la que sube el círculo). */
-export const TOOL_HEAD_SELECTOR = '.gt-head, .gc-head, .bl-head, .cf-head, .vz-head, .gf-header, .qn-header'
+export const TOOL_HEAD_SELECTOR = '.gt-head, .gc-head, .bl-head, .cf-head, .vz-head, .gf-header, .qn-head'
 
 /** Arriba de la cabecera de la herramienta una vez colapsado (coincide con --bar-slot en header.css). */
 const SLOT_TOP = 12

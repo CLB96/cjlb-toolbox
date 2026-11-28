@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from 'react'
 import { Button } from '../../../ui/Button'
+import { Segmented } from '../../../ui/Segmented'
 import { useGantt, useGanttApi } from '../GanttStoreProvider'
 import { selectActiveChart } from '../store'
 import { useGanttT, type GanttKey } from '../i18n'
@@ -93,20 +94,8 @@ export const FilterPanel = forwardRef<HTMLInputElement, Props>(function FilterPa
         <div className="gt-helper" aria-live="polite">
           {resultInfo}
         </div>
-        <div className="gt-seg" role="group" aria-label="Vista">
-          {(['day', 'week'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              className={viewMode === v ? 'is-on' : ''}
-              aria-pressed={viewMode === v}
-              disabled={disabled}
-              onClick={() => api.getState().setPref('viewMode', v)}
-            >
-              {t(v === 'day' ? 'formViewDay' : 'formViewWeek')}
-            </button>
-          ))}
-        </div>
+        <Segmented className="gt-seg" label="Vista" disabled={disabled} value={viewMode} onChange={(v) => api.getState().setPref('viewMode', v)}
+          options={(['day', 'week'] as const).map((v) => ({ value: v, label: t(v === 'day' ? 'formViewDay' : 'formViewWeek') }))} />
       </div>
     </Panel>
   )

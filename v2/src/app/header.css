@@ -143,10 +143,10 @@
 .topbar--col .user-menu__panel { position: static; margin-top: 6px; }
 
 /* la cabecera propia de cada herramienta sube a la fila del círculo */
-.shell[data-page='tool']:is([data-bar='collapsing'], [data-bar='col']) :is(.gt-head, .gc-head, .bl-head, .cf-head, .vz-head, .gf-header, .qn-header) {
+.shell[data-page='tool']:is([data-bar='collapsing'], [data-bar='col']) :is(.gt-head, .gc-head, .bl-head, .cf-head, .vz-head, .gf-header, .qn-head) {
   margin-left: 72px;
 }
-.shell[data-page='tool'][data-bar='collapsing'] :is(.gt-head, .gc-head, .bl-head, .cf-head, .vz-head, .gf-header, .qn-header) {
+.shell[data-page='tool'][data-bar='collapsing'] :is(.gt-head, .gc-head, .bl-head, .cf-head, .vz-head, .gf-header, .qn-head) {
   transition: margin-left 0.9s var(--spr-soft);
 }
 
@@ -161,7 +161,7 @@
 
 @media (max-width: 640px) {
   .shell .topbar { gap: 8px; }
-  .shell[data-page='tool']:is([data-bar='collapsing'], [data-bar='col']) :is(.gt-head, .gc-head, .bl-head, .cf-head, .vz-head, .gf-header, .qn-header) {
+  .shell[data-page='tool']:is([data-bar='collapsing'], [data-bar='col']) :is(.gt-head, .gc-head, .bl-head, .cf-head, .vz-head, .gf-header, .qn-head) {
     margin-left: 0;
     margin-top: 68px;
   }

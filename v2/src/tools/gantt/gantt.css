@@ -88,20 +88,8 @@
 .gt-form { display: grid; gap: 10px; }
 .gt-row { display: flex; gap: 10px; align-items: center; }
 .gt-row > * { flex: 1; min-width: 0; }
-.gt-row > .btn, .gt-row > .gt-comment-icon, .gt-row > .gt-row__fixed, .gt-row > .gt-seg { flex: 0 0 auto; }
-.gt-row--between { justify-content: space-between; }
-.gt-input {
-  width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--edge);
-  background: var(--glass-dense); color: var(--fg); font: 500 14px var(--font-body);
-}
-.gt-input:focus { outline: 2px solid var(--accent-1); outline-offset: 1px; }
-.gt-input:disabled { opacity: 0.6; cursor: not-allowed; }
-.gt-input option { color: #251a40; }
-.gt-tip, .gt-helper { font-size: 12px; color: var(--fg-muted); }
-.gt-comment-icon { font-size: 16px; }
-.gt-seg { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 10px; background: var(--glass-dense); border: 1px solid var(--edge); }
-.gt-seg button { border: 0; background: transparent; color: var(--fg-muted); padding: 6px 14px; border-radius: 8px; font: 600 13px var(--font-body); cursor: pointer; }
-.gt-seg button.is-on { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--btn-fg); }
+.gt-row > .btn, .gt-row > .gt-comment-icon, .gt-row > .gt-row__fixed, .gt-row > .vz-seg.gt-seg { display: inline-grid; }
+.vz-seg.gt-seg button { padding: 6px 14px; font: 600 13px var(--font-body); }
 
 /* tabla del Gantt */
 .gt-gantt-wrap { overflow: auto; max-height: 72vh; border-radius: 12px; border: 1px solid var(--edge); }

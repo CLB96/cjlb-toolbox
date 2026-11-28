@@ -1,6 +1,7 @@
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '../../../ui/Button'
 import { GlassPanel } from '../../../ui/GlassPanel'
+import { Segmented } from '../../../ui/Segmented'
 import { useGapcheck, useGapcheckApi } from '../GapcheckStoreProvider'
 import { useGapcheckT, STATIC_TEXTS, type GapcheckKey } from '../i18n'
 import type { CoveringType, TargetInputs } from '../logic/types'
@@ -49,20 +50,8 @@ export function TargetPanel({ disabled }: { disabled: boolean }) {
       <div className="gc-sub" id="gc-covering-type">
         {STATIC_TEXTS.coveringType}
       </div>
-      <div className="gc-seg" role="group" aria-labelledby="gc-covering-type">
-        {(['hard', 'soft'] as const).map((c) => (
-          <button
-            key={c}
-            type="button"
-            className={`gc-seg__btn${covering === c ? ' gc-seg__btn--on' : ''}`}
-            aria-pressed={covering === c}
-            disabled={disabled}
-            onClick={() => setCovering(c)}
-          >
-            {STATIC_TEXTS[c]}
-          </button>
-        ))}
-      </div>
+      <Segmented className="gc-seg" labelledBy="gc-covering-type" disabled={disabled} value={covering} onChange={setCovering}
+        options={(['hard', 'soft'] as const).map((c) => ({ value: c, label: STATIC_TEXTS[c] }))} />
       <div className="gc-fields">
         {FIELDS[covering].map((f) => (
           <div className="gc-field" key={f.id}>

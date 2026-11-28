@@ -1,4 +1,5 @@
 import { GlassPanel } from '../../../ui/GlassPanel'
+import { Segmented } from '../../../ui/Segmented'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
 import { STATIC_TEXTS, useBondlineT } from '../i18n'
 import type { AdhesiveCfg } from '../logic/activation'
@@ -13,23 +14,10 @@ interface SegProps<V extends string> {
 
 function Seg<V extends 'waterbase' | 'hotmelt' | 'pcabs' | 'pp'>({ labelId, value, options, disabled, onPick }: SegProps<V>) {
   return (
-    <div className="bl-seg" role="group" aria-labelledby={labelId}>
-      {options.map((o) => (
-        <button
-          key={o}
-          type="button"
-          className={`bl-seg__btn${value === o ? ' bl-seg__btn--on' : ''}`}
-          aria-pressed={value === o}
-          disabled={disabled}
-          onClick={() => onPick(o)}
-        >
-          {STATIC_TEXTS[o]}
-        </button>
-      ))}
-    </div>
+    <Segmented className="bl-seg" labelledBy={labelId} disabled={disabled} value={value} onChange={onPick}
+      options={options.map((o) => ({ value: o, label: STATIC_TEXTS[o] }))} />
   )
 }
-
 /** Materia Prima: adhesivo (cambia el cálculo) y sustrato (solo la flama). */
 export function RawMaterial({ cfg, disabled }: { cfg: AdhesiveCfg; disabled: boolean }) {
   const t = useBondlineT()
