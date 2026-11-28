@@ -171,7 +171,7 @@ describe('GanttTool', () => {
     expect(screen.getByText('Visible tasks')).toBeInTheDocument()
     expect(screen.getByText('Today · 30 Oct 2026')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '+ Add' })).toBeInTheDocument()
-    expect(screen.getByText('New task')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'New task' })).toBeInTheDocument()
   })
 
   it('clic en un segmento de la dona cambia el estado seleccionado', async () => {

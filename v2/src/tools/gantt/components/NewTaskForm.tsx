@@ -1,3 +1,4 @@
+import { FloatField, fieldLabel } from '../../../ui/FloatField'
 import { Icon } from '../../../ui/Icon'
 import { useState } from 'react'
 import { toast } from '../../../ui/toastStore'
@@ -60,54 +61,62 @@ export function NewTaskForm({ today, parents, disabled }: Props) {
       onToggle={() => api.getState().setPref('formOpen', !open)}
     >
       <div className="gt-form">
-        <input
-          className="gt-input"
-          type="text"
-          maxLength={120}
-          placeholder={t('formPlaceholderName')}
-          aria-label="Nombre de nueva tarea"
-          value={name}
-          disabled={disabled}
-          onChange={(e) => setName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') add()
-          }}
-        />
+        <FloatField label={fieldLabel(t('formPlaceholderName'))}>
+          <input
+            type="text"
+            maxLength={120}
+            aria-label="Nombre de nueva tarea"
+            value={name}
+            disabled={disabled}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') add()
+            }}
+          />
+        </FloatField>
         <div className="gt-row">
-          <input className="gt-input" type="date" aria-label="Fecha de inicio" value={start} disabled={disabled} onChange={(e) => setStart(e.target.value)} />
-          <input className="gt-input" type="date" aria-label="Fecha de fin" value={end} disabled={disabled} onChange={(e) => setEnd(e.target.value)} />
+          <FloatField label={t('formLabelStart')} float>
+            <input type="date" aria-label="Fecha de inicio" value={start} disabled={disabled} onChange={(e) => setStart(e.target.value)} />
+          </FloatField>
+          <FloatField label={t('formLabelEnd')} float>
+            <input type="date" aria-label="Fecha de fin" value={end} disabled={disabled} onChange={(e) => setEnd(e.target.value)} />
+          </FloatField>
         </div>
         <div className="gt-row">
-          <select className="gt-input" aria-label="Estado de nueva tarea" value={status} disabled={disabled} onChange={(e) => setStatus(e.target.value as Status)}>
-            {FORM_STATUSES.map((s) => (
-              <option key={s.value} value={s.value}>
-                {t(s.key)}
-              </option>
-            ))}
-          </select>
-          <select className="gt-input" aria-label="Subtarea de" value={parentValue} disabled={disabled} onChange={(e) => setParent(e.target.value)}>
-            <option value="">{t('formParentNone')}</option>
-            {parents.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <FloatField label={t('formLabelStatus')} select>
+            <select aria-label="Estado de nueva tarea" value={status} disabled={disabled} onChange={(e) => setStatus(e.target.value as Status)}>
+              {FORM_STATUSES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {t(s.key)}
+                </option>
+              ))}
+            </select>
+          </FloatField>
+          <FloatField label={t('formLabelParent')} select>
+            <select aria-label="Subtarea de" value={parentValue} disabled={disabled} onChange={(e) => setParent(e.target.value)}>
+              <option value="">{t('formParentNone')}</option>
+              {parents.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </FloatField>
         </div>
         <div className="gt-row gt-row--comment">
           <span className="gt-comment-icon" title="Comentario" aria-hidden="true">
             <Icon name="comment" />
           </span>
-          <input
-            className="gt-input"
-            type="text"
-            maxLength={300}
-            placeholder={t('formPlaceholderComment')}
-            aria-label="Comentario"
-            value={comment}
-            disabled={disabled}
-            onChange={(e) => setComment(e.target.value)}
-          />
+          <FloatField label={fieldLabel(t('formPlaceholderComment'))}>
+            <input
+              type="text"
+              maxLength={300}
+              aria-label="Comentario"
+              value={comment}
+              disabled={disabled}
+              onChange={(e) => setComment(e.target.value)}
+            />
+          </FloatField>
           <ExpandButton className="btn btn--primary" label={t('formBtnAdd')} onClick={add} disabled={disabled} />
         </div>
         <div className="gt-tip">{t('formTip')}</div>

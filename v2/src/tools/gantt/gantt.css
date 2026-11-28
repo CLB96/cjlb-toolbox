@@ -238,3 +238,7 @@ td.gt-today-col[colspan]::after { display: none; }
 .gt-picker__btn .vz-ico { width: 16px; height: 16px; margin: 0; }
 .gt-comment .vz-ico, .gt-comment-icon .vz-ico { width: 15px; height: 15px; }
 .gt-undo-toast__btn .vz-ico { margin: 0 0 0 6px; }
+.gt-row .btn.gt-row__fixed { height: 46px; }
+.gt-row--comment { align-items: center; }
+.gt-row--comment > .ff { flex: 1 1 auto; }
+.gt-form { gap: 16px; padding-top: 6px; }

@@ -1,3 +1,4 @@
+import { FloatField, fieldLabel } from '../../../ui/FloatField'
 import { forwardRef, useEffect, useRef, useState } from 'react'
 import { Button } from '../../../ui/Button'
 import { Segmented } from '../../../ui/Segmented'
@@ -61,31 +62,35 @@ export const FilterPanel = forwardRef<HTMLInputElement, Props>(function FilterPa
 
   return (
     <Panel title={t('filterTitle')} subtitle={t('filterSubtitle')} aside={<span className="gt-chip">{rangeLabel}</span>}>
-      <input
-        ref={searchRef}
-        className="gt-input"
-        type="text"
-        placeholder={t('filterPlaceholder')}
-        aria-label="Buscar tarea"
-        value={draft}
-        disabled={disabled}
-        onChange={(e) => onSearch(e.target.value)}
-      />
+      <FloatField label={fieldLabel(t('filterPlaceholder'))}>
+        <input
+          ref={searchRef}
+          type="text"
+          aria-label="Buscar tarea"
+          value={draft}
+          disabled={disabled}
+          onChange={(e) => onSearch(e.target.value)}
+        />
+      </FloatField>
       <div className="gt-row">
-        <select className="gt-input" aria-label="Filtrar por estado" value={filter} disabled={disabled} onChange={(e) => api.getState().setView('filter', e.target.value as FilterValue)}>
-          {FILTERS.map(([v, k]) => (
-            <option key={v} value={v}>
-              {t(k)}
-            </option>
-          ))}
-        </select>
-        <select className="gt-input" aria-label="Ordenar tareas" value={sort} disabled={disabled} onChange={(e) => api.getState().setView('sort', e.target.value as SortValue)}>
-          {SORTS.map(([v, k]) => (
-            <option key={v} value={v}>
-              {t(k)}
-            </option>
-          ))}
-        </select>
+        <FloatField label={t('filterLabelStatus')} select>
+          <select aria-label="Filtrar por estado" value={filter} disabled={disabled} onChange={(e) => api.getState().setView('filter', e.target.value as FilterValue)}>
+            {FILTERS.map(([v, k]) => (
+              <option key={v} value={v}>
+                {t(k)}
+              </option>
+            ))}
+          </select>
+        </FloatField>
+        <FloatField label={t('filterLabelSort')} select>
+          <select aria-label="Ordenar tareas" value={sort} disabled={disabled} onChange={(e) => api.getState().setView('sort', e.target.value as SortValue)}>
+            {SORTS.map(([v, k]) => (
+              <option key={v} value={v}>
+                {t(k)}
+              </option>
+            ))}
+          </select>
+        </FloatField>
         <Button variant="ghost" className="gt-row__fixed" disabled={disabled} onClick={() => api.getState().clearFilters()}>
           {t('btnClear')}
         </Button>
