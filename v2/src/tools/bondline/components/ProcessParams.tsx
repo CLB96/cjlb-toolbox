@@ -1,3 +1,4 @@
+import { IconText } from './IconText'
 import { Icon } from '../../../ui/Icon'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
 import { useBondlineT, type BondlineKey } from '../i18n'
@@ -73,10 +74,10 @@ export function ProcessParams({ disabled }: { disabled: boolean }) {
   const { setParam, addLeister, removeLeister, setLeister } = api.getState()
 
   return (
-    <Collapsible panel="params" title={t('paramsTitle')} subtitle={t('paramsSubtitleFull')}>
+    <Collapsible panel="params" title={<IconText icon="settings" text={t('paramsTitle')} />} subtitle={t('paramsSubtitleFull')}>
       {ZONES.map((z) => (
         <div key={z.zone} className="bl-group">
-          <div className="bl-sub">{t(z.heading)}</div>
+          <div className="bl-sub"><IconText icon={z.zone === 'upper' ? 'up' : 'down'} text={t(z.heading)} /></div>
           <div className="bl-row3">
             <NumberField
               id={`bl-${z.thermo.key}`}

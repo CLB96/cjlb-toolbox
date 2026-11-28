@@ -1,3 +1,4 @@
+import { IconText } from './IconText'
 import { useState, type ChangeEvent, type DragEvent } from 'react'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { Icon } from '../../../ui/Icon'
@@ -48,7 +49,7 @@ export function EmptyState({ disabled, onFile }: FileInputProps) {
   return (
     <GlassPanel as="section" className="bl-card bl-empty" aria-labelledby="bl-file-title">
       <h2 id="bl-file-title" className="bl-card__title">
-        {t('fileTitle')}
+        <IconText icon="folder" text={t('fileTitle')} />
       </h2>
       <p className="bl-muted">{t('fileSubtitle')}</p>
       <label

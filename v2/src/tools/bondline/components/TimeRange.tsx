@@ -1,3 +1,4 @@
+import { IconText } from './IconText'
 import { Icon } from '../../../ui/Icon'
 import { useI18n } from '../../../i18n/useI18n'
 import { GlassPanel } from '../../../ui/GlassPanel'
@@ -33,7 +34,7 @@ export function TimeRange({ disabled }: { disabled: boolean }) {
   return (
     <GlassPanel as="section" className="bl-card" aria-labelledby="bl-range-title">
       <h2 id="bl-range-title" className="bl-card__title">
-        {t('timeRangeTitle')}
+        <IconText icon="timer" text={t('timeRangeTitle')} />
       </h2>
       <p className="bl-muted">{t('timeRangeSubtitle')}</p>
       <div className="bl-row2">

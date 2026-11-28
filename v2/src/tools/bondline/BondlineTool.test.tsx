@@ -12,6 +12,9 @@ import { useToasts } from '../../ui/toastStore'
 import BondlineTool from './BondlineTool'
 import { createBondlineStore, snapshotOf } from './store'
 
+/** El título del original abre con un emoji; la app lo muestra como icono. Se compara lo demás tal cual. */
+const titleWithoutEmoji = (html: string) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/(class="result-title">)[^\p{L}\p{N}<]+/u, '$1')
+
 vi.mock('./components/Chart', () => ({ BondlineChart: () => <div data-testid="bl-chart" /> }))
 
 const prefGate = vi.hoisted(() => ({ hold: null as Promise<void> | null, failSave: false }))
@@ -73,7 +76,7 @@ const plainColumns = () =>
 
 test('sin datos muestra la zona de carga con los textos originales', async () => {
   renderTool()
-  expect(screen.getByText('📂 Archivo de datos')).toBeInTheDocument()
+  expect(screen.getByText('Archivo de datos')).toBeInTheDocument()
   expect(screen.getByText('.xlsx / .xls / .csv — sin encabezados, cada columna = termopar')).toBeInTheDocument()
   expect(screen.getByText('haz clic para seleccionar').tagName).toBe('STRONG')
   expect(screen.queryByTestId('kpi-tc')).toBeNull()
@@ -92,7 +95,7 @@ test.skipIf(!real)('con el Excel real: KPIs y caja de activación del original',
   expect(kpi('max')).toHaveTextContent(/^64\.4°$/)
   expect(kpi('activation')).toHaveTextContent(/^t=53s$/)
   const box = screen.getByTestId('activationResult')
-  expect(box).toHaveTextContent('✓ Ventana de activación exitosa')
+  expect(box).toHaveTextContent('Ventana de activación exitosa')
   expect(box).toHaveTextContent(
     'Todos los termopares alcanzaron 55°C en t=53s. Durante los 30s siguientes, todas las lecturas se mantuvieron entre 55°C y 75°C.',
   )
@@ -133,7 +136,7 @@ test('guardar defaults aplica parseFloat || fábrica (R1) y recalcula la caja', 
   expect(screen.getByTestId('tempInfo')).toHaveTextContent('Mín: 55°C | Máx: 60°C')
   const legacy = legacyActivationResultHtml(plainCalc(55, 60), { min: 55, max: 60, label: 'Water Base' }, 'es')
   const box = screen.getByTestId('activationResult')
-  expect(box.innerHTML).toBe(legacy.html)
+  expect(titleWithoutEmoji(box.innerHTML)).toBe(titleWithoutEmoji(legacy.html))
   expect(box.className).toContain('fail')
 })
 
@@ -204,10 +207,10 @@ test('rango temporal: errores literales por toast y valores inválidos sin rompe
   fireEvent.change(start, { target: { value: '200' } })
   fireEvent.change(end, { target: { value: '' } })
   await userEvent.click(screen.getByTitle('Aplicar rango'))
-  expect(screen.getByTestId('activationResult')).toHaveTextContent('⚠')
+  expect(screen.getByTestId('activationResult').querySelector('.result-title svg')).not.toBeNull()
   await userEvent.click(screen.getByTitle('Restaurar'))
   expect(start).toHaveValue(null)
-  expect(screen.getByTestId('activationResult')).toHaveTextContent('✓')
+  expect(screen.getByTestId('activationResult')).toHaveTextContent('Ventana de activación exitosa')
 })
 
 test('edición deshabilitada hasta restaurar y cargar los defaults', async () => {

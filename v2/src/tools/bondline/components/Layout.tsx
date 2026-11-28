@@ -1,3 +1,4 @@
+import { IconText } from './IconText'
 import { Icon } from '../../../ui/Icon'
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
@@ -92,7 +93,7 @@ export function Layout({ disabled }: { disabled: boolean }) {
   const getImageRect = () => overlay.current?.getBoundingClientRect() ?? null
 
   return (
-    <Collapsible panel="layout" title={t('layoutTitle')} subtitle={t('layoutSubtitle')}>
+    <Collapsible panel="layout" title={<IconText icon="pin" text={t('layoutTitle')} />} subtitle={t('layoutSubtitle')}>
       {!image ? (
         <label
           className={`bl-drop${over ? ' bl-drop--over' : ''}${disabled ? ' bl-drop--disabled' : ''}`}

@@ -6,7 +6,7 @@ import type { PanelKey } from '../store'
 
 interface Props {
   panel: PanelKey
-  title: string
+  title: ReactNode
   subtitle: string
   children: ReactNode
 }

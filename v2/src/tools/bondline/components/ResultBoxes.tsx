@@ -1,3 +1,4 @@
+import { IconText } from './IconText'
 import { useBondlineT } from '../i18n'
 import type { CoolingCheck } from '../logic/cooling'
 import type { ActivationResult } from '../logic/results'
@@ -19,7 +20,7 @@ export function ResultBoxes({ result, cooling, coolingTarget }: Props) {
         data-testid="activationResult"
         role="status"
       >
-        <div className="result-title">{t(result.titleKey)}</div>
+        <div className="result-title"><IconText icon={result.variant === 'pass' ? 'check' : 'alert'} text={t(result.titleKey)} /></div>
         {t(result.bodyKey, ...result.args)}
       </div>
       {cooling.show && (
@@ -28,7 +29,7 @@ export function ResultBoxes({ result, cooling, coolingTarget }: Props) {
           data-testid="coolingResult"
           role="status"
         >
-          <div className="result-title">{t(cooled ? 'coolingResultTitle' : 'coolingResultFailTitle')}</div>
+          <div className="result-title"><IconText icon={cooled ? 'check' : 'alert'} text={t(cooled ? 'coolingResultTitle' : 'coolingResultFailTitle')} /></div>
           {cooled
             ? t('coolingResult', cooling.elapsed as number, coolingTarget)
             : t('coolingResultFail', coolingTarget)}

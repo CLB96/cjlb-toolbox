@@ -71,7 +71,7 @@ test.skipIf(!real)('con el Excel real: KPIs y resultado del original', async () 
   expect(kpi('min')).toHaveTextContent(/^28\.7°$/)
   expect(kpi('max')).toHaveTextContent(/^64\.4°$/)
   expect(kpi('activation')).toHaveTextContent(/^t=53s$/)
-  expect(screen.getByTestId('activationResult')).toHaveTextContent('✓ Ventana de activación exitosa')
+  expect(screen.getByTestId('activationResult')).toHaveTextContent('Ventana de activación exitosa')
 })
 
 test('editar → remontar restaura → Empezar de cero conserva los defaults → restaurar versión', async () => {
@@ -126,7 +126,7 @@ test('editar → remontar restaura → Empezar de cero conserva los defaults →
   const resume = await screen.findByRole('region', { name: '¿Volver donde lo dejaste?' })
   await user.click(within(resume).getByRole('button', { name: 'Empezar de cero' }))
   await waitFor(() => expect(window.location.hash).toBe('#/bondline'))
-  expect(await screen.findByText('📂 Archivo de datos')).toBeInTheDocument()
+  expect(await screen.findByText('Archivo de datos')).toBeInTheDocument()
   expect(screen.queryByTestId('kpi-tc')).toBeNull()
   await waitFor(async () => {
     const snaps = await history()

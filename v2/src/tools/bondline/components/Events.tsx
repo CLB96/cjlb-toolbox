@@ -1,3 +1,5 @@
+import { IconText } from './IconText'
+import type { IconName } from '../../../ui/Icon'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
 import { toast } from '../../../ui/toastStore'
 import { useBondlineT, type BondlineKey } from '../i18n'
@@ -9,6 +11,8 @@ interface Group {
   title: BondlineKey
   entries: readonly { id: EventInputId; label: BondlineKey }[]
 }
+
+const GROUP_ICON: Partial<Record<BondlineKey, IconName>> = { eventsPrensa: 'wrench', eventsManipulation: 'move', eventsCooling: 'snow' }
 
 const GROUPS: readonly Group[] = [
   {
@@ -54,10 +58,10 @@ export function Events({ disabled }: { disabled: boolean }) {
   const allCooling = Boolean(events.eventCoolingStart && events.eventCoolingClosed && events.eventCoolingEnd)
 
   return (
-    <Collapsible panel="events" title={t('eventsTitle')} subtitle={t('eventsSubtitle')}>
+    <Collapsible panel="events" title={<IconText icon="flag" text={t('eventsTitle')} />} subtitle={t('eventsSubtitle')}>
       {GROUPS.map((g) => (
         <div key={g.title} className="bl-group">
-          <div className="bl-sub">{t(g.title)}</div>
+          <div className="bl-sub"><IconText icon={GROUP_ICON[g.title] ?? 'flag'} text={t(g.title)} /></div>
           <div className="bl-events-grid">
             {g.entries.map((e) => (
               <div key={e.id} className="bl-field">

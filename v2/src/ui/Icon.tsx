@@ -7,6 +7,7 @@ export type IconName =
   | 'undo' | 'redo' | 'back' | 'fit' | 'zout' | 'zin' | 'rotl' | 'rotr'
   | 'path' | 'piece' | 'export' | 'home' | 'eye' | 'plus' | 'minus' | 'close' | 'check' | 'next' | 'chevd' | 'chevr'
   | 'folder' | 'settings' | 'history' | 'upload' | 'pin' | 'timer' | 'down' | 'up' | 'bolt'
+  | 'layers' | 'drop' | 'flag' | 'alert' | 'wrench' | 'move' | 'snow'
 
 interface Def {
   /** Trazos en el color del texto. */
@@ -60,6 +61,13 @@ const DEFS: Record<IconName, Def> = {
   down: { main: ['m6 14 6 6 6-6'], acc: ['M12 4v16'] },
   up: { main: ['m18 10-6-6-6 6'], acc: ['M12 20V4'] },
   bolt: { main: ['M13 2 3 14h9l-1 8 10-12h-9l1-8z'] },
+  layers: { main: ['M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z'], acc: ['M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12', 'M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17'] },
+  drop: { main: ['M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z'], acc: ['M9.5 15a2.5 2.5 0 0 0 2.5 2.5'] },
+  flag: { main: ['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z'], acc: ['M4 22v-7'] },
+  alert: { main: ['m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'], acc: ['M12 9v4', 'M12 17h.01'] },
+  wrench: { main: ['M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'] },
+  move: { main: ['m5 9-3 3 3 3', 'm9 5 3-3 3 3', 'm15 19-3 3-3-3', 'm19 9 3 3-3 3'], acc: ['M2 12h20', 'M12 2v20'] },
+  snow: { main: ['m20 16-4-4 4-4', 'm4 8 4 4-4 4', 'm16 4-4 4-4-4', 'm8 20 4-4 4 4'], acc: ['M2 12h20', 'M12 2v20'] },
   close: { main: ['M18 6 6 18'], acc: ['m6 6 12 12'] },
   path: { main: [], circ: [[10, 14, 6]], dashedCirc: true, acc: ['M19 3v6', 'M16 6h6'] },
   piece: { main: ['M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z', 'M14 2v6h6'], acc: ['M12 18v-6', 'M9 15h6'] },

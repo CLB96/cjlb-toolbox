@@ -209,3 +209,6 @@
 .bl-kchip .vz-ico { width: 15px; height: 15px; }
 .bl-kchip .vz-ico .a { stroke: currentColor; }
 .bl-drop__icon .vz-ico { width: 40px; height: 40px; }
+.bl-result .result-title .vz-ico { vertical-align: -3px; }
+.bl-result .result-title .vz-ico .a { stroke: currentColor; }
+.bl-card__title .vz-ico, .bl-sub .vz-ico { color: var(--fg); }

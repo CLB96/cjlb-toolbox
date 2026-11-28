@@ -1,3 +1,4 @@
+import { IconText } from './IconText'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { Segmented } from '../../../ui/Segmented'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
@@ -29,7 +30,7 @@ export function RawMaterial({ cfg, disabled }: { cfg: AdhesiveCfg; disabled: boo
   return (
     <GlassPanel as="section" className="bl-card" aria-labelledby="bl-raw-title">
       <h2 id="bl-raw-title" className="bl-card__title">
-        {t('rawMaterialTitle')}
+        <IconText icon="layers" text={t('rawMaterialTitle')} />
       </h2>
       <div className="bl-group">
         <div className="bl-sub" id="bl-adhesive">
