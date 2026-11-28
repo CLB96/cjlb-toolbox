@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '../../../ui/Button'
@@ -104,7 +105,7 @@ export function Layout({ disabled }: { disabled: boolean }) {
         >
           <ImageInput disabled={disabled} testId="bl-layout-input" onFile={onFile} />
           <span className="bl-drop__icon" aria-hidden="true">
-            📍
+            <Icon name="pin" />
           </span>
           <span className="bl-drop__text">
             <RichText text={t('layoutDrop')} />

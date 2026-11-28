@@ -206,3 +206,6 @@
   .bl-drop, .bl-legend__toggle, .bl-marker { transition: none; }
   .bl-drop--over { transform: none; }
 }
+.bl-kchip .vz-ico { width: 15px; height: 15px; }
+.bl-kchip .vz-ico .a { stroke: currentColor; }
+.bl-drop__icon .vz-ico { width: 40px; height: 40px; }

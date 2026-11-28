@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import type { ReactNode } from 'react'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
@@ -27,7 +28,7 @@ export function Collapsible({ panel, title, subtitle, children }: Props) {
           aria-controls={open ? bodyId : undefined}
           onClick={() => api.getState().setPanelOpen(panel, !open)}
         >
-          <span aria-hidden="true">{open ? '▾' : '▸'}</span> {title}
+          <Icon name={open ? 'chevd' : 'chevr'} inline />{title}
         </button>
       </h2>
       <p className="bl-muted">{subtitle}</p>

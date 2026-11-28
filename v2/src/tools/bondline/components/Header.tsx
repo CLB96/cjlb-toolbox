@@ -2,6 +2,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { SavedIndicator } from '../../../persistence/SavedIndicator'
 import { Button } from '../../../ui/Button'
 import { GlassPanel } from '../../../ui/GlassPanel'
+import { Icon } from '../../../ui/Icon'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
 import { STATIC_TEXTS, useBondlineT } from '../i18n'
 import { selectActiveSheet } from '../store'
@@ -35,7 +36,7 @@ export function Header({ lastSavedAt, disabled, onFile, onSelectSheet, onDefault
       <h1 className="bl-head__title">{t('appTitle')}</h1>
       {loaded && (
         <span className="bl-chip">
-          <span aria-hidden="true">📂</span>
+          <Icon name="folder" inline />
           <strong>{fileName}</strong>
           <span aria-hidden="true">·</span>
           <span>{t('fileDims', data.totalRows, data.columns.length)}</span>
@@ -50,11 +51,12 @@ export function Header({ lastSavedAt, disabled, onFile, onSelectSheet, onDefault
             <button
               type="button"
               className="bl-icon-btn"
+              data-jelly
               title={STATIC_TEXTS.prevSheet}
               disabled={disabled || sheetIndex <= 0}
               onClick={() => onSelectSheet(sheetIndex - 1)}
             >
-              ←
+              <Icon name="back" />
             </button>
             <select
               className="bl-input bl-sheet__select"
@@ -70,11 +72,12 @@ export function Header({ lastSavedAt, disabled, onFile, onSelectSheet, onDefault
             <button
               type="button"
               className="bl-icon-btn"
+              data-jelly
               title={STATIC_TEXTS.nextSheet}
               disabled={disabled || sheetIndex >= sheetNames.length - 1}
               onClick={() => onSelectSheet(sheetIndex + 1)}
             >
-              →
+              <Icon name="next" />
             </button>
           </div>
         </div>
@@ -104,14 +107,14 @@ export function Header({ lastSavedAt, disabled, onFile, onSelectSheet, onDefault
           </label>
         )}
         <Button variant="ghost" onClick={onDefaults} disabled={disabled}>
-          <span aria-hidden="true">⚙️</span> {t('menuDefaults')}
+          <Icon name="settings" inline />{t('menuDefaults')}
         </Button>
         <Button variant="ghost" onClick={onHistory} disabled={disabled}>
-          <span aria-hidden="true">🕘</span> {t('history')}
+          <Icon name="history" inline />{t('history')}
         </Button>
         {loaded && onExport && (
           <ActionButton onClick={onExport} disabled={disabled}>
-            <span aria-hidden="true">📥</span> {t('menuDownload')}
+            <Icon name="export" inline />{t('menuDownload')}
           </ActionButton>
         )}
       </div>

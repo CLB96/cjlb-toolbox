@@ -3,3 +3,5 @@
 .vz-ico .a { stroke: var(--vz-acc, #ffb4f2); }
 .vz-ico .f { fill: var(--vz-acc, #ffb4f2); stroke: none; }
 .vz-ico--inline { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
+.btn--primary .vz-ico .a { stroke: var(--btn-fg); }
+.btn--primary .vz-ico .f { fill: var(--btn-fg); }

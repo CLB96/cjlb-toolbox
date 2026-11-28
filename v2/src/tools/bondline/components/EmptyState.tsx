@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type DragEvent } from 'react'
 import { GlassPanel } from '../../../ui/GlassPanel'
+import { Icon } from '../../../ui/Icon'
 import { RichText } from '../../../ui/RichText'
 import { useBondlineT } from '../i18n'
 
@@ -58,7 +59,7 @@ export function EmptyState({ disabled, onFile }: FileInputProps) {
       >
         <FileInput disabled={disabled} onFile={onFile} />
         <span className="bl-drop__icon" aria-hidden="true">
-          📤
+          <Icon name="upload" />
         </span>
         <span className="bl-drop__text">
           <RichText text={t('fileDrop')} />

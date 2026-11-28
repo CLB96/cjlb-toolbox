@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
 import { useBondlineT, type BondlineKey } from '../i18n'
 import { computeLoss } from '../logic/loss'
@@ -114,11 +115,11 @@ export function ProcessParams({ disabled }: { disabled: boolean }) {
             />
           ))}
           <div className="bl-leisters__actions">
-            <button type="button" className="btn btn--ghost" title="+" aria-label="+" disabled={disabled} onClick={addLeister}>
-              +
+            <button type="button" data-jelly className="btn btn--ghost" title="+" aria-label="+" disabled={disabled} onClick={addLeister}>
+              <Icon name="plus" />
             </button>
-            <button type="button" className="btn btn--ghost" title="−" aria-label="−" disabled={disabled} onClick={removeLeister}>
-              −
+            <button type="button" data-jelly className="btn btn--ghost" title="−" aria-label="−" disabled={disabled} onClick={removeLeister}>
+              <Icon name="minus" />
             </button>
           </div>
         </div>

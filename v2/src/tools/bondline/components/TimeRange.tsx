@@ -1,3 +1,4 @@
+import { Icon } from '../../../ui/Icon'
 import { useI18n } from '../../../i18n/useI18n'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { toast } from '../../../ui/toastStore'
@@ -68,23 +69,25 @@ export function TimeRange({ disabled }: { disabled: boolean }) {
       <div className="bl-range__actions">
         <button
           type="button"
+          data-jelly
           className="btn btn--primary bl-range__apply"
           title={STATIC_TEXTS.applyRange}
           aria-label={STATIC_TEXTS.applyRange}
           disabled={disabled}
           onClick={onApply}
         >
-          ✓
+          <Icon name="check" />
         </button>
         <button
           type="button"
+          data-jelly
           className="btn btn--ghost"
           title={STATIC_TEXTS.resetRange}
           aria-label={STATIC_TEXTS.resetRange}
           disabled={disabled}
           onClick={resetTimeRange}
         >
-          ↻
+          <Icon name="rotr" />
         </button>
       </div>
     </GlassPanel>

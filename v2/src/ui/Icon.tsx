@@ -5,7 +5,8 @@ import './icon.css'
 export type IconName =
   | 'select' | 'edit' | 'segment' | 'add' | 'eraser' | 'trash' | 'measure'
   | 'undo' | 'redo' | 'back' | 'fit' | 'zout' | 'zin' | 'rotl' | 'rotr'
-  | 'path' | 'piece' | 'export' | 'home' | 'eye' | 'plus' | 'close'
+  | 'path' | 'piece' | 'export' | 'home' | 'eye' | 'plus' | 'minus' | 'close' | 'check' | 'next' | 'chevd' | 'chevr'
+  | 'folder' | 'settings' | 'history' | 'upload' | 'pin' | 'timer' | 'down' | 'up' | 'bolt'
 
 interface Def {
   /** Trazos en el color del texto. */
@@ -45,6 +46,20 @@ const DEFS: Record<IconName, Def> = {
   rotr: { main: ['M21 3v5h-5'], acc: ['M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'] },
   eye: { main: ['M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0'], acc: ['M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0'] },
   plus: { main: ['M5 12h14'], acc: ['M12 5v14'] },
+  minus: { main: ['M5 12h14'] },
+  check: { main: [], acc: ['M20 6 9 17l-5-5'] },
+  next: { main: ['m12 5 7 7-7 7'], acc: ['M5 12h14'] },
+  chevd: { main: ['m6 9 6 6 6-6'] },
+  chevr: { main: ['m9 6 6 6-6 6'] },
+  folder: { main: ['M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'], acc: ['M2 9h20'] },
+  settings: { main: ['M21 4h-7', 'M10 4H3', 'M21 12h-9', 'M8 12H3', 'M21 20h-5', 'M12 20H3'], acc: ['M14 2v4', 'M8 10v4', 'M16 18v4'] },
+  history: { main: ['M3 3v5h5', 'M3.05 13A9 9 0 1 0 6 5.3L3 8'], acc: ['M12 7v5l4 2'] },
+  upload: { main: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'], acc: ['m17 8-5-5-5 5', 'M12 3v12'] },
+  pin: { main: ['M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'], acc: [], circ: [[12, 10, 3]] },
+  timer: { main: ['M10 2h4'], circ: [[12, 14, 8]], acc: ['M12 14l3-3'] },
+  down: { main: ['m6 14 6 6 6-6'], acc: ['M12 4v16'] },
+  up: { main: ['m18 10-6-6-6 6'], acc: ['M12 20V4'] },
+  bolt: { main: ['M13 2 3 14h9l-1 8 10-12h-9l1-8z'] },
   close: { main: ['M18 6 6 18'], acc: ['m6 6 12 12'] },
   path: { main: [], circ: [[10, 14, 6]], dashedCirc: true, acc: ['M19 3v6', 'M16 6h6'] },
   piece: { main: ['M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z', 'M14 2v6h6'], acc: ['M12 18v-6', 'M9 15h6'] },
