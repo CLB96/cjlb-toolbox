@@ -21,6 +21,9 @@ vi.mock('./logic/imageNormalize', () => ({
   normalizeImage: vi.fn(async () => ({ image: new Image(), blob: new Blob(['j']), width: 400, height: 300 })),
   loadImageFromBlob: vi.fn(async () => new Image()),
 }))
+const rectifyPhoto = vi.fn()
+const rectifyPreview = vi.fn()
+vi.mock('./logic/perspectiveImage', () => ({ rectifyPhoto: (...a: unknown[]) => rectifyPhoto(...a), rectifyPreview: (...a: unknown[]) => rectifyPreview(...a) }))
 vi.mock('./logic/exportPdf', () => ({ downloadPdf: vi.fn(async () => {}) }))
 vi.mock('react-konva', () => {
   const Box = ({ children }: { children?: ReactNode }) => createElement('div', null, children)
@@ -353,6 +356,7 @@ describe('VectorizrTool', () => {
     expect(dlg).toHaveTextContent('Borrar el notch o el DRILL seleccionado')
     fireEvent.click(within(dlg).getByRole('tab', { name: '💡 Consejos' }))
     expect(dlg).toHaveTextContent('Regla pegada a la pieza')
+    expect(dlg).toHaveTextContent('Foto tomada en ángulo')
     act(() => setLangRef!('en'))
     fireEvent.click(within(dlg).getByRole('tab', { name: /Shortcuts/ }))
     expect(dlg).toHaveTextContent('Shortcuts — Edit image (step 3)')
@@ -490,6 +494,108 @@ describe('VectorizrTool', () => {
       await inEditor()
       fireEvent.click(screen.getByRole('button', { name: 'Exportar' }))
       expect(screen.queryByRole('button', { name: 'Descarga individual →' })).not.toBeInTheDocument()
+    })
+  })
+
+  describe('corregir perspectiva (ojo del paso 2)', () => {
+    async function openStep2(extra: Partial<VectorizrSnapshot> = {}) {
+      await seedStep4({ step: 2, contourPoints: [], ...extra })
+      renderTool()
+      await screen.findByRole('button', { name: 'Corregir perspectiva' })
+    }
+    const eye = () => screen.getByRole('button', { name: 'Corregir perspectiva' })
+    const panel = () => screen.getByRole('complementary', { name: 'Corregir perspectiva' })
+
+    beforeEach(() => {
+      rectifyPhoto.mockReset()
+      rectifyPreview.mockReset()
+      rectifyPhoto.mockResolvedValue({ blob: new NodeBlob(['recta']) as unknown as Blob, image: new Image(), width: 520, height: 380 })
+      rectifyPreview.mockReturnValue({ src: 'data:image/jpeg;base64,AA==', width: 400, height: 300 })
+    })
+
+    it('el ojo abre un panel flotante y la ✕ o el mismo ojo lo cierran', async () => {
+      await openStep2()
+      expect(eye()).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.queryByRole('complementary', { name: 'Corregir perspectiva' })).not.toBeInTheDocument()
+      fireEvent.click(eye())
+      expect(eye()).toHaveAttribute('aria-pressed', 'true')
+      expect(within(panel()).getByText(/No hace falta medirlo/)).toBeInTheDocument()
+      fireEvent.click(within(panel()).getByRole('button', { name: 'Cerrar' }))
+      expect(eye()).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.queryByRole('complementary', { name: 'Corregir perspectiva' })).not.toBeInTheDocument()
+    })
+
+    it('muestra las 4 puntas, la proporción estimada y no pide ninguna medida', async () => {
+      await openStep2()
+      fireEvent.click(eye())
+      expect(screen.getAllByRole('button', { name: /^Esquina / })).toHaveLength(4)
+      expect(within(panel()).getByText('Proporción estimada')).toBeInTheDocument()
+      expect(within(panel()).queryByRole('spinbutton')).not.toBeInTheDocument()
+      expect(within(panel()).getByText(/Estimación (estable|poco estable)/)).toBeInTheDocument()
+    })
+
+    it('las flechas mueven una punta y la proporción se recalcula', async () => {
+      await openStep2()
+      fireEvent.click(eye())
+      const tl = screen.getByRole('button', { name: 'Esquina arriba a la izquierda' })
+      const before = tl.style.left
+      fireEvent.keyDown(tl, { key: 'ArrowLeft', shiftKey: true })
+      expect(tl.style.left).not.toBe(before)
+    })
+
+    it('Ver después enseña la vista previa con el interruptor y esconde las puntas', async () => {
+      await openStep2()
+      fireEvent.click(eye())
+      fireEvent.click(within(panel()).getByRole('checkbox', { name: 'Ver antes' }))
+      await waitFor(() => expect(rectifyPreview).toHaveBeenCalled())
+      expect(await screen.findByRole('img', { name: 'Ver después' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /^Esquina / })).not.toBeInTheDocument()
+      fireEvent.click(within(panel()).getByRole('checkbox', { name: 'Ver después' }))
+      expect(screen.getAllByRole('button', { name: /^Esquina / })).toHaveLength(4)
+    })
+
+    it('Aplicar endereza la foto, avisa cómo comprobarla y deja Quitar disponible', async () => {
+      await openStep2()
+      fireEvent.click(eye())
+      expect(within(panel()).getByRole('button', { name: 'Quitar' })).toBeDisabled()
+      fireEvent.click(within(panel()).getByRole('button', { name: 'Aplicar' }))
+      await waitFor(() => expect(rectifyPhoto).toHaveBeenCalledTimes(1))
+      expect(await within(panel()).findByText(/Corrección aplicada/)).toBeInTheDocument()
+      await waitFor(() => expect(within(panel()).getByRole('button', { name: 'Quitar' })).toBeEnabled())
+      fireEvent.click(within(panel()).getByRole('button', { name: 'Quitar' }))
+      await waitFor(() => expect(within(panel()).queryByText(/Corrección aplicada/)).not.toBeInTheDocument())
+      expect(within(panel()).getByRole('button', { name: 'Quitar' })).toBeDisabled()
+    })
+
+    it('si ya había escala o contornos, Aplicar pide confirmar antes de borrarlos', async () => {
+      await openStep2({ scaleRef: { p1: { x: 0, y: 0 }, p2: { x: 10, y: 0 }, realValue: 10, unit: 'mm' }, scaleFactor: 1 })
+      fireEvent.click(eye())
+      fireEvent.click(within(panel()).getByRole('button', { name: 'Aplicar' }))
+      const dlg = await screen.findByRole('dialog', { name: 'Cambiar la foto' })
+      expect(rectifyPhoto).not.toHaveBeenCalled()
+      fireEvent.click(within(dlg).getByRole('button', { name: 'Cancelar' }))
+      expect(rectifyPhoto).not.toHaveBeenCalled()
+      fireEvent.click(within(panel()).getByRole('button', { name: 'Aplicar' }))
+      fireEvent.click(within(await screen.findByRole('dialog', { name: 'Cambiar la foto' })).getByRole('button', { name: 'Aceptar' }))
+      await waitFor(() => expect(rectifyPhoto).toHaveBeenCalledTimes(1))
+    })
+
+    it('un error al enderezar se avisa sin cambiar la foto', async () => {
+      rectifyPhoto.mockRejectedValue(new Error('x'))
+      await openStep2()
+      fireEvent.click(eye())
+      fireEvent.click(within(panel()).getByRole('button', { name: 'Aplicar' }))
+      expect(await within(panel()).findByRole('alert')).toHaveTextContent('No se pudo corregir la foto')
+      expect(within(panel()).queryByText(/Corrección aplicada/)).not.toBeInTheDocument()
+    })
+
+    it('Comprobar pide marcar 4 extremos sobre la foto y se puede dejar', async () => {
+      await openStep2()
+      fireEvent.click(eye())
+      fireEvent.click(within(panel()).getByRole('button', { name: 'Comprobar' }))
+      expect(within(panel()).getByText('Marca los extremos sobre la foto: 0 de 4')).toBeInTheDocument()
+      fireEvent.click(within(panel()).getByRole('button', { name: 'Dejar de comprobar' }))
+      expect(within(panel()).getByText(/deben medir lo mismo/)).toBeInTheDocument()
     })
   })
 

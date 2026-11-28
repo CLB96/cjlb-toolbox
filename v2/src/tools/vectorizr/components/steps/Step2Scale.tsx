@@ -6,6 +6,9 @@ import { computeScaleFactor } from '../../logic/scale'
 import type { ScaleUnit } from '../../types'
 import { fitZoom } from '../fit'
 import { Icon } from '../icons'
+import { PerspectiveHandles } from './PerspectiveHandles'
+import { PerspectivePanel } from './PerspectivePanel'
+import { usePerspective } from './usePerspective'
 
 type Pt = { x: number; y: number }
 type Rotated = { src: string; w: number; h: number }
@@ -41,6 +44,10 @@ export function Step2Scale() {
   const imageHeight = useVectorizr((s) => s.imageHeight)
 
   const containerRef = useRef<HTMLDivElement>(null)
+  const imgRef = useRef<HTMLImageElement>(null)
+  const [perspOpen, setPerspOpen] = useState(false)
+  const persp = usePerspective(perspOpen)
+  const previewing = perspOpen && persp.showAfter && persp.preview !== null
   const [p1, setP1] = useState<Pt | null>(null)
   const [p2, setP2] = useState<Pt | null>(null)
   const [realValue, setRealValue] = useState('')
@@ -93,9 +100,12 @@ export function Step2Scale() {
   }, [minZoom])
 
   function getImageCoords(e: MouseEvent<HTMLImageElement>): Pt {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const rx = ((e.clientX - rect.left) / rect.width) * dispW
-    const ry = ((e.clientY - rect.top) / rect.height) * dispH
+    return pointFromClient(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect())
+  }
+
+  function pointFromClient(clientX: number, clientY: number, rect: DOMRect): Pt {
+    const rx = ((clientX - rect.left) / rect.width) * dispW
+    const ry = ((clientY - rect.top) / rect.height) * dispH
     switch (norm(rotation)) {
       case 90:
         return { x: ry * (imageWidth / dispH), y: (dispW - rx) * (imageHeight / dispW) }
@@ -124,7 +134,9 @@ export function Step2Scale() {
   }
 
   function handleImgClick(e: MouseEvent<HTMLImageElement>) {
+    if (previewing) return
     const coords = getImageCoords(e)
+    if (persp.checking) return persp.addCheckPoint(coords)
     setError(null)
     if (!p1) return setP1(coords)
     if (!p2) return setP2(coords)
@@ -215,28 +227,72 @@ export function Step2Scale() {
           <Icon name="rotr" />
         </button>
         {rotation !== 0 && <span className="vz-pill">{norm(rotation)}°</span>}
+        <span className="vz-sep" />
+        <button
+          type="button"
+          className={`vz-ib${perspOpen ? ' is-on' : ''}`}
+          title={t('perspTitle')}
+          aria-label={t('perspTitle')}
+          aria-pressed={perspOpen}
+          onClick={() => setPerspOpen((o) => !o)}
+        >
+          <Icon name="eye" />
+        </button>
       </div>
 
       <div className="vz-work">
-        <div ref={containerRef} className="vz-canvas vz-canvas--scroll">
-          <div className="vz-scale-img">
-            {rotated && (
-              <img
-                src={rotated.src}
-                alt={t('refAlt')}
-                draggable={false}
-                onClick={handleImgClick}
-                style={{ width: `${dispW * zoom}px`, height: `${dispH * zoom}px` }}
-              />
-            )}
-            {rotated && (p1 || p2) && (
-              <div className="vz-scale-overlay">
-                {p1 && dot(p1, 'p1')}
-                {p2 && dot(p2, 'p2')}
-                {p1 && p2 && line(p1, p2)}
-              </div>
-            )}
+        <div className="vz-stagewrap">
+          <div ref={containerRef} className="vz-canvas vz-canvas--scroll">
+            <div className="vz-scale-img">
+              {previewing && persp.preview ? (
+                <img
+                  src={persp.preview.src}
+                  alt={t('perspAfter')}
+                  draggable={false}
+                  style={{
+                    width: `${persp.preview.width * Math.min(dispW / persp.preview.width, dispH / persp.preview.height) * zoom}px`,
+                    height: `${persp.preview.height * Math.min(dispW / persp.preview.width, dispH / persp.preview.height) * zoom}px`,
+                    cursor: 'default',
+                  }}
+                />
+              ) : (
+                rotated && (
+                  <img
+                    ref={imgRef}
+                    src={rotated.src}
+                    alt={t('refAlt')}
+                    draggable={false}
+                    onClick={handleImgClick}
+                    style={{ width: `${dispW * zoom}px`, height: `${dispH * zoom}px` }}
+                  />
+                )
+              )}
+              {rotated && !previewing && (p1 || p2) && (
+                <div className="vz-scale-overlay">
+                  {p1 && dot(p1, 'p1')}
+                  {p2 && dot(p2, 'p2')}
+                  {p1 && p2 && line(p1, p2)}
+                </div>
+              )}
+              {rotated && perspOpen && !persp.showAfter && (
+                <PerspectiveHandles
+                  corners={persp.corners}
+                  toPercent={toDisplayPercent}
+                  pointAt={(cx, cy) => (imgRef.current ? pointFromClient(cx, cy, imgRef.current.getBoundingClientRect()) : null)}
+                  onMove={persp.moveCorner}
+                  labels={[t('perspCornerTL'), t('perspCornerTR'), t('perspCornerBR'), t('perspCornerBL')]}
+                />
+              )}
+              {rotated && perspOpen && persp.checkPts.length > 0 && !previewing && (
+                <div className="vz-scale-overlay">
+                  {persp.checkPts.map((c, i) => dot(c, `c${i}`))}
+                  {persp.checkPts.length >= 2 && line(persp.checkPts[0]!, persp.checkPts[1]!)}
+                  {persp.checkPts.length === 4 && line(persp.checkPts[2]!, persp.checkPts[3]!)}
+                </div>
+              )}
+            </div>
           </div>
+          <PerspectivePanel persp={persp} open={perspOpen} onClose={() => setPerspOpen(false)} />
         </div>
 
         {p1 && p2 && (

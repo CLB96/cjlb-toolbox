@@ -305,3 +305,36 @@
 .vz-zones__chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .vz-zone { transition: border-color 0.2s, background 0.2s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .vz-zone:hover, .vz-zone:focus-within { border-color: #ffd040; transform: translateY(-1px); }
+
+/* Corregir perspectiva (ojo del paso 2): panel flotante a la derecha de la foto, que no tapa el trabajo */
+.vz-stagewrap { display: flex; flex-direction: row; gap: 12px; min-width: 0; min-height: var(--vz-canvas-h); }
+.vz-stagewrap > .vz-canvas { flex: 1 1 0; min-width: 0; height: auto; }
+.vz-stagewrap > .vz-persp {
+  position: relative; flex: 0 0 232px; width: 232px; display: flex; flex-direction: column; gap: 9px; box-sizing: border-box;
+  padding: 12px; overflow-y: auto; overflow-x: hidden; border-radius: var(--radius-lg);
+  transition: flex-basis 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), margin 0.45s, padding 0.45s, opacity 0.3s, visibility 0s;
+}
+.vz-stagewrap > .vz-persp.is-closed { flex-basis: 0; width: 0; padding-left: 0; padding-right: 0; margin-left: -12px; opacity: 0; visibility: hidden; pointer-events: none; transition: flex-basis 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.45s cubic-bezier(0.3, 1.3, 0.5, 1), margin 0.45s, padding 0.45s, opacity 0.3s, visibility 0s 0.45s; }
+.vz-persp h3 { margin: 0; font-size: 14px; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+.vz-persp h3 button { border: 0; background: transparent; color: var(--fg-muted); font-size: 16px; cursor: pointer; border-radius: 50%; width: 28px; height: 28px; }
+.vz-persp p { margin: 0; }
+.vz-persp__ratio { display: flex; justify-content: space-between; align-items: baseline; padding: 7px 9px; border-radius: var(--radius-md); background: var(--glass-dense); font-size: 12px; }
+.vz-persp__ratio b { font-weight: 500; font-size: 14px; }
+.vz-persp__check { display: flex; flex-direction: column; gap: 6px; padding: 8px 9px; border-radius: var(--radius-md); background: var(--glass-dense); }
+.vz-persp__row { display: flex; gap: 8px; }
+.vz-persp__row > * { flex: 1; }
+.vz-persp__note { padding: 8px 10px; border-radius: var(--radius-md); font-size: 12px; line-height: 1.45; background: color-mix(in srgb, var(--success, #3ecf8e) 14%, transparent); border: 1px solid color-mix(in srgb, var(--success, #3ecf8e) 45%, transparent); }
+.vz-persp--good { color: var(--success, #7ee2a8); }
+.vz-persp--warn { color: var(--warning, #ffd040); }
+.vz-persp-poly { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.vz-persp-poly polygon { fill: rgba(194, 107, 255, 0.12); stroke: #c26bff; stroke-width: 1.5; }
+.vz-persp-handle {
+  position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; padding: 0; border-radius: 50%; border: 2.5px solid #c26bff; background: #fff;
+  box-shadow: 0 2px 8px var(--btn-shadow); cursor: grab; pointer-events: auto; touch-action: none;
+  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.vz-persp-handle:hover, .vz-persp-handle:focus-visible { transform: scale(1.25); }
+.vz-persp-handle:active { cursor: grabbing; transform: scale(1.14, 0.84); }
+@media (prefers-reduced-motion: reduce) {
+  .vz-persp, .vz-persp.is-closed, .vz-persp-handle { transition: none; }
+}

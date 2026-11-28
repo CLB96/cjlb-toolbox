@@ -4,7 +4,7 @@
 export type IconName =
   | 'select' | 'edit' | 'segment' | 'add' | 'eraser' | 'trash' | 'measure'
   | 'undo' | 'redo' | 'back' | 'fit' | 'zout' | 'zin' | 'rotl' | 'rotr'
-  | 'path' | 'piece' | 'export' | 'home'
+  | 'path' | 'piece' | 'export' | 'home' | 'eye'
 
 interface Def {
   /** Trazos en el color del texto. */
@@ -42,6 +42,7 @@ const DEFS: Record<IconName, Def> = {
   zin: { main: ['m21 21-4.3-4.3'], circ: [[11, 11, 7]], acc: ['M11 8v6', 'M8 11h6'] },
   rotl: { main: ['M3 3v5h5'], acc: ['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'] },
   rotr: { main: ['M21 3v5h-5'], acc: ['M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'] },
+  eye: { main: ['M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0'], acc: ['M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0'] },
   path: { main: [], circ: [[10, 14, 6]], dashedCirc: true, acc: ['M19 3v6', 'M16 6h6'] },
   piece: { main: ['M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z', 'M14 2v6h6'], acc: ['M12 18v-6', 'M9 15h6'] },
   export: { main: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'], acc: ['m7 10 5 5 5-5', 'M12 15V3'] },

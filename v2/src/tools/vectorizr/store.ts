@@ -19,9 +19,18 @@ export interface LoadedImage {
   image: HTMLImageElement
 }
 
+/** La foto tal como se subió, antes de corregir la perspectiva (solo en memoria: no se guarda en la sesión). */
+export interface OriginalPhoto {
+  blob: Blob
+  width: number
+  height: number
+}
+
 export interface VectorizrData {
   step: AppStep
   image: LoadedImage | null
+  /** Foto sin corregir mientras la actual sea una versión enderezada; null si no se corrigió. */
+  original: OriginalPhoto | null
   /** Blob restaurado cuya imagen aún se está cargando (no se pierde si se guarda antes). */
   restoringBlob: Blob | null
   imageWidth: number
@@ -54,6 +63,10 @@ export interface VectorizrData {
 export interface VectorizrActions {
   setStep(step: AppStep): void
   setImage(image: LoadedImage, w: number, h: number): void
+  /** Cambia la foto por su versión enderezada; todo lo medido sobre la anterior (escala, contornos) se descarta. */
+  applyPerspective(image: LoadedImage, w: number, h: number, original: OriginalPhoto): void
+  /** Vuelve a la foto original; se descarta lo medido sobre la enderezada. */
+  removePerspective(image: LoadedImage, w: number, h: number): void
   setScaleRef(ref: ScaleRef, factor: number): void
   setContourPoints(points: ContourPoint[]): void
   addNewPath(): void
@@ -117,6 +130,7 @@ export function initialData(): VectorizrData {
   return {
     step: 1,
     image: null,
+    original: null,
     restoringBlob: null,
     imageWidth: 0,
     imageHeight: 0,
@@ -147,6 +161,15 @@ export function piecesNow(s: Pick<VectorizrData, 'pieces' | 'activePieceId' | 'c
 }
 
 /** Historial de deshacer con la pieza cargada como estado base (así su primera edición se puede deshacer). */
+/** Lo que se mide sobre la foto (escala, contornos, piezas): vuelve a cero cuando la foto cambia de geometría. */
+const workCleared = () => {
+  const d = initialData()
+  return {
+    scaleRef: d.scaleRef, scaleFactor: d.scaleFactor, contourPoints: d.contourPoints, paths: d.paths, pieces: d.pieces,
+    activePieceId: d.activePieceId, history: d.history, historyIndex: d.historyIndex, drawingPath: false, exported: false,
+  }
+}
+
 const baseHistory = (points: ContourPoint[]) => ({ history: [{ points: points.map((p) => ({ ...p })) }], historyIndex: 0 })
 
 const NO_NOTCHES: Notch[] = []
@@ -184,7 +207,11 @@ export function createVectorizrStore(): VectorizrApi {
     ...initialData(),
 
     setStep: (step) => set({ step }),
-    setImage: (image, imageWidth, imageHeight) => set({ image, restoringBlob: null, imageWidth, imageHeight }),
+    setImage: (image, imageWidth, imageHeight) => set({ image, original: null, restoringBlob: null, imageWidth, imageHeight }),
+    applyPerspective: (image, imageWidth, imageHeight, original) =>
+      set((s) => ({ image, restoringBlob: null, imageWidth, imageHeight, imageRotation: 0, original: s.original ?? original, ...workCleared() })),
+    removePerspective: (image, imageWidth, imageHeight) =>
+      set({ image, restoringBlob: null, imageWidth, imageHeight, imageRotation: 0, original: null, ...workCleared() }),
     setScaleRef: (scaleRef, scaleFactor) => set({ scaleRef, scaleFactor }),
     setContourPoints: (contourPoints) => set({ contourPoints }),
 
