@@ -212,3 +212,5 @@
 .bl-result .result-title .vz-ico { vertical-align: -3px; }
 .bl-result .result-title .vz-ico .a { stroke: currentColor; }
 .bl-card__title .vz-ico, .bl-sub .vz-ico { color: var(--fg); }
+.ff.bl-field { margin-top: 6px; }
+.ff.bl-date { width: 170px; }

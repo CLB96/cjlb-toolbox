@@ -1,3 +1,4 @@
+import { FloatField, fieldLabel } from '../../../ui/FloatField'
 import { useShallow } from 'zustand/react/shallow'
 import { ExpandButton } from '../../../ui/ExpandButton'
 import { Button } from '../../../ui/Button'
@@ -39,14 +40,14 @@ export function ProjectBar({ disabled, onNewPoint, onSummary, onZip, summaryBusy
         <ExpandButton className="cf-point cf-point--new" label={t('v2.newPoint')} disabled={disabled} onClick={onNewPoint} />
       </div>
       <div className="cf-head__actions cf-project__actions">
-        <input
-          className="cf-input cf-project__name"
-          value={projectName}
-          placeholder={t('folder.namePlaceholder')}
-          aria-label={t('folder.namePlaceholder')}
-          disabled={disabled}
-          onChange={(e) => api.getState().setProjectName(e.target.value)}
-        />
+        <FloatField label={fieldLabel(t('folder.namePlaceholder'))} className="cf-project__name">
+          <input
+            value={projectName}
+            aria-label={t('folder.namePlaceholder')}
+            disabled={disabled}
+            onChange={(e) => api.getState().setProjectName(e.target.value)}
+          />
+        </FloatField>
         <Button variant="ghost" onClick={onSummary} disabled={disabled || summaryBusy || points.length === 0}>
           {summaryBusy ? t('summary.generating') : t('summary.genBtn')}
         </Button>

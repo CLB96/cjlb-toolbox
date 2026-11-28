@@ -18,6 +18,12 @@ interface Props {
   /** El campo es una lista desplegable: lleva su flecha. */
   select?: boolean
   invalid?: boolean
+  /** Unidad fija a la derecha (°C, s, mm…). */
+  unit?: string
+  /** Texto de ayuda que solo se ve cuando la etiqueta ya subió (por ejemplo «Auto» o «DD/MM/AAAA»). */
+  hint?: string
+  /** Descripción al pasar el mouse. */
+  title?: string
   className?: string
 }
 
@@ -26,26 +32,27 @@ interface Props {
  * (con un pequeño rebote) abriendo en el borde el hueco que necesita. El contorno es un `fieldset` con `legend`, así que el
  * hueco es transparente y sirve sobre cualquier fondo. El texto queda centrado en la caja.
  */
-export function FloatField({ label, children, float = false, select = false, invalid = false, className = '' }: Props) {
+export function FloatField({ label, children, float = false, select = false, invalid = false, unit, hint, title, className = '' }: Props) {
   const auto = useId()
   const id = children.props.id ?? auto
   const control = cloneElement(children, {
     id,
     className: `ff__control ${children.props.className ?? ''}`.trim(),
-    ...(select ? {} : { placeholder: ' ' }),
+    ...(select ? {} : { placeholder: hint ?? ' ' }),
   })
-  const cls = `ff${float || select ? ' ff--float' : ''}${invalid ? ' ff--invalid' : ''}${select ? ' ff--select' : ''} ${className}`.trim()
+  const cls = `ff${float || select ? ' ff--float' : ''}${invalid ? ' ff--invalid' : ''}${select ? ' ff--select' : ''}${unit ? ' ff--unit' : ''}${hint ? ' ff--hint' : ''} ${className}`.trim()
   return (
-    <div className={cls}>
+    <div className={cls} title={title}>
       {control}
       <label className="ff__label" htmlFor={id}>
         {label}
       </label>
       <fieldset className="ff__outline" aria-hidden="true">
         <legend>
-          <span>{label}</span>
+          <span data-label={label} />
         </legend>
       </fieldset>
+      {unit && <span className="ff__unit">{unit}</span>}
       {select && <Icon name="chevd" />}
     </div>
   )

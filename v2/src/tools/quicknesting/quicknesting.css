@@ -101,3 +101,6 @@
 .qn-status { margin: 8px 0 0; font-size: 12.5px; }
 .qn-note { margin: 0; color: var(--fg-muted); font-size: 12px; }
 .qn-head .vz-sp { margin: 0; }
+.qn-ff { margin-top: 18px; }
+.qn-ff input[type='number'] { text-align: right; }
+.qn-angle .qn-ff { width: 170px; }

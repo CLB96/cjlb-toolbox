@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { useQn } from '../QnStoreProvider'
 import { useQnT } from '../i18n'
 import { planSummary, selectedLayout, validGroupKey } from '../logic/plans'
@@ -26,8 +27,7 @@ export function PlanBox() {
       {summary.separatePatterns && <p className="qn-help">{t('separatePatterns')}</p>}
       <p className="qn-help">{t('separatePartial')}</p>
       {groups.length > 0 && (
-        <label className="qn-field">
-          <span>{t('planGroup')}</span>
+        <FloatField label={t('planGroup')} select className="qn-ff">
           <select value={layout?.key ?? ''} onChange={(e) => setViewGroup(validGroupKey(result, e.target.value))}>
             {groups.map((g) => (
               <option key={g.key} value={g.key}>
@@ -35,7 +35,7 @@ export function PlanBox() {
               </option>
             ))}
           </select>
-        </label>
+        </FloatField>
       )}
     </div>
   )

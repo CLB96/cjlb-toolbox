@@ -46,3 +46,7 @@ select.ff__control option { background: var(--glass-solid, #1d1238); color: var(
 @media (prefers-reduced-motion: reduce) {
   .ff__label, .ff__outline, .ff__outline legend, .ff__control { transition: none; }
 }
+.ff__unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--fg-muted); font-size: 13px; pointer-events: none; }
+.ff--unit .ff__control { padding-right: 46px; }
+.ff--hint:focus-within .ff__control::placeholder { color: var(--fg-muted); }
+.ff__outline legend span::before { content: attr(data-label); }

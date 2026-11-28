@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { Icon } from '../../../ui/Icon'
 import { useShallow } from 'zustand/react/shallow'
 import { Button } from '../../../ui/Button'
@@ -55,23 +56,18 @@ export function TargetPanel({ disabled }: { disabled: boolean }) {
         options={(['hard', 'soft'] as const).map((c) => ({ value: c, label: STATIC_TEXTS[c] }))} />
       <div className="gc-fields">
         {FIELDS[covering].map((f) => (
-          <div className="gc-field" key={f.id}>
-            <label htmlFor={f.id}>{t(f.label)}</label>
-            <div className="gc-field__box">
-              <input
-                id={f.id}
-                type="number"
-                className="gc-input"
-                min="0"
-                max={f.max}
-                step={f.step}
-                value={inputs[f.key]}
-                disabled={disabled}
-                onChange={(e) => setInput(f.key, e.target.value)}
-              />
-              {f.max && <span className="gc-field__suffix">{STATIC_TEXTS.pct}</span>}
-            </div>
-          </div>
+          <FloatField key={f.id} label={t(f.label)} unit={f.max ? STATIC_TEXTS.pct : undefined} className="gc-field">
+            <input
+              id={f.id}
+              type="number"
+              min="0"
+              max={f.max}
+              step={f.step}
+              value={inputs[f.key]}
+              disabled={disabled}
+              onChange={(e) => setInput(f.key, e.target.value)}
+            />
+          </FloatField>
         ))}
       </div>
       <div className="gc-result">

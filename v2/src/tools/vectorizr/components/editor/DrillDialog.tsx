@@ -1,3 +1,4 @@
+import { FloatField } from '../../../../ui/FloatField'
 import { useEffect, useState } from 'react'
 import { Button } from '../../../../ui/Button'
 import { Dialog } from '../../../../ui/Dialog'
@@ -56,14 +57,12 @@ export function DrillDialog({ drillId, onClose }: Props) {
 
   return (
     <Dialog open={Boolean(drill)} onClose={onClose} title={t('drillTitle')}>
-      <label className="vz-field">
-        <span className="vz-small vz-muted">{t('drillDiameter')}</span>
+      <FloatField label={t('drillDiameter')} unit="mm">
         <input type="number" min="0" step="0.5" value={diameter} autoFocus onChange={(e) => onDiameter(e.target.value)} onKeyDown={onEnter} />
-      </label>
-      <label className="vz-field">
-        <span className="vz-small vz-muted">{t('drillRadius')}</span>
+      </FloatField>
+      <FloatField label={t('drillRadius')} unit="mm">
         <input type="number" min="0" step="0.25" value={radius} onChange={(e) => onRadius(e.target.value)} onKeyDown={onEnter} />
-      </label>
+      </FloatField>
       <p className="vz-small vz-muted">{t('drillHint')}</p>
       <div className="vz-dialog-row">
         <Button variant="danger" onClick={remove}>

@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { IconText } from '../../../ui/IconText'
 import type { IconName } from '../../../ui/Icon'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
@@ -64,15 +65,12 @@ export function Events({ disabled }: { disabled: boolean }) {
           <div className="bl-sub"><IconText icon={GROUP_ICON[g.title] ?? 'flag'} text={t(g.title)} /></div>
           <div className="bl-events-grid">
             {g.entries.map((e) => (
-              <div key={e.id} className="bl-field">
-                <label htmlFor={`bl-${e.id}`}>{t(e.label)}</label>
+              <FloatField key={e.id} label={t(e.label)} unit="s" className="bl-field" invalid={e.id === 'eventCoolingStart' && parseFloat(events[e.id]) < 0}>
                 <input
                   id={`bl-${e.id}`}
                   type="number"
                   step="1"
                   min="0"
-                  className="bl-input"
-                  placeholder="s"
                   value={events[e.id]}
                   disabled={disabled}
                   aria-invalid={e.id === 'eventCoolingStart' && parseFloat(events[e.id]) < 0 ? true : undefined}
@@ -81,7 +79,7 @@ export function Events({ disabled }: { disabled: boolean }) {
                     if (e.id === 'eventCoolingStart' && parseFloat(ev.target.value) < 0) toast('error', t('coolingStartNegative'))
                   }}
                 />
-              </div>
+              </FloatField>
             ))}
           </div>
         </div>
@@ -91,19 +89,16 @@ export function Events({ disabled }: { disabled: boolean }) {
           <div className="bl-sub">{t('coolingParamsTitle')}</div>
           <div className="bl-events-grid">
             {COOLING_PARAMS.map((p) => (
-              <div key={p.key} className="bl-field">
-                <label htmlFor={`bl-cooling-${p.key}`}>{t(p.label)}</label>
+              <FloatField key={p.key} label={t(p.label)} unit="°C" className="bl-field">
                 <input
                   id={`bl-cooling-${p.key}`}
                   type="number"
                   step="0.1"
-                  className="bl-input"
-                  placeholder="°C"
                   value={coolingParams[p.key]}
                   disabled={disabled}
                   onChange={(ev) => setCoolingParam(p.key, ev.target.value)}
                 />
-              </div>
+              </FloatField>
             ))}
           </div>
         </div>

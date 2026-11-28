@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { IconText } from '../../../ui/IconText'
 import { Icon } from '../../../ui/Icon'
 import { useI18n } from '../../../i18n/useI18n'
@@ -38,34 +39,28 @@ export function TimeRange({ disabled }: { disabled: boolean }) {
       </h2>
       <p className="bl-muted">{t('timeRangeSubtitle')}</p>
       <div className="bl-row2">
-        <div className="bl-field">
-          <label htmlFor="timeRangeStart">{t('timeRangeStart')}</label>
+        <FloatField label={t('timeRangeStart')} hint="0" className="bl-field">
           <input
             id="timeRangeStart"
             type="number"
             step="1"
             min="0"
-            className="bl-input"
-            placeholder="0"
             value={inputs.start}
             disabled={disabled}
             onChange={(e) => setTimeRangeInput('start', e.target.value)}
           />
-        </div>
-        <div className="bl-field">
-          <label htmlFor="timeRangeEnd">{t('timeRangeEnd')}</label>
+        </FloatField>
+        <FloatField label={t('timeRangeEnd')} hint={STATIC_TEXTS.auto} className="bl-field">
           <input
             id="timeRangeEnd"
             type="number"
             step="1"
             min="0"
-            className="bl-input"
-            placeholder={STATIC_TEXTS.auto}
             value={inputs.end}
             disabled={disabled}
             onChange={(e) => setTimeRangeInput('end', e.target.value)}
           />
-        </div>
+        </FloatField>
       </div>
       <div className="bl-range__actions">
         <button

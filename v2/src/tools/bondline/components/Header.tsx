@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { useShallow } from 'zustand/react/shallow'
 import { SavedIndicator } from '../../../persistence/SavedIndicator'
 import { Button } from '../../../ui/Button'
@@ -83,20 +84,15 @@ export function Header({ lastSavedAt, disabled, onFile, onSelectSheet, onDefault
         </div>
       )}
       {loaded && (
-        <div className="bl-date">
-          <label htmlFor="testDate" className="bl-sub">
-            {t('testDateLabel')}
-          </label>
+        <FloatField label={t('testDateLabel')} hint={t('testDatePlaceholder')} className="bl-date">
           <input
             id="testDate"
             type="text"
-            className="bl-input"
-            placeholder={t('testDatePlaceholder')}
             value={testDate}
             disabled={disabled}
             onChange={(e) => api.getState().setTestDate(e.target.value)}
           />
-        </div>
+        </FloatField>
       )}
       <SavedIndicator lastSavedAt={lastSavedAt} />
       <div className="bl-head__actions">

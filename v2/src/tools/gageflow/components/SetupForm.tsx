@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { useGageflowApi, useGageflow } from '../GageflowStoreProvider'
 import { errorFormTexto, useGageflowT, type GageflowKey } from '../i18n'
 import { Button } from '../../../ui/Button'
@@ -19,17 +20,17 @@ interface CampoProps {
 function Campo({ etiqueta, valor, onChange, error, pista, tipo = 'text', id }: CampoProps) {
   return (
     <div className="gf-campo">
-      <label className="gf-campo__l" htmlFor={id}>{etiqueta}</label>
-      <input
-        id={id}
-        className={`gf-input${error ? ' gf-input--mal' : ''}`}
-        type={tipo}
-        inputMode={tipo === 'number' ? 'decimal' : undefined}
-        value={valor}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-      />
+      <FloatField label={etiqueta} invalid={Boolean(error)}>
+        <input
+          id={id}
+          type={tipo}
+          inputMode={tipo === 'number' ? 'decimal' : undefined}
+          value={valor}
+          onChange={(e) => onChange(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+        />
+      </FloatField>
       {error && <span className="gf-error" id={`${id}-error`} role="alert">{error}</span>}
       {!error && pista && <span className="gf-pista">{pista}</span>}
     </div>
@@ -101,12 +102,13 @@ export function SetupForm() {
         <div className="gf-ops">
           {estudio.operadores.map((op, i) => (
             <span className="gf-op" key={`op-${i}`}>
-              <input
-                className="gf-input gf-input--op"
-                aria-label={`${t('operadores')} ${i + 1}`}
-                value={op}
-                onChange={(e) => api.getState().setOperador(i, e.target.value)}
-              />
+              <FloatField label={`${t('operadores')} ${i + 1}`} className="gf-op-field">
+                <input
+                  aria-label={`${t('operadores')} ${i + 1}`}
+                  value={op}
+                  onChange={(e) => api.getState().setOperador(i, e.target.value)}
+                />
+              </FloatField>
               <Button variant="ghost" aria-label={t('quitarOperador')}
                 onClick={() => api.getState().quitarOperador(i)}><Icon name="close" /></Button>
             </span>

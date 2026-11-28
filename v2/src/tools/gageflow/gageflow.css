@@ -124,3 +124,6 @@
 .gf-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .gf-acciones--pie { padding: 12px 16px; }
 .gf-header .vz-sp { margin: 0; }
+.gf-campo { gap: 6px; margin-top: 8px; }
+.gf-op-field { min-width: 150px; }
+.gf-ops { padding-top: 6px; }

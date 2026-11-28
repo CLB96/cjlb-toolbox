@@ -1,3 +1,4 @@
+import { FloatField } from '../../../../ui/FloatField'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Button } from '../../../../ui/Button'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
@@ -293,13 +294,11 @@ export function Step2Scale() {
 
         {p1 && p2 && (
           <aside className="vz-side glass">
-            <label className="vz-field">
-              <span className="vz-muted">{t('realLabel')}</span>
+            <FloatField label={t('realLabel')} hint={t('realPlaceholder')} invalid={Boolean(error)}>
               <input
                 type="number"
                 min="0"
                 step="any"
-                placeholder={t('realPlaceholder')}
                 value={realValue}
                 autoFocus
                 onChange={(e) => {
@@ -307,13 +306,15 @@ export function Step2Scale() {
                   setError(null)
                 }}
               />
-            </label>
-            <select className="vz-select" value={unit} onChange={(e) => setUnit(e.target.value as ScaleUnit)}>
-              <option value="mm">{t('unitMm')}</option>
-              <option value="cm">{t('unitCm')}</option>
-              <option value="m">{t('unitM')}</option>
-              <option value="in">{t('unitIn')}</option>
-            </select>
+            </FloatField>
+            <FloatField label={t('unitLabel')} select>
+              <select value={unit} onChange={(e) => setUnit(e.target.value as ScaleUnit)}>
+                <option value="mm">{t('unitMm')}</option>
+                <option value="cm">{t('unitCm')}</option>
+                <option value="m">{t('unitM')}</option>
+                <option value="in">{t('unitIn')}</option>
+              </select>
+            </FloatField>
             {error && (
               <p className="vz-error" role="alert">
                 {error}

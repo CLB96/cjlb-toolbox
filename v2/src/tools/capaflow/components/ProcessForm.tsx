@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { forwardRef, type ReactNode } from 'react'
 import { Button } from '../../../ui/Button'
 import { GlassPanel } from '../../../ui/GlassPanel'
@@ -20,18 +21,15 @@ const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ field, l
   const api = useCapaApi()
   const value = useCapa((s) => s.form[field])
   return (
-    <label className="cf-field">
-      <span title={tip}>{label}</span>
+    <FloatField label={label} title={tip} hint={placeholder} className="cf-field">
       <input
         ref={ref}
-        className="cf-input"
         value={value}
-        placeholder={placeholder}
         disabled={disabled}
         inputMode={inputMode}
         onChange={(e) => api.getState().setField(field, e.target.value)}
       />
-    </label>
+    </FloatField>
   )
 })
 

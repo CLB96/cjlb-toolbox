@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { useRef, useState, type DragEvent } from 'react'
 import { Button } from '../../../ui/Button'
 import { GlassPanel } from '../../../ui/GlassPanel'
@@ -55,15 +56,14 @@ export function FilePanel() {
       </div>
       {imported && (
         <>
-          <label className="qn-field">
-            <span>{t('units')}</span>
+          <FloatField label={t('units')} select className="qn-ff">
             <select value={units} disabled={busy} onChange={(e) => void changeUnits(e.target.value)}>
               <option value="declared">{t('declared')}</option>
               <option value="1">{t('millimetres')}</option>
               <option value="10">{t('centimetres')}</option>
               <option value="25.4">{t('inches')}</option>
             </select>
-          </label>
+          </FloatField>
           <p className="qn-help">{t('unitInfo', { unit: imported.unitLabel, scale: format(imported.unitMm, 5), tolerance: format(imported.toleranceMm, 3) })}</p>
           {imported.requiresUnitOverride && <p className="qn-warning">{t('unknownUnits')}</p>}
           <div className="qn-cab">

@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { IconText } from '../../../ui/IconText'
 import { Icon } from '../../../ui/Icon'
 import { useBondline, useBondlineApi } from '../BondlineStoreProvider'
@@ -16,19 +17,16 @@ interface NumberFieldProps {
 
 function NumberField({ id, label, value, disabled, onChange }: NumberFieldProps) {
   return (
-    <div className="bl-field">
-      <label htmlFor={id}>{label}</label>
+    <FloatField label={label} unit="°C" className="bl-field">
       <input
         id={id}
         type="number"
         step="0.1"
-        className="bl-input"
-        placeholder="°C"
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
       />
-    </div>
+    </FloatField>
   )
 }
 

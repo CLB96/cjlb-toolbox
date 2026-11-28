@@ -1,3 +1,4 @@
+import { FloatField } from '../../../../ui/FloatField'
 import { useEffect, useState } from 'react'
 import { Button } from '../../../../ui/Button'
 import { Dialog } from '../../../../ui/Dialog'
@@ -29,20 +30,19 @@ export function NotchDepthDialog({ notchId, onClose }: Props) {
 
   return (
     <Dialog open={Boolean(notch)} onClose={onClose} title={t('depthTitle')}>
-      <label className="vz-field">
-        <span className="vz-small vz-muted">{t('notchDepth')}</span>
-        <input
-          type="number"
-          min="0"
-          step="0.5"
-          value={draft}
-          autoFocus
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') accept()
-          }}
-        />
-      </label>
+      <FloatField label={t('notchDepth')} unit="mm">
+          <input
+            type="number"
+            min="0"
+            step="0.5"
+            value={draft}
+            autoFocus
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') accept()
+            }}
+          />
+      </FloatField>
       <div className="vz-dialog-row">
         <Button variant="ghost" onClick={onClose}>
           {t('cancel')}

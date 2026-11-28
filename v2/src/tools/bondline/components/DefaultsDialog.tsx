@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { useState } from 'react'
 import { Button } from '../../../ui/Button'
 import { Dialog } from '../../../ui/Dialog'
@@ -51,20 +52,15 @@ function DefaultsBody({ onClose }: Pick<Props, 'onClose'>) {
   const set = (key: keyof DefaultsForm, value: string) => setForm((f) => ({ ...f, [key]: value }))
 
   const field = (f: FieldDef) => (
-    <div className="bl-field" key={f.id}>
-      <label htmlFor={f.id}>{t(f.label)}</label>
-      <div className="bl-unitbox">
-        <input
-          id={f.id}
-          type="number"
-          step="0.1"
-          className="bl-input"
-          value={form[f.key]}
-          onChange={(e) => set(f.key, e.target.value)}
-        />
-        <span className="bl-unit">°C</span>
-      </div>
-    </div>
+    <FloatField key={f.id} label={t(f.label)} unit="°C" className="bl-field">
+      <input
+        id={f.id}
+        type="number"
+        step="0.1"
+        value={form[f.key]}
+        onChange={(e) => set(f.key, e.target.value)}
+      />
+    </FloatField>
   )
 
   // saveDefaults: guarda, aplica y cierra; si falla (toast) el diálogo sigue abierto

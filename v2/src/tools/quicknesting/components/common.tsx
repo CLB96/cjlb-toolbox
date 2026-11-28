@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import type { ReactNode } from 'react'
 import { useI18n } from '../../../i18n/useI18n'
 
@@ -19,11 +20,10 @@ interface FieldProps {
 
 export function NumberField({ label, value, onChange, disabled, step = 'any', min = '0' }: FieldProps) {
   return (
-    <label className="qn-field">
-      <span>{label}</span>
+    <FloatField label={label} className="qn-ff">
       <input type="number" inputMode="decimal" step={step} min={min} value={value} disabled={disabled}
         onChange={(e) => onChange(e.target.value)} />
-    </label>
+    </FloatField>
   )
 }
 

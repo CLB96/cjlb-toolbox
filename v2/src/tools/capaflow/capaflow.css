@@ -199,3 +199,5 @@
 @media (prefers-reduced-motion: reduce) {
   .cf-drop { transition: none; }
 }
+.ff.cf-field { margin-top: 6px; }
+.cf-project .ff.cf-project__name { min-width: 190px; flex: 0 1 220px; }

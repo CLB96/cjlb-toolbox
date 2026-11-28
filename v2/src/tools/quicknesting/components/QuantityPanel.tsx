@@ -1,3 +1,4 @@
+import { FloatField } from '../../../ui/FloatField'
 import { Button } from '../../../ui/Button'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { useQn } from '../QnStoreProvider'
@@ -46,13 +47,12 @@ export function QuantityPanel() {
         {rotation('fixed', t('fixedRotation'))}
         {fixed && (
           <div className="qn-angle">
-            <label className="qn-field">
-              <span>{t('orientation')}</span>
+            <FloatField label={t('orientation')} select className="qn-ff">
               <select value={form.anglePreset} disabled={busy} onChange={(e) => setField('anglePreset', e.target.value)}>
                 {PRESETS.map((a) => <option key={a} value={a}>{a}°</option>)}
                 <option value="custom">{t('custom')}</option>
               </select>
-            </label>
+            </FloatField>
             {form.anglePreset === 'custom' && (
               <NumberField label={t('customAngle')} value={form.customAngle} min="-360" disabled={busy}
                 onChange={(v) => setField('customAngle', v)} />

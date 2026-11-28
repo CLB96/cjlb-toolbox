@@ -202,3 +202,4 @@
 .gc-status .vz-ico, .gc-status .vz-ico .a { stroke: currentColor; }
 .gc-drop__icon .vz-ico { width: 40px; height: 40px; }
 .gc-table-toggle .vz-ico { vertical-align: -3px; }
+.ff.gc-field { margin-top: 6px; }
