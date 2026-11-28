@@ -1,15 +1,12 @@
-import { Button } from '../../../../ui/Button'
 import { useVzT } from '../../i18n'
-import { Icon } from '../icons'
 
 interface Props {
   onAuto: () => void
   onManual: () => void
-  onBack: () => void
 }
 
 /** Primera pantalla del paso Vectorizar: detección automática o trazado manual. */
-export function ChooseMode({ onAuto, onManual, onBack }: Props) {
+export function ChooseMode({ onAuto, onManual }: Props) {
   const { t } = useVzT()
   return (
     <div className="vz-choose">
@@ -26,10 +23,6 @@ export function ChooseMode({ onAuto, onManual, onBack }: Props) {
           </button>
         ))}
       </div>
-      <Button variant="ghost" onClick={onBack}>
-        <Icon name="back" inline />
-        {t('back')}
-      </Button>
     </div>
   )
 }

@@ -241,7 +241,7 @@ export function Step3Vectorize({ active = true }: { active?: boolean }) {
   }
 
   if (mode === 'choose') {
-    return <ChooseMode onAuto={handleAutoMode} onManual={() => setMode('manual')} onBack={() => api.getState().setStep(2)} />
+    return <ChooseMode onAuto={handleAutoMode} onManual={() => setMode('manual')} />
   }
 
   /** Gira la foto en pasos de 90° (solo la vista, como en el editor: los puntos y la escala no cambian). */

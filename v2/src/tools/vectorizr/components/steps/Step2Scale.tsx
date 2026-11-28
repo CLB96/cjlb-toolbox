@@ -179,10 +179,6 @@ export function Step2Scale() {
   return (
     <div className="vz-step">
       <div className="vz-bar glass">
-        <Button variant="ghost" onClick={() => api.getState().setStep(1)}>
-          <Icon name="back" inline />
-          {t('back')}
-        </Button>
         <span className="vz-bar__hint">{!p1 ? t('scaleHint1') : !p2 ? t('scaleHint2') : t('scaleHint3')}</span>
         <span className="vz-spacer" />
         <button

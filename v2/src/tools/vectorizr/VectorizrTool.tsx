@@ -20,6 +20,7 @@ import { Step3Vectorize } from './components/steps/Step3Vectorize'
 import { Step4Editor } from './components/steps/Step4Editor'
 import './vectorizr.css'
 import './vectorizr-fit.css'
+import './vectorizr-steps.css'
 
 const IDLE_FALLBACK_MS = 1500
 

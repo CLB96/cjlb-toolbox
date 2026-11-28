@@ -107,10 +107,6 @@ export function Step4Editor({ active }: { active: boolean }) {
   return (
     <div className="vz-step">
       <div className="vz-bar glass">
-        <Button variant="ghost" onClick={() => api.getState().setStep(3)}>
-          <Icon name="back" inline />
-          {t('backStep3')}
-        </Button>
         <span className="vz-pill">{t('pathsCount', allPaths.length, totalPts)}</span>
         <ExpandButton
           className="btn btn--ghost"

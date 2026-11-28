@@ -164,12 +164,14 @@ describe('VectorizrTool', () => {
     await ready()
   })
 
-  it('stepper con las cuatro etiquetas visibles y el paso actual marcado', async () => {
+  it('muestra solo el paso actual, con su número y la cuenta, y sin flecha en el paso 1', async () => {
     renderTool()
     await ready()
-    const steps = within(screen.getByRole('list', { name: 'Pasos' })).getAllByRole('listitem')
-    expect(steps.map((s) => s.textContent)).toEqual(['1Cargar', '2Escala', '3Vectorizar', '4Editar'])
-    expect(steps[0]).toHaveAttribute('aria-current', 'step')
+    const bar = screen.getByRole('group', { name: 'Pasos' })
+    expect(within(bar).getByText('Cargar')).toBeInTheDocument()
+    expect(within(bar).getByText('1 de 4')).toBeInTheDocument()
+    expect(within(bar).queryByText('Escala')).toBeNull()
+    expect(bar.querySelector('.vz-sp__back')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('cambia a inglés con el selector del toolbox', async () => {
@@ -179,7 +181,7 @@ describe('VectorizrTool', () => {
     expect(screen.getByRole('heading', { name: 'Upload image' })).toBeInTheDocument()
     expect(screen.getByText('JPG, PNG, WebP')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '📖 User manual' })).toBeInTheDocument()
-    expect(within(screen.getByRole('list', { name: 'Steps' })).getByText('Vectorize')).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: 'Steps' })).getByText('Upload')).toBeInTheDocument()
   })
 
   it('rechaza un PDF (M11) y el input ya no lo acepta', async () => {
@@ -289,7 +291,7 @@ describe('VectorizrTool', () => {
     expect(downloads).toEqual(['vectorizr.dxf', 'vectorizr.svg'])
     await exportAs('📄 PDF', 'PDF')
     expect(downloadPdf).toHaveBeenCalledWith(square, 0.5, [], 'vectorizr.pdf')
-    expect(within(screen.getByRole('list', { name: 'Pasos' })).getAllByText('✓')).toHaveLength(4)
+    expect(within(screen.getByRole('group', { name: 'Pasos' })).getByText('✓')).toBeInTheDocument()
   })
 
   it('Escape cierra el diálogo de exportación (M18)', async () => {
