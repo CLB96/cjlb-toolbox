@@ -245,10 +245,6 @@
 
 /* iconos (opción B): trazo del color del texto y detalle en color de acento */
 :root[data-theme='light'] .vz { --vz-acc: #9b3fe0; }
-.vz-ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.vz-ico .a { stroke: var(--vz-acc); }
-.vz-ico .f { fill: var(--vz-acc); stroke: none; }
-.vz-ico--inline { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
 .vz-ib .vz-ico { width: 18px; height: 18px; }
 .vz-ib.is-on .vz-ico .a, .btn--primary .vz-ico .a, .vz-tab.is-on .vz-ico .a { stroke: var(--btn-fg); }
 .vz-ib.is-on .vz-ico .f, .btn--primary .vz-ico .f { fill: var(--btn-fg); }

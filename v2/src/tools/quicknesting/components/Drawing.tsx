@@ -1,5 +1,6 @@
 // Dibujo en SVG con elementos de React (sin innerHTML): rollo, margen discontinuo y piezas, Y hacia arriba.
 // Rueda: acercar o alejar hacia el cursor; arrastrar: mover; doble clic o «⤢»: ver todo.
+import { Icon } from '../../../ui/Icon'
 import { useMemo } from 'react'
 import { useQnT } from '../i18n'
 import { usePanZoom } from './usePanZoom'
@@ -37,9 +38,9 @@ function ZoomableDrawing({ pieces, width, length, margin = 0, title }: Props) {
   return (
     <div className="qn-zoom">
       <div className="qn-zoom__bar" role="toolbar" aria-label={t('zoomTools')}>
-        <button type="button" onClick={zoomIn} aria-label={t('zoomIn')} title={t('zoomIn')}>+</button>
-        <button type="button" onClick={zoomOut} aria-label={t('zoomOut')} title={t('zoomOut')}>−</button>
-        <button type="button" onClick={reset} aria-label={t('zoomReset')} title={t('zoomReset')}>⤢</button>
+        <button type="button" data-jelly onClick={zoomIn} aria-label={t('zoomIn')} title={t('zoomIn')}><Icon name="zin" /></button>
+        <button type="button" data-jelly onClick={zoomOut} aria-label={t('zoomOut')} title={t('zoomOut')}><Icon name="zout" /></button>
+        <button type="button" data-jelly onClick={reset} aria-label={t('zoomReset')} title={t('zoomReset')}><Icon name="fit" /></button>
       </div>
       <svg ref={svgRef} className="qn-svg" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} role="img" aria-label={title}
         tabIndex={0} {...handlers}>

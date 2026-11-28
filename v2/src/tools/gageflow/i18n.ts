@@ -6,6 +6,8 @@ import { useI18n } from '../../i18n/useI18n'
 
 const es = {
   titulo: 'Gage R&R',
+  pasosEtiqueta: 'Pasos',
+  pasoDe: '{n} de {total}',
   subtitulo: 'Estudio de repetibilidad y reproducibilidad del sistema de medición.',
   paso1: 'Configurar',
   paso2: 'Cargar',
@@ -183,6 +185,8 @@ type Vars = Record<string, string | number>
 
 const en: Record<GageflowKey, string> = {
   titulo: 'Gage R&R',
+  pasosEtiqueta: 'Steps',
+  pasoDe: '{n} of {total}',
   subtitulo: 'Repeatability and reproducibility study of the measurement system.',
   paso1: 'Set up',
   paso2: 'Load',

@@ -32,6 +32,20 @@ describe('Quick Nesting en el toolbox', () => {
     expect(screen.queryByRole('button', { name: /tema/i })).toBeNull()
   })
 
+  it('la pastilla sigue el proceso: configurar, cargar DXF, contornos y acomodar, sin saltarse el 2', async () => {
+    const u = userEvent.setup()
+    render(<QuicknestingTool toolId="quicknesting" active />)
+    const bar = () => screen.getByRole('group', { name: 'Pasos' })
+    expect(bar()).toHaveTextContent('Configurar')
+    await loadAndConfirm(u)
+    expect(bar()).toHaveTextContent('Cargar DXF')
+    expect(bar()).toHaveTextContent('2 de 4')
+    await u.selectOptions(screen.getByLabelText('Interpretación de unidades'), '10')
+    await waitFor(() => expect(bar()).toHaveTextContent('3 de 4'))
+    await u.click(screen.getByRole('checkbox', { name: /Verifiqué las dimensiones/ }))
+    expect(bar()).toHaveTextContent('4 de 4')
+  })
+
   it('importa, selecciona, confirma y genera un acomodo automático', async () => {
     const u = userEvent.setup()
     render(<QuicknestingTool toolId="quicknesting" active />)

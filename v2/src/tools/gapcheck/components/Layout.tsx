@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } 
 import { useShallow } from 'zustand/react/shallow'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { Button } from '../../../ui/Button'
+import { ElasticSlider } from '../../../ui/ElasticSlider'
 import { toast } from '../../../ui/toastStore'
 import { useGapcheck, useGapcheckApi } from '../GapcheckStoreProvider'
 import { useGapcheckT } from '../i18n'
@@ -139,9 +140,8 @@ export function Layout({ disabled }: { disabled: boolean }) {
                   <label htmlFor={sliderId} className="gc-layout__size-label">
                     {t('markerSizeLabel')}
                   </label>
-                  <input
+                  <ElasticSlider
                     id={sliderId}
-                    type="range"
                     className="gc-layout__slider"
                     min={MARKER_MIN}
                     max={MARKER_MAX}

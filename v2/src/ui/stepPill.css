@@ -25,11 +25,12 @@
   transition: background 0.25s, color 0.25s, transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 .vz-sp__bdg > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.vz-sp__bdg > .is-num { padding-bottom: 2px; } /* las cifras de la fuente quedan 1 px bajas dentro de su caja */
 .vz-sp__bdg.is-ok { background: var(--ok); color: var(--vz-ok-fg); }
 .vz-sp__bdg.is-ret { background: #ffd040; color: #3a2a00; }
 .is-fx .vz-sp__bdg { transform: scale(1.25); }
 
-.vz-sp__lbl { position: relative; display: block; min-width: 110px; height: 20px; overflow: hidden; line-height: 20px; white-space: nowrap; }
+.vz-sp__lbl { position: relative; display: block; min-width: var(--vz-sp-ch, 110px); height: 20px; overflow: hidden; line-height: 20px; white-space: nowrap; }
 .vz-sp__lbl > span { position: absolute; left: 0; right: 0; }
 .vz-sp__in { animation: vz-sp-in 0.42s cubic-bezier(0.3, 1.3, 0.5, 1) both; }
 .vz-sp__out { animation: vz-sp-out 0.3s ease-in both; }

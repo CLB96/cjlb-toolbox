@@ -4,6 +4,7 @@ import { Button } from '../../../ui/Button'
 import { GlassPanel } from '../../../ui/GlassPanel'
 import { LIMITES_FORM, type CampoEstudio } from '../logic/estudioForm'
 import { ExpandButton } from '../../../ui/ExpandButton'
+import { Icon } from '../../../ui/Icon'
 
 interface CampoProps {
   etiqueta: string
@@ -107,12 +108,13 @@ export function SetupForm() {
                 onChange={(e) => api.getState().setOperador(i, e.target.value)}
               />
               <Button variant="ghost" aria-label={t('quitarOperador')}
-                onClick={() => api.getState().quitarOperador(i)}>×</Button>
+                onClick={() => api.getState().quitarOperador(i)}><Icon name="close" /></Button>
             </span>
           ))}
           <ExpandButton
             className="btn btn--ghost"
-            label={`+ ${t('agregarOperador')}`}
+            icon={<Icon name="plus" />}
+            label={t('agregarOperador')}
             onClick={() => api.getState().agregarOperador()}
           />
         </div>

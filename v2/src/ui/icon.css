@@ -1,0 +1,5 @@
+/* Iconos de dos tintas: trazo en el color del texto y el detalle clave en el acento */
+.vz-ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vz-ico .a { stroke: var(--vz-acc, #ffb4f2); }
+.vz-ico .f { fill: var(--vz-acc, #ffb4f2); stroke: none; }
+.vz-ico--inline { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }

@@ -5,7 +5,7 @@ import { panView, zoomView } from '../components/usePanZoom'
 
 const base = { x: 0, y: 0, w: 100, h: 200 }
 const square = { id: 'c1', points: [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]] }
-const viewBox = () => document.querySelector('svg')!.getAttribute('viewBox')!.split(' ').map(Number)
+const viewBox = () => document.querySelector('svg.qn-svg')!.getAttribute('viewBox')!.split(' ').map(Number)
 
 describe('zoom y paneo del dibujo', () => {
   beforeEach(() => {
@@ -48,6 +48,6 @@ describe('zoom y paneo del dibujo', () => {
 
   it('no dibuja geometría inválida', () => {
     const { container } = render(<Drawing pieces={[square]} width={0} length={200} title="dibujo" />)
-    expect(container.querySelector('svg')).toBeNull()
+    expect(container.querySelector('svg.qn-svg')).toBeNull()
   })
 })

@@ -4,6 +4,8 @@ import { useI18n } from '../../i18n/useI18n'
 
 const es = {
   title: 'Quick Nesting',
+  stepsLabel: 'Pasos',
+  stepOf: '{n} de {total}',
   configure: 'Configurar',
   load: 'Cargar DXF',
   review: 'Revisar contornos',
@@ -122,6 +124,8 @@ export type QnKey = keyof typeof es
 
 const en: Record<QnKey, string> = {
   title: 'Quick Nesting',
+  stepsLabel: 'Steps',
+  stepOf: '{n} of {total}',
   configure: 'Configure',
   load: 'Load DXF',
   review: 'Review outlines',

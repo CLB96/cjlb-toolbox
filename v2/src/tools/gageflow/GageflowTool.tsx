@@ -5,6 +5,7 @@ import { HistoryPanel } from '../../persistence/HistoryPanel'
 import { SavedIndicator } from '../../persistence/SavedIndicator'
 import { Button } from '../../ui/Button'
 import { GlassPanel } from '../../ui/GlassPanel'
+import { StepPill } from '../../ui/StepPill'
 import { GageflowStoreProvider, useGageflow, useGageflowApi } from './GageflowStoreProvider'
 import { useGageflowPersistence } from './useGageflowPersistence'
 import { useGageflowT } from './i18n'
@@ -15,14 +16,6 @@ import { Results } from './components/Results'
 import { AiagDialog } from './components/AiagDialog'
 import type { Cell } from './logic/parse'
 import './gageflow.css'
-
-function Paso({ n, texto, hecho }: { n: number; texto: string; hecho: boolean }) {
-  return (
-    <span className={`gf-paso${hecho ? ' gf-paso--hecho' : ''}`}>
-      <b>{n}</b> {texto}{hecho ? ' ✓' : ''}
-    </span>
-  )
-}
 
 function Cuerpo({ toolId }: { toolId: ToolProps['toolId'] }) {
   const api = useGageflowApi()
@@ -67,24 +60,17 @@ function Cuerpo({ toolId }: { toolId: ToolProps['toolId'] }) {
 
   return (
     <div className="gf-root">
-      <header className="gf-header">
+      <GlassPanel as="header" className="gf-header">
         <div>
           <h2 className="gf-title">{t('titulo')}</h2>
           <p className="gf-sub">{t('subtitulo')}</p>
         </div>
+        <StepPill labels={[t('paso1'), t('paso2'), t('paso3')]} step={paso} counter={(n, total) => t('pasoDe', { n, total })} groupLabel={t('pasosEtiqueta')} />
         <div className="gf-header__acc">
           <SavedIndicator lastSavedAt={lastSavedAt} />
-          <Button variant="ghost" onClick={() => setHistorial(true)}>{t('historial')}</Button>
+          <Button variant="ghost" onClick={() => setHistorial(true)}><span aria-hidden="true">🕘</span> {t('historial')}</Button>
         </div>
-      </header>
-
-      <div className="gf-pasos">
-        <Paso n={1} texto={t('paso1')} hecho={paso > 1} />
-        <span aria-hidden="true">›</span>
-        <Paso n={2} texto={t('paso2')} hecho={paso > 2} />
-        <span aria-hidden="true">›</span>
-        <Paso n={3} texto={t('paso3')} hecho={false} />
-      </div>
+      </GlassPanel>
 
       {!archivo && (
         <div className="gf-cols">

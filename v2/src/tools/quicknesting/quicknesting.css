@@ -1,12 +1,8 @@
 /* Quick Nesting: marco igual que GageFlow (.gf-*) y contenido según el mockup aprobado. */
 .qn-root { display: flex; flex-direction: column; gap: 14px; padding: 6px 4px 24px; }
-.qn-title { margin: 0; font-family: var(--font-display); font-size: 22px; letter-spacing: -.3px; }
-
-.qn-pasos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none;
-  color: var(--fg-muted); font-size: 11.5px; }
-.qn-pasos li + li::before { content: '›'; margin-right: 8px; }
-.qn-pasos b { color: var(--fg); }
-.qn-pasos .qn-paso--hecho b { color: var(--ok); }
+/* Cabecera como la de las demás herramientas: panel de vidrio con el título y los pasos dentro */
+.qn-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 18px 22px; border-radius: var(--radius-lg); }
+.qn-title { margin: 0; font-family: var(--font-display); font-size: 26px; letter-spacing: -.3px; }
 
 .qn-cols { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .qn-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -32,6 +28,22 @@
 
 .qn-choice { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; cursor: pointer; }
 .qn-choice input { accent-color: var(--accent-1); margin-top: 3px; }
+/* Casillas como interruptor: la perilla se desliza con rebote y se aplasta un poco al pulsar */
+.qn-choice input[type='checkbox'] {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 999px;
+  border: 1px solid var(--edge); background: var(--glass-dense); cursor: pointer; transition: background 0.3s, border-color 0.3s;
+}
+.qn-choice input[type='checkbox']::before {
+  content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--fg-muted);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), width 0.15s, background 0.3s;
+}
+.qn-choice input[type='checkbox']:checked { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: transparent; }
+.qn-choice input[type='checkbox']:checked::before { transform: translateX(16px); background: #fff; }
+.qn-choice input[type='checkbox']:active::before { width: 19px; }
+.qn-choice input[type='checkbox']:checked:active::before { transform: translateX(11px); }
+.qn-choice input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
+.qn-choice input[type='checkbox']:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .qn-choice input[type='checkbox'], .qn-choice input[type='checkbox']::before { transition: none; } }
 .qn-choice small { display: block; color: var(--fg-muted); font-size: 11.5px; }
 .qn-fieldset { border: 0; padding: 0; margin: 0; }
 .qn-fieldset legend { font-weight: 500; padding: 0; }
@@ -74,6 +86,8 @@
   color: var(--fg); font: 500 16px var(--font-body); cursor: pointer; backdrop-filter: blur(8px);
 }
 .qn-zoom__bar button:hover { border-color: var(--accent-1); }
+.qn-zoom__bar button { display: grid; place-items: center; padding: 0; }
+.qn-zoom__bar .vz-ico { width: 18px; height: 18px; }
 .qn-svg { display: block; width: 100%; height: 520px; cursor: grab; touch-action: none; border-radius: 6px; }
 .qn-svg:active { cursor: grabbing; }
 .qn-svg:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
@@ -86,3 +100,4 @@
 .qn-metrics span { color: var(--fg-muted); font-size: 12px; }
 .qn-status { margin: 8px 0 0; font-size: 12.5px; }
 .qn-note { margin: 0; color: var(--fg-muted); font-size: 12px; }
+.qn-head .vz-sp { margin: 0; }
