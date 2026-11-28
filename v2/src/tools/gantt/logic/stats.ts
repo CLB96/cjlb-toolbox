@@ -81,7 +81,7 @@ export interface ArcSegment {
   d: string
 }
 
-/** Trazos de la dona (renderPie: S=200, R=82, ri=50, GAP=0.04, desplazamiento 7 del seleccionado). */
+/** Trazos de la dona (renderPie: S=200, R=82, ri=50, GAP=0.04; el seleccionado crece 7 px hacia afuera). */
 export function pieArcs(pie: PieData): ArcSegment[] {
   const cx = 100
   const cy = 100
@@ -89,18 +89,16 @@ export function pieArcs(pie: PieData): ArcSegment[] {
   const ri = 50
   const GAP = 0.04
   const pt = (a: number, r: number): [number, number] => [cx + r * Math.cos(a), cy + r * Math.sin(a)]
+  // El seleccionado resalta creciendo hacia afuera con el mismo centro (antes se desplazaba 7 px y la dona se veía descentrada)
   const arc = (sa: number, ea: number, selected: boolean): string => {
     if (ea - sa >= Math.PI * 1.999) ea = sa + Math.PI * 1.999
     const lg = ea - sa > Math.PI ? 1 : 0
-    const off = selected ? 7 : 0
-    const mid = (sa + ea) / 2
-    const ox = Math.cos(mid) * off
-    const oy = Math.sin(mid) * off
-    const [x1, y1] = pt(sa, R)
-    const [x2, y2] = pt(ea, R)
+    const Ro = selected ? R + 7 : R
+    const [x1, y1] = pt(sa, Ro)
+    const [x2, y2] = pt(ea, Ro)
     const [x3, y3] = pt(ea, ri)
     const [x4, y4] = pt(sa, ri)
-    return `M${x1 + ox},${y1 + oy} A${R},${R} 0 ${lg} 1 ${x2 + ox},${y2 + oy} L${x3 + ox},${y3 + oy} A${ri},${ri} 0 ${lg} 0 ${x4 + ox},${y4 + oy} Z`
+    return `M${x1},${y1} A${Ro},${Ro} 0 ${lg} 1 ${x2},${y2} L${x3},${y3} A${ri},${ri} 0 ${lg} 0 ${x4},${y4} Z`
   }
   const out: ArcSegment[] = []
   let sa = -Math.PI / 2
