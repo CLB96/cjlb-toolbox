@@ -15,7 +15,10 @@
 .cf-head .saved-indicator::before { content: '● '; color: var(--ok); }
 
 /* barra del proyecto */
-.cf-project { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 22px; border-radius: var(--radius-lg); }
+.cf-project { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 18px; border-radius: var(--radius-lg); }
+/* Nombre y botones del proyecto en una sola fila: si no caben, bajan juntos como un bloque */
+.cf-project__actions { flex-wrap: nowrap; align-items: center; flex: 0 0 auto; }
+.cf-project__actions .btn { white-space: nowrap; }
 .cf-points { display: flex; flex-wrap: wrap; gap: 6px; }
 .cf-point {
   padding: 6px 12px; border-radius: 999px; border: 1px solid var(--edge); background: transparent;
@@ -182,7 +185,7 @@
 .cf-mwx__entry--success { color: var(--ok, #16a34a); }
 .cf-mwx__entry--error { color: var(--error, #dc2626); }
 .cf-mwx__entry--warning { color: var(--warn, #b45309); }
-.cf-project__name { min-width: 160px; flex: 0 1 220px; }
+.cf-project__name { min-width: 130px; flex: 0 1 190px; }
 
 @media (max-width: 1100px) {
   .cf-layout, .cf-two { grid-template-columns: 1fr; }

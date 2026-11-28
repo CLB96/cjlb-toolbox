@@ -38,7 +38,7 @@ export function ProjectBar({ disabled, onNewPoint, onSummary, onZip, summaryBusy
         ))}
         <ExpandButton className="cf-point cf-point--new" label={t('v2.newPoint')} disabled={disabled} onClick={onNewPoint} />
       </div>
-      <div className="cf-head__actions">
+      <div className="cf-head__actions cf-project__actions">
         <input
           className="cf-input cf-project__name"
           value={projectName}
