@@ -12,11 +12,12 @@ Rama `feat/theme-packs` (desde `v2` 1872c6d). Sin publicar sin permiso. Pruebas:
 - T1 (S1,S2,S3) tokens por paquete · inline · hecho (commit feat de paquetes)
 - T2 (S4) estado y selector · inline · hecho (commit feat de paquetes)
 - T3 (S3,S5) gráficas y colores fijos de interfaz · inline · hecho (commit feat de paquetes)
-- T4 pruebas, build, revisión visual · inline · pruebas y build hechos; revisión visual pendiente
+- T4 pruebas, build, revisión visual · inline · hecho: pruebas, build y revisión visual del dueño
 
 ## Log
 - L1 (2026-12-05): "Comencemos con la implementación, con grafito lima. Los demás serían Azul galactico, Aurora, Marte, Grafito dorado."
 - Evidencia: `npm run build` OK. `vitest run --testTimeout=20000`: 1121 pasan, 13 omitidas, 1 falla (integración Bondline, pasa 2/2 sola; falla por carga). Con timeout por defecto fallan 2 por carga (Bondline y Gantt B4).
 - Contraste: `--accent-2` oscuro de Azul galáctico pasó de #5b6cff a #5e70ff para cumplir AA con texto de botón.
 - GageFlow: sus gráficas ahora se redibujan al cambiar de tema o paquete.
-- Revisión visual pendiente: la vista previa de la app usa la carpeta principal, no este worktree.
+- Revisión visual (L2) hecha por el dueño en una vista temporal sin inicio de sesión, ya borrada.
+- L2 (2026-12-05): "Ya está corriendo y se ven bien."
