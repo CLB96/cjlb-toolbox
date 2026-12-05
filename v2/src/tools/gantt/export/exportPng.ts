@@ -6,6 +6,7 @@ import type { Status } from '../logic/types'
 import { STATUS_KEY } from '../components/Timeline'
 import { buildExportModel, downloadBlob, type ExportModel } from './exportModel'
 import type { GanttView } from '../useGanttView'
+import { tintCanvas } from '../../../theme/exportTint'
 
 interface Colors {
   bg: string; bg2: string; bg3: string; text: string; text2: string; border: string; today: string; todayBg: string; weekend: string
@@ -36,6 +37,7 @@ export function drawGanttPng(m: ExportModel, taskColWidth: number, isDark: boole
   cv.height = Math.ceil(TH * DPR)
   const ctx = cv.getContext('2d')
   if (!ctx) return null
+  tintCanvas(ctx)
   ctx.scale(DPR, DPR)
   const C = isDark ? DARK : LIGHT
   const barC: Record<Status, string> = { prog: C.blue, done: C.green, pend: C.gray, bloc: C.red, late: C.amber }

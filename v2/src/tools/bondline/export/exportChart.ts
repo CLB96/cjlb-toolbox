@@ -13,6 +13,7 @@ import { translate } from '../i18n'
 import { TC_COLORS, type AdhesiveType, type BondlineDefaults } from '../logic/types'
 import type { BondlineView } from '../useBondlineView'
 import { buildExportAnnotations } from './exportAnnotations'
+import { tintElement } from '../../../theme/exportTint'
 
 Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, annotationPlugin)
 
@@ -99,6 +100,7 @@ export function renderExportChart(input: ExportChartInput): ExportChart {
   const canvas = document.createElement('canvas')
   canvas.width = EXPORT_CHART_W
   canvas.height = EXPORT_CHART_H
+  tintElement(canvas)
   const chart = new Chart(canvas, buildExportChartConfig(input))
   return { canvas, destroy: () => chart.destroy() }
 }

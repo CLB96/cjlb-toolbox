@@ -140,6 +140,10 @@
 .topbar--col .topbar__actions { margin-left: 0; justify-content: space-between; }
 /* en el menú del círculo los interruptores son un poco más grandes para pulsarlos */
 .topbar--col .tgl { --h: 38px; }
+/* un despliegue abierto ocupa su propia fila para no descuadrar los interruptores */
+.topbar--col .topbar__actions { flex-wrap: wrap; row-gap: 6px; }
+.topbar--col :is(.user-menu, .palette-menu)[open] { flex-basis: 100%; }
+.topbar--col :is(.user-menu, .palette-menu)[open] > summary { margin-left: auto; }
 .topbar--col .user-menu__panel { position: static; margin-top: 6px; }
 
 /* la cabecera propia de cada herramienta sube a la fila del círculo */

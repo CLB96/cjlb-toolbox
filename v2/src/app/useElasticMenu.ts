@@ -56,11 +56,15 @@ export function useElasticMenu(open: boolean, active: boolean, { shape, content 
       box.style.pointerEvents = a > 0.9 ? 'auto' : 'none'
     }
 
+    // un despliegue dentro del menú (paquete de color, usuario) cambia su alto: el cuadro lo sigue
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => draw()) : null
+    resize?.observe(box)
+
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced || typeof requestAnimationFrame !== 'function') {
       spring.current = { p: target, v: 0 }
       draw()
-      return
+      return () => resize?.disconnect()
     }
 
     let raf = 0
@@ -79,6 +83,9 @@ export function useElasticMenu(open: boolean, active: boolean, { shape, content 
     }
     draw()
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      resize?.disconnect()
+    }
   }, [open, active, shape, content])
 }

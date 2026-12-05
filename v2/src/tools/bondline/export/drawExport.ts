@@ -1,4 +1,5 @@
 import { C, FONT_NUM, FONT_TEXT, drawLayoutBox, drawParamsPanel, glass } from './drawParams'
+import { tintCanvas } from '../../../theme/exportTint'
 import type { BondlineExportModel, ExportLegend } from './exportModel'
 
 type Ctx = CanvasRenderingContext2D
@@ -142,6 +143,7 @@ export function drawExport(
   canvas.height = EXPORT_H
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D no disponible')
+  tintCanvas(ctx)
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
   drawBackground(ctx)

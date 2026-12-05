@@ -5,6 +5,7 @@ import { FALLBACK_TOKENS } from '../../../theme/chartTheme'
 import { buildChartConfig, type GapcheckChartTheme } from '../components/chartConfig'
 import type { GapcheckState } from '../store'
 import { EXPORT_CHART_H, EXPORT_CHART_W, EXPORT_SCALE } from './drawExport'
+import { tintElement } from '../../../theme/exportTint'
 
 Chart.register(ScatterController, PointElement, LinearScale, Legend, Tooltip, annotationPlugin)
 
@@ -31,6 +32,7 @@ export function renderExportChart(state: GapcheckState, lang: Lang): Chart<'scat
   const canvas = document.createElement('canvas')
   canvas.width = EXPORT_CHART_W
   canvas.height = EXPORT_CHART_H
+  tintElement(canvas)
   const config = buildChartConfig({
     points: state.points,
     maxIter: state.maxIter,

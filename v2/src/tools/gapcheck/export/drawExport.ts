@@ -1,4 +1,5 @@
 import type { ExportCard, ExportMarker, ExportModel } from './exportModel'
+import { tintCanvas } from '../../../theme/exportTint'
 
 /**
  * Composición Nebulosa del PNG (mockup aprobado, R5). Se dibuja en coordenadas lógicas
@@ -222,6 +223,7 @@ export function drawExport(
   out.height = h * EXPORT_SCALE
   const ctx = out.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D no disponible')
+  tintCanvas(ctx)
   ctx.scale(EXPORT_SCALE, EXPORT_SCALE)
 
   drawBackground(ctx, h)

@@ -6,7 +6,7 @@ Rama `feat/theme-packs` (desde `v2` 1872c6d). Sin publicar sin permiso. Pruebas:
 - S2: "mantenemos el Actual claro y oscuro y hagamos otros paquetes para la gente que quiera cambiar los tonos". Sin paquete elegido, la app se ve como hoy.
 - S3: Cada paquete tiene modo claro y oscuro, con los hex del mockup aprobado v3. Marte y Aurora sin textura de fondo ("no me gusta el fondo"). Estrellas solo en Nebulosa y Azul galáctico.
 - S4: Selector de paquete junto al botón claro/oscuro; se recuerda en el navegador igual que el tema. "Grafito lima" va primero entre los nuevos (supuesto: no pasa a ser el predeterminado).
-- S5: Exportaciones (PNG, PDF) y colores de datos/resultados no cambian.
+- S5: "al generar los resumenes ejecutivos y png el resumen sigue descargandose en nebulosa en tema oscuro" (L3): deben usar el paquete elegido. Colores de datos/resultados no cambian.
 
 ## Tasks
 - T1 (S1,S2,S3) tokens por paquete · inline · hecho (commit feat de paquetes)
@@ -21,3 +21,9 @@ Rama `feat/theme-packs` (desde `v2` 1872c6d). Sin publicar sin permiso. Pruebas:
 - GageFlow: sus gráficas ahora se redibujan al cambiar de tema o paquete.
 - Revisión visual (L2) hecha por el dueño en una vista temporal sin inicio de sesión, ya borrada.
 - L2 (2026-12-05): "Ya está corriendo y se ven bien."
+- L3 (2026-12-05): "Publica, pero vi dos problemas, uno está relacionado al cambio de colores y el otro parece un problema que ya estaba. en el despliegue de menú se genera esta falla. por otra parte, la nueva falla (detectada en localhost), al generar los resumenes ejecutivos y png el resumen sigue descargandose en nebulosa en tema oscuro."
+- Publicado `1e2deba` en `v2` (L3).
+- S5 cambia por L3: las exportaciones PNG usan los colores del paquete elegido; los colores de datos y estados siguen igual y Nebulosa exporta como antes. El modo claro/oscuro de cada exportación se conserva.
+- T5 (S5) `theme/exportTint.ts` en los canvas de exportación · inline · hecho.
+- T6 menú círculo: el cuadro sigue el alto de los despliegues (paquete y usuario) · inline · hecho.
+- Evidencia: build OK; 1126 pruebas pasan, 13 omitidas (`--testTimeout=20000`). Sin revisión visual todavía.

@@ -4,6 +4,7 @@
  */
 import type { ModeloPng } from './pngModel'
 import { descargarBlob, nombreArchivo } from './descargar'
+import { tintCanvas } from '../../../theme/exportTint'
 
 const W = 1600
 const PAD = 64
@@ -175,6 +176,8 @@ export function crearCanvasPng(m: ModeloPng): HTMLCanvasElement {
   canvas.height = Math.ceil(alto * ESCALA)
   const c = canvas.getContext('2d')
   if (!c) throw new Error('sin canvas 2d')
+  // #d16bff y #6a7bff aquí son series (reproducibilidad y GRR), no marca
+  tintCanvas(c, ['#d16bff', '#6a7bff'])
   c.scale(ESCALA, ESCALA)
   dibujarPng(c, m)
   return canvas

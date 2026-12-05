@@ -16,5 +16,4 @@
 }
 .palette-menu__panel button:hover { background: var(--tab-on); }
 .palette-menu__panel button[aria-checked='true'] { background: var(--tab-on); font-weight: 600; }
-.topbar--col .palette-menu__panel { position: static; margin-top: 6px; box-shadow: none; }
-.topbar--col .topbar__actions { flex-wrap: wrap; }
+.topbar--col .palette-menu__panel { position: static; margin-top: 6px; box-shadow: none; grid-template-columns: 1fr 1fr; }

@@ -4,6 +4,7 @@ import { translate, type CapaKey } from '../i18n'
 import type { Lang } from '../logic'
 import type { CapaPoint, PhotoMarker } from '../store'
 import { NEBULA_FONT_SPECS, preloadBrandLogos } from './nebulaKit'
+import { tintCanvas } from '../../../theme/exportTint'
 
 export interface ExportEnv {
   lang: Lang
@@ -104,7 +105,7 @@ export function newCanvas(width: number, height: number): { cv: HTMLCanvasElemen
   cv.height = height
   const c = cv.getContext('2d')
   if (!c) throw new Error('Canvas 2D no disponible')
-  return { cv, c }
+  return { cv, c: tintCanvas(c) }
 }
 
 /** Receta anti-regresión: el logo y Space Grotesk/Inter deben estar listos antes de medir y dibujar texto. */
