@@ -31,3 +31,6 @@ Rama `feat/theme-packs` (desde `v2` 1872c6d). Sin publicar sin permiso. Pruebas:
 - T7 (S5, L4) PNG de Bondline, GapCheck y GageFlow siguen el modo claro, también en Nebulosa, con su logo claro (`theme/exportLight.ts`) · inline · hecho.
 - T8 (S3, L4) Gantt: encabezado y dona usan el tono del paquete; VectoriZr: lienzo y menú de muescas también · inline · hecho.
 - Evidencia: build OK; 1129 pruebas pasan, 13 omitidas. Revisión visual del dueño pendiente.
+- L5 (2026-12-05): "Ya lo vi, se ve bien Ahora sólo corregiría un pequeño error que tiene gapcheck. Cuando genero el PNG a veces se encogen los valores porcentuales en la tabla al lado derecho"
+- T9 (L5, error anterior a los paquetes) GapCheck: el eje de compresión toma el rango del eje de espesor desde el primer dibujo · inline · hecho. RED: rango [0, 1.1] contra [0.94, 1.1]; GREEN: GapCheck 80 pasan.
+- Evidencia: build OK; suite 1129 pasan, 13 omitidas, 1 falla por carga (VectoriZr, pasa 69/69 sola dos veces).

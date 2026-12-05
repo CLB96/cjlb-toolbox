@@ -111,9 +111,14 @@ function buildScales(input: ChartInput) {
       min: (ctx: ChartCtx) => ctx.chart.scales.y.min,
       max: (ctx: ChartCtx) => ctx.chart.scales.y.max,
       // espeja los ticks del eje izquierdo del mismo gráfico (se construye antes: lado izquierdo)
-      afterBuildTicks: (axis: Pick<Scale, 'chart' | 'ticks'>) => {
+      // el rango también: en el primer dibujo min/max se evalúan antes de que el eje izquierdo lo tenga y
+      // este eje quedaba de 0 al máximo, con los porcentajes amontonados (se veía en el PNG, que dibuja una vez)
+      afterBuildTicks: (axis: Pick<Scale, 'chart' | 'ticks' | 'min' | 'max'>) => {
         const y = axis.chart.scales.y
-        if (y) axis.ticks = y.ticks.map((tick) => ({ value: tick.value }))
+        if (!y) return
+        axis.min = y.min
+        axis.max = y.max
+        axis.ticks = y.ticks.map((tick) => ({ value: tick.value }))
       },
     },
     x: {
