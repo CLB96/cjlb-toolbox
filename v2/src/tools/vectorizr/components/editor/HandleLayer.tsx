@@ -3,7 +3,8 @@ import { Circle, Line } from 'react-konva'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { contourSegments, withHandle } from '../../logic/contourPath'
 
-const COLOR = '#a855f7'
+// Un color por asa: la del punto donde empieza el tramo (verde) y la del punto donde termina (rosa)
+const COLORS = ['#22c55e', '#ec4899']
 
 /**
  * Asas de los tramos curvos (Bézier): dos puntos por tramo que se arrastran para que la curva quede más o menos
@@ -24,7 +25,7 @@ export function HandleLayer() {
         return (
           <Fragment key={`h-${seg.index}`}>
             {seg.controls.map((c, i) => (
-              <Line key={`l-${i}`} points={[anchors[i]!.x, anchors[i]!.y, c.x, c.y]} stroke={COLOR} strokeWidth={1 / zoom} dash={[4 / zoom, 3 / zoom]} listening={false} />
+              <Line key={`l-${i}`} points={[anchors[i]!.x, anchors[i]!.y, c.x, c.y]} stroke={COLORS[i]} strokeWidth={1.5 / zoom} dash={[4 / zoom, 3 / zoom]} listening={false} />
             ))}
             {seg.controls.map((c, i) => (
               <Circle
@@ -32,7 +33,7 @@ export function HandleLayer() {
                 x={c.x}
                 y={c.y}
                 radius={5 / zoom}
-                fill={COLOR}
+                fill={COLORS[i]}
                 stroke="white"
                 strokeWidth={1.5 / zoom}
                 draggable
