@@ -143,7 +143,7 @@ export function drawExport(
   canvas.height = EXPORT_H
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D no disponible')
-  tintCanvas(ctx)
+  tintCanvas(ctx, [], true)
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
   drawBackground(ctx)

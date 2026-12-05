@@ -1,6 +1,7 @@
 /* Las exportaciones PNG están dibujadas con los colores literales de Nebulosa. Con otro paquete elegido,
    el contexto del canvas traduce solo los colores de marca (fondos, textos y acentos); los colores de
    estado y de datos quedan igual. Con Nebulosa no se toca nada. */
+import { lightenColor, NEBULA_LIGHT } from './exportLight'
 import type { PaletteId } from './palettes'
 
 type PackId = Exclude<PaletteId, 'nebulosa'>
@@ -67,18 +68,37 @@ function descriptorOf(target: object, name: string): PropertyDescriptor | undefi
   return undefined
 }
 
-/** Igual que tintCanvas, para canvas que dibuja Chart.js: solo pide el contexto si hay paquete. */
-export function tintElement(canvas: HTMLCanvasElement): void {
-  if (!document.documentElement.dataset.palette) return
+type Mapper = (color: string, use: 'fill' | 'stroke') => string
+
+/** null si no hay nada que traducir. `followTheme`: exportación dibujada en oscuro que sigue el modo claro. */
+function mapperFor(followTheme: boolean): Mapper | null {
+  const { palette, theme } = document.documentElement.dataset
+  const id = palette && palette in EXPORT_PACKS ? (palette as PackId) : null
+  if (followTheme && theme === 'light') {
+    const colors = id ? EXPORT_PACKS[id].light : NEBULA_LIGHT
+    return (color, use) => {
+      const p = parse(color)
+      return p ? lightenColor(p.key, p.alpha, color, colors, use) : color
+    }
+  }
+  return id ? (color) => tintColor(color, id) : null
+}
+
+/** Igual que tintCanvas, para canvas que dibuja Chart.js: solo pide el contexto si hay algo que traducir. */
+export function tintElement(canvas: HTMLCanvasElement, followTheme = false): void {
+  if (!mapperFor(followTheme)) return
   const ctx = canvas.getContext('2d')
-  if (ctx) tintCanvas(ctx)
+  if (ctx) tintCanvas(ctx, [], followTheme)
 }
 
 /** Prepara el contexto de un canvas de exportación. `keep` lista colores que allí son datos. */
-export function tintCanvas<T extends CanvasRenderingContext2D>(ctx: T, keep: readonly string[] = []): T {
-  const id = document.documentElement.dataset.palette
-  if (!id || !(id in EXPORT_PACKS)) return ctx
-  const map = (v: unknown) => (typeof v === 'string' && !keep.includes(v) ? tintColor(v, id as PackId) : v)
+export function tintCanvas<T extends CanvasRenderingContext2D>(
+  ctx: T, keep: readonly string[] = [], followTheme = false,
+): T {
+  const mapper = mapperFor(followTheme)
+  if (!mapper) return ctx
+  const map = (v: unknown, use: 'fill' | 'stroke' = 'fill') =>
+    typeof v === 'string' && !keep.includes(v) ? mapper(v, use) : v
 
   for (const name of ['fillStyle', 'strokeStyle', 'shadowColor']) {
     const d = descriptorOf(ctx, name)
@@ -87,8 +107,9 @@ export function tintCanvas<T extends CanvasRenderingContext2D>(ctx: T, keep: rea
       configurable: true,
       get: () => (d?.get ? (d.get.call(ctx) as unknown) : plain),
       set: (v: unknown) => {
-        if (d?.set) d.set.call(ctx, map(v))
-        else plain = map(v)
+        const next = map(v, name === 'strokeStyle' ? 'stroke' : 'fill')
+        if (d?.set) d.set.call(ctx, next)
+        else plain = next
       },
     })
   }

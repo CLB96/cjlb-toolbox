@@ -5,6 +5,7 @@
   --gt-sticky: rgba(22, 12, 46, 0.96);
   display: grid; gap: 16px;
 }
+:root[data-palette][data-theme='dark'] .gt { --gt-sticky: var(--glass-solid); }
 :root[data-theme='light'] .gt {
   --st-prog: #3b6fe0; --st-done: #1f9d57; --st-pend: #7a849c; --st-bloc: #d63a5e; --st-late: #c98400;
   --st-today: #ef5b67; --gt-grid: rgba(37, 26, 64, 0.08); --gt-weekend: rgba(37, 26, 64, 0.035);

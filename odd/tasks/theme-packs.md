@@ -27,3 +27,7 @@ Rama `feat/theme-packs` (desde `v2` 1872c6d). Sin publicar sin permiso. Pruebas:
 - T5 (S5) `theme/exportTint.ts` en los canvas de exportación · inline · hecho.
 - T6 menú círculo: el cuadro sigue el alto de los despliegues (paquete y usuario) · inline · hecho.
 - Evidencia: build OK; 1126 pruebas pasan, 13 omitidas (`--testTimeout=20000`). Sin revisión visual todavía.
+- L4 (2026-12-05): "Funciona ahora con todos los colores pero únicamente en sus versiones oscuras, en capaflow si funcionan ambas oscura y clara. En Gantt Tracker hay una falla donde todas las paginas oscuras muestran una sección en tono nebulosa oscura."
+- T7 (S5, L4) PNG de Bondline, GapCheck y GageFlow siguen el modo claro, también en Nebulosa, con su logo claro (`theme/exportLight.ts`) · inline · hecho.
+- T8 (S3, L4) Gantt: encabezado y dona usan el tono del paquete; VectoriZr: lienzo y menú de muescas también · inline · hecho.
+- Evidencia: build OK; 1129 pruebas pasan, 13 omitidas. Revisión visual del dueño pendiente.

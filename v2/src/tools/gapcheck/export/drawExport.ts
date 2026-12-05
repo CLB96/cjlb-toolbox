@@ -223,7 +223,7 @@ export function drawExport(
   out.height = h * EXPORT_SCALE
   const ctx = out.getContext('2d')
   if (!ctx) throw new Error('Canvas 2D no disponible')
-  tintCanvas(ctx)
+  tintCanvas(ctx, [], true)
   ctx.scale(EXPORT_SCALE, EXPORT_SCALE)
 
   drawBackground(ctx, h)

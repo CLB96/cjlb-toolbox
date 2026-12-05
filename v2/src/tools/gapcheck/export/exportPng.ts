@@ -6,7 +6,8 @@ import { drawExport } from './drawExport'
 import { renderExportChart } from './exportChart'
 import { buildExportModel } from './exportModel'
 
-const LOGO_URL = `${import.meta.env.BASE_URL}logo-dark.png`
+/** El logo acompaña al modo del PNG, que sigue al de la app. */
+const logoUrl = () => `${import.meta.env.BASE_URL}logo-${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'}.png`
 const FONTS = ['700 36px "Space Grotesk"', '500 16px Inter', '800 10px Inter', '900 16px Inter']
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -50,7 +51,7 @@ async function render(state: GapcheckState, lang: Lang, now: Date): Promise<void
   const [layoutImage, logo] = await Promise.all([
     // como el original: si la imagen del layout no carga, se dibuja el resto sin su caja
     state.layout.image ? loadBlobImage(state.layout.image).catch(() => null) : Promise.resolve(null),
-    loadImage(LOGO_URL).catch(() => null), // sin logo el PNG sigue siendo válido
+    loadImage(logoUrl()).catch(() => null), // sin logo el PNG sigue siendo válido
   ])
   const chart = renderExportChart(state, lang)
   try {

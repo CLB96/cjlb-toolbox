@@ -11,7 +11,7 @@ Chart.register(ScatterController, PointElement, LinearScale, Legend, Tooltip, an
 
 const dark = FALLBACK_TOKENS.dark
 
-/** Colores del tema oscuro, fijos: el PNG es siempre Nebulosa aunque la app esté en claro. */
+/** Se dibuja con los colores oscuros de Nebulosa; tintElement los traduce al paquete y modo activos. */
 const DARK_THEME: GapcheckChartTheme = {
   text: dark['--fg-muted'],
   grid: 'rgba(255, 255, 255, 0.10)',
@@ -32,7 +32,7 @@ export function renderExportChart(state: GapcheckState, lang: Lang): Chart<'scat
   const canvas = document.createElement('canvas')
   canvas.width = EXPORT_CHART_W
   canvas.height = EXPORT_CHART_H
-  tintElement(canvas)
+  tintElement(canvas, true)
   const config = buildChartConfig({
     points: state.points,
     maxIter: state.maxIter,

@@ -100,7 +100,7 @@ export function renderExportChart(input: ExportChartInput): ExportChart {
   const canvas = document.createElement('canvas')
   canvas.width = EXPORT_CHART_W
   canvas.height = EXPORT_CHART_H
-  tintElement(canvas)
+  tintElement(canvas, true)
   const chart = new Chart(canvas, buildExportChartConfig(input))
   return { canvas, destroy: () => chart.destroy() }
 }

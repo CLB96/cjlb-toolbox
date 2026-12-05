@@ -177,7 +177,7 @@ export function crearCanvasPng(m: ModeloPng): HTMLCanvasElement {
   const c = canvas.getContext('2d')
   if (!c) throw new Error('sin canvas 2d')
   // #d16bff y #6a7bff aquí son series (reproducibilidad y GRR), no marca
-  tintCanvas(c, ['#d16bff', '#6a7bff'])
+  tintCanvas(c, ['#d16bff', '#6a7bff'], true)
   c.scale(ESCALA, ESCALA)
   dibujarPng(c, m)
   return canvas

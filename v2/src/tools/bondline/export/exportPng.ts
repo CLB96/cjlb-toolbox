@@ -8,7 +8,8 @@ import { drawExport } from './drawExport'
 import { renderExportChart } from './exportChart'
 import { buildExportModel } from './exportModel'
 
-const LOGO_URL = `${import.meta.env.BASE_URL}logo-dark.png`
+/** El logo acompaña al modo del PNG, que sigue al de la app. */
+const logoUrl = () => `${import.meta.env.BASE_URL}logo-${document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'}.png`
 const FONTS = ['700 42px "Space Grotesk"', '700 15px "Space Grotesk"', '14px Inter', '700 14px Inter', '800 12px Inter']
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -72,7 +73,7 @@ export async function exportBondlinePng(
     const [layoutImage, logo] = await Promise.all([
       // como el original: si la imagen del layout no carga se dibuja el resto sin su caja
       image ? loadBlobImage(image).catch(() => null) : Promise.resolve(null),
-      loadImage(LOGO_URL).catch(() => null), // sin logo el PNG sigue siendo válido
+      loadImage(logoUrl()).catch(() => null), // sin logo el PNG sigue siendo válido
     ])
     const chart = renderExportChart({
       view,
