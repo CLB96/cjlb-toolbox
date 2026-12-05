@@ -106,6 +106,47 @@ describe('detect vs legacy worker', () => {
     expect(Math.max(...pts.map((p) => p.x))).toBeLessThan(235)
   })
 
+  it.each([1, 4])('Otsu conserva entera una pestaña angosta y corta de la pieza (foto x%i)', (k) => {
+    const w = 800 * k, h = 600 * k
+    const data = new Uint8ClampedArray(w * h * 4).fill(235)
+    const dark = (x: number, y: number) =>
+      (x >= 200 && x < 500 && y >= 150 && y < 350) || // pieza
+      (x >= 330 && x < 354 && y >= 350 && y < 386) // pestaña más angosta que la apertura
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (dark(x / k, y / k)) {
+      const o = (y * w + x) * 4
+      data[o] = data[o + 1] = data[o + 2] = 40
+    }
+    const pts = detect(cv, { imageData: { data, width: w, height: h }, ...PARAMS[0][1] })
+    expect(Math.max(...pts.map((p) => p.y))).toBeGreaterThanOrEqual(383 * k)
+  }, 60_000)
+
+  it('Otsu no recupera como punta de la pieza lo que llega al borde de la foto', () => {
+    const w = 400, h = 300
+    const data = new Uint8ClampedArray(w * h * 4).fill(235)
+    const dark = (x: number, y: number) =>
+      (x >= 20 && x < 220 && y >= 60 && y < 220) || // pieza
+      (x < 20 && y >= 130 && y < 140) // resto angosto que sale del borde de la foto
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (dark(x, y)) {
+      const o = (y * w + x) * 4
+      data[o] = data[o + 1] = data[o + 2] = 40
+    }
+    const pts = detect(cv, { imageData: { data, width: w, height: h }, ...PARAMS[0][1] })
+    expect(Math.min(...pts.map((p) => p.x))).toBeGreaterThan(5)
+  })
+
+  it('Otsu con una foto grande separa el cuerpo en pocos segundos', () => {
+    const w = 1600, h = 1200
+    const data = new Uint8ClampedArray(w * h * 4).fill(235)
+    for (let y = 300; y < 900; y++) for (let x = 400; x < 1200; x++) {
+      const o = (y * w + x) * 4
+      data[o] = data[o + 1] = data[o + 2] = 40
+    }
+    const start = performance.now()
+    const pts = detect(cv, { imageData: { data, width: w, height: h }, ...PARAMS[0][1] })
+    expect(performance.now() - start).toBeLessThan(2500)
+    expect(pts.length).toBeGreaterThanOrEqual(4)
+  }, 60_000)
+
   it('zona a ignorar (alfa 0): lo pintado no entra al contorno aunque la regla esté pegada con un cuello ancho', () => {
     const w = 400, h = 300
     const data = new Uint8ClampedArray(w * h * 4).fill(235)
