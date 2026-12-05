@@ -16,7 +16,7 @@ type ScatterChart = Chart<'scatter'>
 export function GapcheckChart() {
   const t = useGapcheckT()
   const { lang } = useI18n()
-  const { resolved } = useTheme()
+  const { resolved, palette } = useTheme()
   const canvasRef = useGapcheckChartCanvas()
   const chartRef = useRef<ScatterChart | null>(null)
 
@@ -51,7 +51,7 @@ export function GapcheckChart() {
       theme,
       onToggleIter: toggleIter,
     })
-  }, [points, maxIter, visiblePoints, visibleIters, appliedTarget, appliedCovering, appliedInputs, lang, resolved, toggleIter])
+  }, [points, maxIter, visiblePoints, visibleIters, appliedTarget, appliedCovering, appliedInputs, lang, resolved, palette, toggleIter])
 
   useEffect(() => {
     const canvas = canvasRef.current

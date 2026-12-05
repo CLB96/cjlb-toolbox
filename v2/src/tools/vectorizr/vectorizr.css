@@ -34,7 +34,7 @@
 .vz-ib:hover { transform: translateY(-1px); }
 .vz-ib:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }
 .vz-ib--txt { width: 38px; font-size: 11px; }
-.vz-ib.is-on { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--btn-fg); border-color: transparent; }
+.vz-ib.is-on { background: linear-gradient(135deg, var(--fill-1), var(--fill-2)); color: var(--btn-fg); border-color: transparent; }
 .vz-pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--glass-dense); color: var(--fg-muted); white-space: nowrap; }
 /* en las barras, el porcentaje de zoom y los contadores siguen el estilo de los botones */
 .vz-bar .vz-pill {
@@ -101,7 +101,7 @@
   content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--fg-muted);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), width 0.15s, background 0.3s;
 }
-.vz-chk input:checked { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: transparent; }
+.vz-chk input:checked { background: linear-gradient(135deg, var(--fill-1), var(--fill-2)); border-color: transparent; }
 .vz-chk input:checked::before { transform: translateX(16px); background: #fff; }
 .vz-chk input:active::before { width: 19px; }
 .vz-chk input:checked:active::before { transform: translateX(11px); }
@@ -146,7 +146,7 @@
   background: #2b1d4d; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 .vz-notch-menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: #efe9ff; font: 13px var(--font-body); padding: 6px 10px; border-radius: 6px; cursor: pointer; }
-.vz-notch-menu button:hover, .vz-notch-menu button:focus-visible { background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); color: #160c2e; outline: none; }
+.vz-notch-menu button:hover, .vz-notch-menu button:focus-visible { background: linear-gradient(90deg, var(--fill-1), var(--fill-2)); color: var(--menu-hot-fg, #160c2e); outline: none; }
 .vz-notch-menu hr { border: 0; border-top: 1px solid rgba(255, 255, 255, 0.15); margin: 4px 0; }
 
 /* exportar */
@@ -169,7 +169,7 @@
 .vz-tab { display: inline-flex; align-items: center; border: 1px solid var(--edge); border-radius: 999px; background: var(--glass-dense); color: var(--fg); }
 .vz-tab button { border: 0; background: transparent; color: inherit; font: 500 13px var(--font-body); padding: 5px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; border-radius: 999px; }
 .vz-tab .vz-tab__x { padding: 5px 8px 5px 0; color: var(--fg-muted); }
-.vz-tab.is-on { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--btn-fg); border-color: transparent; }
+.vz-tab.is-on { background: linear-gradient(135deg, var(--fill-1), var(--fill-2)); color: var(--btn-fg); border-color: transparent; }
 .vz-tab--add { padding: 5px 12px; font: 500 13px var(--font-body); cursor: pointer; }
 
 /* paso 4 */
@@ -232,7 +232,7 @@
 }
 
 /* iconos (opción B): trazo del color del texto y detalle en color de acento */
-:root[data-theme='light'] .vz { --vz-acc: #9b3fe0; }
+:root[data-theme='light'] .vz { --vz-acc: var(--accent-1); }
 .vz-ib .vz-ico { width: 18px; height: 18px; }
 .vz-ib.is-on .vz-ico .a, .btn--primary .vz-ico .a, .vz-tab.is-on .vz-ico .a { stroke: var(--btn-fg); }
 .vz-ib.is-on .vz-ico .f, .btn--primary .vz-ico .f { fill: var(--btn-fg); }

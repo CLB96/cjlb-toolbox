@@ -6,7 +6,7 @@ import { translate, useCapaT } from '../i18n'
 
 /** Tema y textos que necesitan los dibujos de canvas (el original leía currentTheme/currentLang). */
 export function useDrawEnv(): DrawEnv {
-  const { resolved } = useTheme()
+  const { resolved, palette } = useTheme()
   const { lang } = useCapaT()
   return useMemo(
     () => ({
@@ -14,7 +14,9 @@ export function useDrawEnv(): DrawEnv {
       lang,
       tr: (key) => translate(lang, key),
     }),
-    [resolved, lang],
+    // palette: obliga a redibujar los canvas al cambiar de paquete
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [resolved, lang, palette],
   )
 }
 

@@ -29,7 +29,7 @@
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn--primary {
   color: var(--btn-fg);
-  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  background: linear-gradient(135deg, var(--fill-1), var(--fill-2));
   box-shadow: 0 4px 18px var(--btn-shadow);
 }
 .btn--ghost {

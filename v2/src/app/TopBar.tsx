@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Tabs, type TabItem } from '../ui/Tabs'
 import { LangSwitch, ThemeSwitch } from '../ui/Switches'
+import { PaletteMenu } from '../ui/PaletteMenu'
 import { useTheme } from '../theme/useTheme'
 import { useI18n } from '../i18n/useI18n'
 import { TOOLS } from '../tools/registry'
@@ -67,8 +68,8 @@ export function TopBar({ route, onNavigate, isAdmin = false, avatar, tools = TOO
       <svg ref={shapeRef} className="topbar__shape" aria-hidden="true">
         <defs>
           <linearGradient id="topbar-shape-gradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--accent-1)" />
-            <stop offset="1" stopColor="var(--accent-2)" />
+            <stop offset="0" stopColor="var(--fill-1)" />
+            <stop offset="1" stopColor="var(--fill-2)" />
           </linearGradient>
         </defs>
         <g transform="translate(-1 -1)">
@@ -99,6 +100,7 @@ export function TopBar({ route, onNavigate, isAdmin = false, avatar, tools = TOO
         <div className="topbar__actions">
           <LangSwitch />
           <ThemeSwitch />
+          <PaletteMenu />
           {avatar}
         </div>
       </div>

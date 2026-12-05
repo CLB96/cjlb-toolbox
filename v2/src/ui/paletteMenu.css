@@ -1,0 +1,20 @@
+.palette-menu { position: relative; flex: none; }
+.palette-menu summary {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--edge); background: var(--glass); cursor: pointer; list-style: none;
+}
+.palette-menu summary::-webkit-details-marker { display: none; }
+.palette-menu__dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.55); }
+.palette-menu__panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; display: grid; gap: 2px; min-width: 180px;
+  padding: 6px; border-radius: var(--radius-md); border: 1px solid var(--edge);
+  background: var(--glass-solid); box-shadow: 0 10px 30px var(--shadow);
+}
+.palette-menu__panel button {
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--fg); font: 13px var(--font-body); text-align: left; white-space: nowrap; cursor: pointer;
+}
+.palette-menu__panel button:hover { background: var(--tab-on); }
+.palette-menu__panel button[aria-checked='true'] { background: var(--tab-on); font-weight: 600; }
+.topbar--col .palette-menu__panel { position: static; margin-top: 6px; box-shadow: none; }
+.topbar--col .topbar__actions { flex-wrap: wrap; }

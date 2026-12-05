@@ -1,14 +1,17 @@
 import { useSyncExternalStore } from 'react'
+import { PALETTES, type PaletteId } from './palettes'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
-type Snapshot = { mode: ThemeMode; resolved: ResolvedTheme }
+type Snapshot = { mode: ThemeMode; resolved: ResolvedTheme; palette: PaletteId }
 
 const STORAGE_KEY = 'cjlb.theme'
+const PALETTE_KEY = 'cjlb.palette'
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 const listeners = new Set<() => void>()
 let mode: ThemeMode | null = null
+let palette: PaletteId | null = null
 let snapshot: Snapshot | null = null
 let systemBound = false
 
@@ -24,6 +27,30 @@ function readStored(): ThemeMode {
     // almacenamiento bloqueado: se usa el valor por defecto (sistema)
   }
   return 'system'
+}
+
+function isPalette(v: unknown): v is PaletteId {
+  return PALETTES.some((p) => p.id === v)
+}
+
+function currentPalette(): PaletteId {
+  if (palette !== null) return palette
+  palette = 'nebulosa'
+  try {
+    const v = localStorage.getItem(PALETTE_KEY)
+    if (isPalette(v)) palette = v
+  } catch {
+    // almacenamiento bloqueado: paquete por defecto
+  }
+  return palette
+}
+
+/** Nebulosa no lleva data-palette: así la app sin paquete elegido queda como siempre. */
+function apply(s: Snapshot) {
+  const root = document.documentElement
+  root.dataset.theme = s.resolved
+  if (s.palette === 'nebulosa') delete root.dataset.palette
+  else root.dataset.palette = s.palette
 }
 
 function systemPrefersDark(): boolean {
@@ -42,7 +69,7 @@ function currentMode(): ThemeMode {
 
 function emit() {
   snapshot = null
-  document.documentElement.dataset.theme = getSnapshot().resolved
+  getSnapshot()
   listeners.forEach((l) => l())
 }
 
@@ -57,10 +84,11 @@ function bindSystem() {
 function getSnapshot(): Snapshot {
   const m = currentMode()
   const resolved = resolve(m)
-  if (!snapshot || snapshot.mode !== m || snapshot.resolved !== resolved) {
-    snapshot = { mode: m, resolved }
+  const p = currentPalette()
+  if (!snapshot || snapshot.mode !== m || snapshot.resolved !== resolved || snapshot.palette !== p) {
+    snapshot = { mode: m, resolved, palette: p }
   }
-  document.documentElement.dataset.theme = snapshot.resolved
+  apply(snapshot)
   return snapshot
 }
 
@@ -82,13 +110,26 @@ function setMode(next: ThemeMode) {
   emit()
 }
 
-export function useTheme(): Snapshot & { setMode: (m: ThemeMode) => void } {
+function setPalette(next: PaletteId) {
+  palette = next
+  try {
+    localStorage.setItem(PALETTE_KEY, next)
+  } catch {
+    // sin persistencia: el paquete sigue aplicándose en esta sesión
+  }
+  emit()
+}
+
+type ThemeApi = Snapshot & { setMode: (m: ThemeMode) => void; setPalette: (p: PaletteId) => void }
+
+export function useTheme(): ThemeApi {
   const snap = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
-  return { ...snap, setMode }
+  return { ...snap, setMode, setPalette }
 }
 
 /** Solo para tests: reinicia el estado del módulo. */
 export function __resetThemeForTests() {
   mode = null
+  palette = null
   snapshot = null
 }

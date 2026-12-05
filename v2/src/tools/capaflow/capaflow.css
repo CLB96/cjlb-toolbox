@@ -26,7 +26,7 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .cf-point:hover:not(:disabled) { color: var(--fg); background: var(--glass-dense); }
-.cf-point.is-on { color: var(--btn-fg); background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: transparent; font-weight: 600; }
+.cf-point.is-on { color: var(--btn-fg); background: linear-gradient(135deg, var(--fill-1), var(--fill-2)); border-color: transparent; font-weight: 600; }
 .cf-point--new { border-style: dashed; }
 .cf-point:disabled { opacity: 0.5; cursor: not-allowed; }
 .cf-point:focus-visible, .cf-toggle:focus-visible, .cf-tray__item:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 2px; }

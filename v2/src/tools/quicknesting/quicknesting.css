@@ -37,7 +37,7 @@
   content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--fg-muted);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), width 0.15s, background 0.3s;
 }
-.qn-choice input[type='checkbox']:checked { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: transparent; }
+.qn-choice input[type='checkbox']:checked { background: linear-gradient(135deg, var(--fill-1), var(--fill-2)); border-color: transparent; }
 .qn-choice input[type='checkbox']:checked::before { transform: translateX(16px); background: #fff; }
 .qn-choice input[type='checkbox']:active::before { width: 19px; }
 .qn-choice input[type='checkbox']:checked:active::before { transform: translateX(11px); }
@@ -64,7 +64,7 @@
 
 .qn-drop { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px;
   border: 1.5px dashed var(--edge); border-radius: 12px; }
-.qn-drop[data-dragging='true'] { border-color: var(--accent-1); background: rgba(209, 107, 255, .08); }
+.qn-drop[data-dragging='true'] { border-color: var(--accent-1); background: var(--drop-tint, rgba(209, 107, 255, .08)); }
 .qn-drop strong { overflow-wrap: anywhere; }
 .qn-drop .qn-help { margin-top: 2px; }
 

@@ -32,7 +32,7 @@ interface Props {
 /** Gráfica térmica (inventario §5): se crea una vez y se actualiza sin remontar el canvas. */
 export function BondlineChart({ view, disabled }: Props) {
   const { lang } = useI18n()
-  const { resolved } = useTheme()
+  const { resolved, palette } = useTheme()
   const canvasRef = useBondlineChartCanvas()
   const chartRef = useRef<LineChart | null>(null)
   const tcVisibility = useBondline((s) => s.config.tcVisibility)
@@ -62,7 +62,7 @@ export function BondlineChart({ view, disabled }: Props) {
       theme,
       t,
     })
-  }, [view, tcVisibility, adhesive, defaults.coolingTarget, lang, resolved])
+  }, [view, tcVisibility, adhesive, defaults.coolingTarget, lang, resolved, palette])
 
   // debe declararse antes de useEventDrag: la gráfica existe cuando el hook añade los listeners
   useEffect(() => {

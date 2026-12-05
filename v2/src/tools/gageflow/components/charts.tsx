@@ -7,6 +7,7 @@ import {
 import type { Componentes } from '../logic/types'
 import type { Diseno } from '../logic/parse'
 import { useGageflowT } from '../i18n'
+import { useTheme } from '../../../theme/useTheme'
 
 Chart.register(
   BarController, BarElement, CategoryScale, LinearScale,
@@ -35,6 +36,7 @@ function useChart(config: ChartConfiguration | null) {
 
 export function ComponentesChart({ componentes, unidad }: { componentes: Componentes; unidad: string }) {
   const t = useGageflowT()
+  useTheme() // redibuja al cambiar de tema o paquete
   const filas: [string, number, number][] = [
     [t('compEv'), componentes.ev.pctTolerancia ?? componentes.ev.pctContribucion, componentes.ev.seis],
     [t('compAv'), componentes.av.pctTolerancia ?? componentes.av.pctContribucion, componentes.av.seis],
@@ -89,6 +91,7 @@ export function ComponentesChart({ componentes, unidad }: { componentes: Compone
 
 export function InteraccionChart({ diseno, matriz }: { diseno: Diseno; matriz: number[][][] }) {
   const t = useGageflowT()
+  useTheme() // redibuja al cambiar de tema o paquete
   const medias = matriz.map((porOperador) =>
     porOperador.map((celda) => celda.reduce((a, b) => a + b, 0) / celda.length))
 

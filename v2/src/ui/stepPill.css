@@ -21,7 +21,7 @@
 
 .vz-sp__bdg {
   position: relative; flex: none; width: 26px; height: 26px; margin-right: 10px; border-radius: 50%; font-size: 13px;
-  background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--btn-fg);
+  background: linear-gradient(135deg, var(--fill-1), var(--fill-2)); color: var(--btn-fg);
   transition: background 0.25s, color 0.25s, transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
 .vz-sp__bdg > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; line-height: 1; }

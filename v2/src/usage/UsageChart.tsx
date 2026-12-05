@@ -10,7 +10,7 @@ type Props = { labels: string[]; hours: number[]; title: string }
 /** Barras de horas por herramienta con los colores del tema activo. */
 export function UsageChart({ labels, hours, title }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const { resolved } = useTheme()
+  const { resolved, palette } = useTheme()
 
   useEffect(() => {
     const el = canvas.current
@@ -35,7 +35,7 @@ export function UsageChart({ labels, hours, title }: Props) {
       },
     })
     return () => chart.destroy()
-  }, [labels, hours, resolved])
+  }, [labels, hours, resolved, palette])
 
   return (
     <div className="usage-chart">

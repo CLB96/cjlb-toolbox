@@ -59,7 +59,7 @@
   border-radius: 999px;
   border: 1px solid var(--edge);
 }
-.pill--new { color: var(--btn-fg); background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); border-color: transparent; }
+.pill--new { color: var(--btn-fg); background: linear-gradient(135deg, var(--fill-1), var(--fill-2)); border-color: transparent; }
 .pill--updated { color: var(--info); border-color: var(--info); }
 .pill--hold { color: var(--fg-muted); background: var(--glass-dense); }
 

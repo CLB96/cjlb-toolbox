@@ -48,10 +48,10 @@ const LIGHT_TOOLTIP_BORDER = 'rgba(37, 26, 64, 0.18)'
 export function getChartTheme(resolved: ResolvedTheme): ChartTheme {
   const style = getComputedStyle(document.documentElement)
   const read = (name: string) =>
-    style.getPropertyValue(name).trim() || FALLBACK_TOKENS[resolved][name]
+    style.getPropertyValue(name).trim() || (FALLBACK_TOKENS[resolved][name] ?? '')
   return {
     text: read('--fg-muted'),
-    grid: resolved === 'dark' ? 'rgba(255, 255, 255, 0.10)' : 'rgba(37, 26, 64, 0.12)',
+    grid: read('--chart-grid') || (resolved === 'dark' ? 'rgba(255, 255, 255, 0.10)' : 'rgba(37, 26, 64, 0.12)'),
     series: [read('--accent-1'), read('--accent-2'), read('--ok'), read('--warn'), read('--info')],
     ok: read('--ok'),
     warn: read('--warn'),
@@ -60,6 +60,6 @@ export function getChartTheme(resolved: ResolvedTheme): ChartTheme {
     tooltipTitle: read('--fg'),
     tooltipBody: read('--fg-muted'),
     // --edge en claro es casi blanco sobre blanco: el tooltip necesita un borde visible
-    tooltipBorder: resolved === 'dark' ? read('--edge') : LIGHT_TOOLTIP_BORDER,
+    tooltipBorder: read('--tooltip-border') || (resolved === 'dark' ? read('--edge') : LIGHT_TOOLTIP_BORDER),
   }
 }
