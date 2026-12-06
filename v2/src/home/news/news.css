@@ -1,0 +1,92 @@
+.news { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.news__mascot { flex: none; padding: 0; border: 0; background: none; cursor: pointer; align-self: flex-end; transition: transform 0.25s; }
+.news__mascot img { display: block; height: 236px; width: auto; max-width: none; filter: drop-shadow(0 8px 12px var(--shadow)); }
+.news__mascot:hover { transform: rotate(-3deg) scale(1.03); }
+.news__mascot:focus-visible, .news__mini:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 3px; border-radius: 12px; }
+
+.news__bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px 18px;
+  background: var(--glass-solid);
+  border: 1.5px solid var(--accent-1);
+  border-radius: 20px;
+  box-shadow: 0 10px 28px var(--shadow);
+  animation: news-pop 0.45s cubic-bezier(0.2, 1.5, 0.5, 1) both;
+  transform-origin: left bottom;
+}
+.news__bubble::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 34px;
+  width: 16px;
+  height: 16px;
+  background: var(--glass-solid);
+  border-left: 1.5px solid var(--accent-1);
+  border-bottom: 1.5px solid var(--accent-1);
+  transform: rotate(45deg);
+}
+.news__title { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; font: 600 1.05rem var(--font-display); }
+.news__tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 700 0.65rem var(--font-body);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--btn-fg);
+  background: linear-gradient(90deg, var(--fill-1), var(--fill-2));
+}
+.news__chip { justify-self: start; padding: 2px 9px; border: 1px dashed var(--accent-1); border-radius: 999px; font-size: 0.7rem; color: var(--accent-1); }
+.news__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 0.86rem; line-height: 1.45; color: var(--fg-muted); }
+.news__list strong { color: var(--fg); font-weight: 600; }
+.news__bubble > button { justify-self: start; }
+.news__mini {
+  align-self: center;
+  padding: 8px 14px;
+  border: 1px solid var(--accent-1);
+  border-radius: 16px 16px 16px 3px;
+  background: var(--glass-solid);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@keyframes news-pop { from { opacity: 0; transform: scale(0.7); } }
+
+@media (max-width: 760px) {
+  .news { grid-column: 1 / -1 !important; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .news__bubble { align-self: stretch; order: -1; flex: none; }
+  .news__mascot { align-self: flex-start; }
+  .news__bubble::before { left: 48px; bottom: -9px; transform: rotate(45deg); border-left: 0; border-bottom: 1.5px solid var(--accent-1); border-right: 1.5px solid var(--accent-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .news__bubble { animation: none; }
+  .news__mascot, .news__mascot:hover { transition: none; transform: none; }
+}
+
+.news-admin { display: grid; gap: 12px; padding: 18px 20px; max-width: 640px; }
+.news-admin__title { margin: 0; font: 600 1.05rem var(--font-display); }
+.news-admin__hint { margin: 0; color: var(--fg-muted); font-size: 0.85rem; }
+.news-admin__field { display: grid; gap: 4px; font-size: 0.85rem; color: var(--fg-muted); }
+.news-admin__field input, .news-admin__field textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--glass);
+  color: var(--fg);
+  font: inherit;
+  resize: vertical;
+}
+.news-admin__days { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; border: 0; font-size: 0.85rem; }
+.news-admin__days legend { padding: 0; margin-bottom: 6px; color: var(--fg-muted); }
+.news-admin__opt { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.news-admin__opt input { accent-color: var(--accent-1); }
+.news-admin__state { margin: 0; padding: 8px 12px; border: 1px dashed var(--edge); border-radius: var(--radius-sm); font-size: 0.85rem; }
+.news-admin__actions { display: flex; flex-wrap: wrap; gap: 8px; }

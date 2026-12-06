@@ -18,6 +18,12 @@ import { applyBadges, type Badge } from './customize'
 import { ResumeSection } from './ResumeSection'
 import { ToolCard } from './ToolCard'
 import { buildResumeItems } from './resume'
+import { NewsAdmin } from './news/NewsAdmin'
+import { NewsCard } from './news/NewsCard'
+import { isShown, resolveNews } from './news/news'
+import { useNewsDoc } from './news/newsService'
+import { useNewsSpan } from './news/useNewsSpan'
+import { RELEASE_NEWS, type ReleaseNews } from './news/whatsNew'
 import { useCardDrag } from './useCardDrag'
 import { useHomeOrder } from './useHomeOrder'
 import './home.css'
@@ -33,7 +39,14 @@ function focusArrow(grid: HTMLElement | null, { id, delta }: PendingFocus) {
   arrow?.focus()
 }
 
-export function HomePage({ tools = TOOLS }: { tools?: ToolDef[] }) {
+interface HomePageProps {
+  tools?: ToolDef[]
+  release?: ReleaseNews
+  /** Solo para pruebas: instante que se usa para decidir si el anuncio ya caducó. */
+  now?: number
+}
+
+export function HomePage({ tools = TOOLS, release = RELEASE_NEWS, now: nowProp }: HomePageProps) {
   const { t, lang } = useI18n()
   const { navigate } = useRoute()
   const session = useSession()
@@ -42,11 +55,16 @@ export function HomePage({ tools = TOOLS }: { tools?: ToolDef[] }) {
   const [editing, setEditing] = useState(false)
   const isAdmin = session?.isAdmin ?? false
   const badges = useToolBadges(session !== null)
+  const remoteNews = useNewsDoc(session !== null)
+  const [mountedAt] = useState(() => Date.now())
+  const now = nowProp ?? mountedAt
+  const news = useMemo(() => resolveNews(release, remoteNews, lang), [release, remoteNews, lang])
   const withBadges = useMemo(() => applyBadges(tools, badges), [tools, badges])
   const { ordered, move, drop, reset } = useHomeOrder(uid, withBadges)
   const drag = useCardDrag(drop)
   const gridRef = useRef<HTMLElement>(null)
   const pendingFocus = useRef<PendingFocus | null>(null)
+  const newsSpan = useNewsSpan(gridRef, ordered.length)
 
   useEffect(() => {
     let cancelled = false
@@ -129,6 +147,7 @@ export function HomePage({ tools = TOOLS }: { tools?: ToolDef[] }) {
           {t(editing ? 'home.customize.done' : 'home.customize.open')}
         </Button>
       </div>
+      {editing && isAdmin && <NewsAdmin release={release} news={news} now={now} />}
       <section ref={gridRef} className="home__grid" aria-label={t('shell.tab.home')}>
         {ordered.map((tool, index) => (
           <ToolCard
@@ -138,6 +157,7 @@ export function HomePage({ tools = TOOLS }: { tools?: ToolDef[] }) {
             edit={editing ? editFor(tool, index) : undefined}
           />
         ))}
+        {isShown(news, now) && <NewsCard news={news} uid={uid} isAdmin={isAdmin} now={now} span={newsSpan} />}
       </section>
     </div>
   )

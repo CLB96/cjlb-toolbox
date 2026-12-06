@@ -13,6 +13,7 @@ const toastFn = vi.hoisted(() => vi.fn())
 vi.mock('../ui/toastStore', () => ({ toast: toastFn }))
 const badgeApi = vi.hoisted(() => ({ useToolBadges: vi.fn(), saveBadge: vi.fn() }))
 vi.mock('./badgeService', () => badgeApi)
+vi.mock('./news/newsService', () => ({ useNewsDoc: () => null, saveNews: vi.fn(), clearNews: vi.fn() }))
 const prefs = vi.hoisted(() => ({ loadPreference: vi.fn(), savePreference: vi.fn() }))
 vi.mock('../persistence/preferences', () => prefs)
 

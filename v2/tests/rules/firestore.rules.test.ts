@@ -259,3 +259,47 @@ describe('toolBadges', () => {
     await assertFails(deleteDoc(doc(ana(env), 'toolBadges/gantt')))
   })
 })
+
+describe('announcement', () => {
+  const news = (over: Record<string, unknown> = {}) => ({
+    baseId: 'r1', id: 'r1:1', title: 'Hola', tag: 'DICIEMBRE', items: ['Algo nuevo'], publishedAt: 1, days: 14, visible: true, ...over,
+  })
+  const seedNews = () => env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'announcement/current'), news())
+  })
+  it('lectura para allowlist y admin; nadie más', async () => {
+    await seedNews()
+    await assertSucceeds(getDoc(doc(ana(env), 'announcement/current')))
+    await assertSucceeds(getDoc(doc(admin(env), 'announcement/current')))
+    await assertFails(getDoc(doc(eve(env), 'announcement/current')))
+    await assertFails(getDoc(doc(anon(env), 'announcement/current')))
+    await assertFails(getDoc(doc(anaUnverified(env), 'announcement/current')))
+  })
+  it('el admin crea, cambia y borra el anuncio', async () => {
+    await assertSucceeds(setDoc(doc(admin(env), 'announcement/current'), news()))
+    await assertSucceeds(setDoc(doc(admin(env), 'announcement/current'), news({ days: 0, visible: false, tag: '' })))
+    await assertSucceeds(deleteDoc(doc(admin(env), 'announcement/current')))
+  })
+  it('un usuario no admin, sin verificar o sin login no escribe ni borra', async () => {
+    await seedNews()
+    await assertFails(setDoc(doc(ana(env), 'announcement/current'), news()))
+    await assertFails(setDoc(doc(adminUnverified(env), 'announcement/current'), news()))
+    await assertFails(setDoc(doc(anon(env), 'announcement/current'), news()))
+    await assertFails(deleteDoc(doc(ana(env), 'announcement/current')))
+  })
+  it('rechaza ids, campos y valores no válidos', async () => {
+    await assertFails(setDoc(doc(admin(env), 'announcement/otro'), news()))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ extra: 1 })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), { baseId: 'r1' }))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ items: [] })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ items: Array(7).fill('x') })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ items: ['x'.repeat(1201)] })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ title: '' })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ title: 'x'.repeat(81) })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ days: -1 })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ days: 366 })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ days: 1.5 })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ visible: 'si' })))
+    await assertFails(setDoc(doc(admin(env), 'announcement/current'), news({ publishedAt: 'ayer' })))
+  })
+})

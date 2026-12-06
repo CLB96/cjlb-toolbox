@@ -99,6 +99,27 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Anuncio de novedades del inicio: lo ven todos, solo el admin lo escribe o lo borra.
+    match /announcement/{id} {
+      allow read: if isAllowed() || isAdmin();
+      allow create, update: if isAdmin()
+        && id == 'current'
+        && request.resource.data.keys().hasOnly(['baseId', 'id', 'title', 'tag', 'items', 'publishedAt', 'days', 'visible'])
+        && request.resource.data.keys().hasAll(['baseId', 'id', 'title', 'tag', 'items', 'publishedAt', 'days', 'visible'])
+        && request.resource.data.baseId is string && request.resource.data.baseId.size() <= 64
+        && request.resource.data.id is string && request.resource.data.id.size() <= 96
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
+        && request.resource.data.tag is string && request.resource.data.tag.size() <= 24
+        && request.resource.data.items is list
+        && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 6
+        && request.resource.data.items.join('').size() <= 1200
+        && request.resource.data.publishedAt is number
+        && request.resource.data.days is int
+        && request.resource.data.days >= 0 && request.resource.data.days <= 365
+        && request.resource.data.visible is bool;
+      allow delete: if isAdmin() && id == 'current';
+    }
+
     match /logins/{id} {
       allow create: if isAllowed()
         && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'at'])
