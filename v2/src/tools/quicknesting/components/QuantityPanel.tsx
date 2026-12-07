@@ -6,6 +6,7 @@ import { isQnKey, useQnT } from '../i18n'
 import type { RotationMode } from '../logic/types'
 import { useQnActions } from '../useQnActions'
 import { Choice, NumberField } from './common'
+import { PatternQuantities } from './PatternQuantities'
 
 const PRESETS = ['0', '90', '45', '180', '30']
 
@@ -19,6 +20,8 @@ export function QuantityPanel() {
   const automatic = form.mode === 'auto'
   const total = !automatic && form.multiplePlies
   const fixed = form.rotation === 'fixed'
+  const several = useQn((s) => s.selected.length > 1)
+  const perPattern = several && !form.samePerPattern
   const rotation = (value: RotationMode, label: string) => (
     <Choice type="radio" name="qn-rotation" checked={form.rotation === value} disabled={busy}
       onChange={() => setField('rotation', value)}>{label}</Choice>
@@ -31,11 +34,28 @@ export function QuantityPanel() {
       <Choice type="radio" name="qn-mode" checked={!automatic} disabled={busy} onChange={() => setField('mode', 'manual')}>{t('manual')}</Choice>
       {!automatic && (
         <>
-          <NumberField label={t(total ? 'copiesTotal' : 'copies')} value={form.quantity} step="1" min="1" disabled={busy}
-            onChange={(v) => setField('quantity', v)} />
+          {several && (
+            <Choice type="checkbox" checked={form.samePerPattern} disabled={busy}
+              onChange={(e) => setField('samePerPattern', e.target.checked)}>{t('balanced')}</Choice>
+          )}
+          {perPattern ? <PatternQuantities /> : (
+            <NumberField label={t(total ? 'copiesTotal' : 'copies')} value={form.quantity} step="1" min="1" disabled={busy}
+              onChange={(v) => setField('quantity', v)} />
+          )}
           <Choice type="checkbox" checked={form.multiplePlies} disabled={busy}
             onChange={(e) => setField('multiplePlies', e.target.checked)}>{t('multiplePlies')}</Choice>
-          {total && <p className="qn-help">{t('multipleHelp')}</p>}
+          {total && (
+            <>
+              <p className="qn-help">{t('multipleHelp')}</p>
+              <fieldset className="qn-fieldset">
+                <legend>{t('remainderQuestion')}</legend>
+                {(['layer', 'omit'] as const).map((value) => (
+                  <Choice key={value} type="radio" name="qn-remainder" checked={form.remainder === value} disabled={busy}
+                    onChange={() => setField('remainder', value)}>{t(value === 'layer' ? 'remainderLayer' : 'remainderOmit')}</Choice>
+                ))}
+              </fieldset>
+            </>
+          )}
         </>
       )}
       <p className="qn-help">{t('autoHelp')}</p>
@@ -60,7 +80,7 @@ export function QuantityPanel() {
           </div>
         )}
         <p className="qn-help">{t(fixed ? 'fixedHelp' : form.rotation === 'independent' ? 'independentHelp' : 'freeHelp')}</p>
-        {automatic && form.rotation === 'independent' && (
+        {automatic && several && (
           <>
             <Choice type="checkbox" checked={form.balanced} disabled={busy}
               onChange={(e) => setField('balanced', e.target.checked)}>{t('balanced')}</Choice>

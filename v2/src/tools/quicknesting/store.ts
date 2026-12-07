@@ -17,6 +17,11 @@ export interface QnForm {
   customAngle: string
   /** Automático con huecos y varios patrones: misma cantidad de cada uno. */
   balanced: boolean
+  /** Manual con varios contornos: un número para todos o uno por patrón. */
+  samePerPattern: boolean
+  quantities: Record<string, string>
+  /** Varias capas: qué hacer con lo que no completa las capas. */
+  remainder: 'layer' | 'omit'
 }
 
 export type MessageKind = '' | 'ok' | 'error'
@@ -66,6 +71,7 @@ export type QnApi = ReturnType<typeof createQnStore>
 export const DEFAULT_FORM: QnForm = {
   width: '1450', length: '2500', gap: '3', marginEnabled: false, margin: '10', mode: 'auto',
   quantity: '8', multiplePlies: false, rotation: 'fixed', anglePreset: '0', customAngle: '15', balanced: false,
+  samePerPattern: true, quantities: {}, remainder: 'layer',
 }
 
 const cleared = (s: QnData) => ({ result: null, viewGroup: null, revision: s.revision + 1 })
@@ -101,6 +107,8 @@ export function createQnStore() {
     say: (key, kind = '', values = {}) => set({ message: { key, kind, values } }),
     beginImport: (fileName, fileData) => set((s) => ({
       ...cleared(s),
+      // Los ids de contorno se repiten entre archivos: las cantidades no se arrastran.
+      form: { ...s.form, quantities: {} },
       imported: null, selected: [], previewId: null, confirmed: false, importCount: s.importCount + 1,
       ...(fileData ? { fileName, fileData, units: 'declared' } : {}),
       message: { key: 'importing', kind: '', values: {} },

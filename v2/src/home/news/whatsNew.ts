@@ -15,23 +15,23 @@ export interface ReleaseNews {
 }
 
 export const RELEASE_NEWS: ReleaseNews = {
-  id: '2026-12-paquetes-de-color',
-  publishedAt: '2026-12-05',
+  id: '2026-12-quick-nesting-varios-patrones',
+  publishedAt: '2026-12-07',
   days: 14,
   tag: 'DICIEMBRE',
   title: { es: 'Esto es lo nuevo', en: 'Here is what is new' },
   items: {
     es: [
-      '**Elige tus colores:** Grafito lima, Azul galáctico, Aurora, Marte y Grafito dorado, junto al botón de tema.',
-      '**Tus PNG combinan contigo:** salen con tus colores, en claro u oscuro.',
-      '**GapCheck:** los porcentajes del PNG ya no se aprietan.',
-      '**Detalles pulidos:** menú circular y fondos de Gantt corregidos.',
+      '**Quick Nesting, varias piezas:** acomoda juntos varios contornos de un mismo DXF.',
+      '**Menos desperdicio:** las piezas ahora se encajan por su silueta.',
+      '**Cantidad por patrón:** pide un número distinto para cada contorno.',
+      '**Varias capas:** elige si el resto se corta en una capa nueva o se deja fuera.',
     ],
     en: [
-      '**Pick your colors:** Lime graphite, Galactic blue, Aurora, Mars and Golden graphite, next to the theme button.',
-      '**Your PNGs match you:** they come out in your colors, light or dark.',
-      '**GapCheck:** the percentages in the PNG are no longer squeezed.',
-      '**Polished details:** circular menu and Gantt backgrounds fixed.',
+      '**Quick Nesting, several pieces:** lay out several outlines from one DXF together.',
+      '**Less waste:** pieces now fit together by their shape.',
+      '**Quantity per pattern:** ask for a different number of each outline.',
+      '**Several plies:** choose whether the remainder gets a new ply or is left out.',
     ],
   },
 }

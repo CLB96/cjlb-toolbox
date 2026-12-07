@@ -17,6 +17,8 @@ export interface Extras {
   margin: number
   multiplePlies: boolean
   balanced?: boolean
+  quantities?: Record<string, number>
+  omitRemainder?: boolean
 }
 
 export type Request = Omit<NestPayload, 'pieces'>
@@ -25,11 +27,12 @@ export function requestOptions(base: Settings, extras: Extras): Request {
   const { length, ...rest } = base
   const request: Request = { ...rest, margin: extras.marginEnabled ? extras.margin : 0 }
   if (base.mode === 'auto') {
-    const balanced = extras.balanced === true && base.rotation === 'independent'
+    const balanced = extras.balanced === true
     return balanced ? { ...request, length, balanced } : { ...request, length }
   }
-  if (extras.multiplePlies) return { ...request, plyMode: 'total', plyLength: length }
-  return request
+  const manual: Request = extras.quantities ? { ...request, quantities: extras.quantities } : request
+  if (!extras.multiplePlies) return manual
+  return { ...manual, plyMode: 'total', plyLength: length, ...(extras.omitRemainder ? { omitRemainder: true } : {}) }
 }
 
 export function validateMargin(s: Request): string | null {
@@ -48,10 +51,12 @@ export function validateSettings(s: Request, selectedCount: number, confirmed: b
   if (!finite(s.gap) || s.gap < 0 || s.gap > 100000) return 'invalid_gap'
   const marginError = validateMargin(s)
   if (marginError) return marginError
-  if (s.mode === 'manual' && (!Number.isSafeInteger(s.quantity) || (s.quantity ?? 0) < 1)) return 'invalid_quantity'
+  if (s.mode === 'manual' && s.quantities) {
+    const list = Object.values(s.quantities)
+    if (!list.every((q) => Number.isSafeInteger(q) && q >= 0 && q <= 100000) || !list.some((q) => q > 0)) return 'invalid_quantities'
+  } else if (s.mode === 'manual' && (!Number.isSafeInteger(s.quantity) || (s.quantity ?? 0) < 1)) return 'invalid_quantity'
   if (s.rotation === 'fixed' && (!finite(s.angle) || Math.abs(s.angle) > 360)) return 'invalid_angle'
   if (!selectedCount) return 'select_piece'
-  if (s.mode === 'auto' && selectedCount !== 1 && s.rotation !== 'independent') return 'auto_one_piece'
   if (!confirmed) return 'confirm_scale'
   return null
 }
@@ -93,6 +98,8 @@ export interface PlanSummary {
   complete: boolean
   inconsistent: boolean
   separatePatterns: boolean
+  /** Piezas dejadas fuera a petición, por id; solo si son todo lo que falta. */
+  leftOut: Record<string, number> | null
 }
 
 export function planSummary(result: NestResult | null): PlanSummary | null {
@@ -112,6 +119,7 @@ export function planSummary(result: NestResult | null): PlanSummary | null {
   return {
     pieces, requested: plan.requestedPieces, layers, full, partial, missing, length: plan.totalLength,
     complete: plan.complete === true && missing === 0 && !inconsistent, inconsistent, separatePatterns: plan.separatePatterns === true,
+    leftOut: plan.leftOut && Object.values(plan.leftOut).reduce((s, n) => s + n, 0) === missing ? plan.leftOut : null,
   }
 }
 
@@ -120,6 +128,7 @@ const STATUSES = ['filled', 'request_fulfilled', 'no_fit', 'piece_limit', 'time_
 export function completionMessage(result: NestResult): { key: string; values: Record<string, number> } {
   const summary = planSummary(result)
   if (summary?.inconsistent) return { key: 'planInconsistent', values: {} }
+  if (summary?.leftOut) return { key: 'planOmitted', values: { missing: summary.missing } }
   if (summary?.complete && ['time_limit', 'search_limit', 'piece_limit'].includes(result.status)) return { key: 'planCompleteLimited', values: {} }
   if (summary && !summary.complete && result.status === 'request_fulfilled') return { key: 'planMissing', values: { missing: summary.missing } }
   return { key: `status_${STATUSES.includes(result.status) ? result.status : 'partial'}`, values: {} }

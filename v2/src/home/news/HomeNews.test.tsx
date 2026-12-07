@@ -20,7 +20,11 @@ import { UidProvider } from '../../persistence/uidContext'
 import { RELEASE_NEWS, type ReleaseNews } from './whatsNew'
 
 const DAY = 86_400_000
-const release: ReleaseNews = { ...RELEASE_NEWS, id: 'r1', publishedAt: '2026-12-05', days: 14 }
+const release: ReleaseNews = {
+  ...RELEASE_NEWS, id: 'r1', publishedAt: '2026-12-05', days: 14,
+  // Texto propio: el de la versión cambia en cada publicación.
+  items: { es: ['**Elige tus colores:** junto al botón de tema.'], en: ['**Pick your colors:** next to the theme button.'] },
+}
 const published = Date.parse('2026-12-05T00:00:00')
 const user = { uid: 'u1', email: 'a@b.com', displayName: 'Ana', emailVerified: true }
 

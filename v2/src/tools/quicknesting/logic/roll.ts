@@ -2,6 +2,7 @@
 // Port directo de Quick-Nesting-Entrega/nesting/roll.py.
 import { MAX_PIECES, MAX_SECONDS, clock, number, pack, shape } from './engine'
 import { makePoly, openRing } from './geometry'
+import { mixedStacks } from './mixedPlan'
 import { InputError } from './types'
 import type { NestOptions, NestPayload, NestResult, Piece, PlyGroup, PlyPlan } from './types'
 
@@ -35,8 +36,16 @@ function subset(result: NestResult, copies: number, ids: readonly string[]): Nes
 
 function plan(payload: NestPayload, width: number, length: number, margin: number, opts: NestOptions): NestResult {
   if (payload.mode !== 'manual') throw new InputError('multi_ply_manual_only')
-  const quantity = number(payload.quantity, 'invalid_quantity', 1, 100000)
-  if (!Number.isInteger(quantity)) throw new InputError('invalid_quantity')
+  const wanted = Object.fromEntries((Array.isArray(payload.pieces) ? payload.pieces : []).map((p) => {
+    const q = number(payload.quantities ? payload.quantities[p.id] : payload.quantity, 'invalid_quantity', 1, 100000)
+    if (!Number.isInteger(q)) throw new InputError('invalid_quantity')
+    return [p.id, q]
+  }))
+  // Con la misma cantidad en todos se conserva el cálculo de siempre.
+  const mixed = new Set(Object.values(wanted)).size > 1
+  const quantity = Object.values(wanted)[0] ?? 1
+  const omit = payload.omitRemainder === true
+  const leftOut: Record<string, number> = {}
   const now = opts.now ?? clock
   const maxSeconds = Math.max(0, Math.min(MAX_SECONDS, opts.maxSeconds ?? MAX_SECONDS))
   const capacity = Math.min(MAX_PIECES, opts.maxPieces ?? MAX_PIECES)
@@ -44,7 +53,7 @@ function plan(payload: NestPayload, width: number, length: number, margin: numbe
   const innerLength = length - 2 * margin
   const started = now()
   const deadline = started + maxSeconds
-  const base: NestPayload = { ...payload, width: innerWidth, quantity: 1 }
+  const base: NestPayload = { ...payload, width: innerWidth, quantity: 1, quantities: undefined }
   // Valida la geometría y el modo aunque el tiempo de búsqueda sea 0.
   const empty = pack(base, { maxPieces: capacity, maxSeconds: 0, now }, innerLength)
   const pieces = payload.pieces
@@ -104,14 +113,47 @@ function plan(payload: NestPayload, width: number, length: number, margin: numbe
     const kinds: ['full' | 'partial', number, number][] = [['full', repeat, copies], ['partial', remainder ? 1 : 0, remainder]]
     for (const [kind, layers, count] of kinds) {
       if (!layers) continue
+      // Sin ninguna capa completa no hay resto: es la única capa del pedido.
+      if (kind === 'partial' && omit && repeat > 0) {
+        for (const id of ids) leftOut[id] = count
+        continue
+      }
       const result = outer(subset(template, count, ids), width, length, margin)
       groups.push({ ...result, key: `g${groups.length}`, kind, layers, patternIds: ids })
     }
   }
 
-  let [template, copies] = findTemplate(pieces, Math.floor(capacity / pieces.length))
+  const tryLayer = (selection: Piece[], counts: Record<string, number>): NestResult | null => {
+    const total = selection.reduce((s, p) => s + counts[p.id], 0)
+    const vertices = selection.reduce((s, p) => s + counts[p.id] * p.points.length, 0)
+    const area = selection.reduce((s, p) => s + counts[p.id] * shape(p).area, 0)
+    if (!total || total > capacity || vertices > MAX_TEMPLATE_VERTICES || area > innerWidth * innerLength + 1e-6) return null
+    if (remaining() <= 0) {
+      limited = 'time_limit'
+      return null
+    }
+    const result = pack({ ...base, pieces: selection, quantities: counts },
+      { maxPieces: capacity, maxSeconds: remaining(), now, stopWhenComplete: true }, innerLength)
+    if (result.count === total) return result
+    if (result.status === 'time_limit' || result.status === 'search_limit') limited = result.status
+    return null
+  }
+
+  let [template, copies]: [NestResult | null, number] = mixed ? [null, 0]
+    : findTemplate(pieces, Math.floor(capacity / pieces.length))
   let separate = false
-  if (copies) {
+  if (mixed) {
+    for (const stack of mixedStacks(pieces, wanted, omit, tryLayer)) {
+      const kind = groups.length && stack.layers === 1 ? 'partial' : 'full'
+      groups.push({ ...outer(stack.template, width, length, margin), key: `g${groups.length}`, kind, layers: stack.layers, patternIds: stack.ids })
+    }
+    if (omit && groups.length) {
+      for (const p of pieces) {
+        const rest = wanted[p.id] - groups[0].layers * groups[0].placements.filter((x) => x.id === p.id).length
+        if (rest > 0) leftOut[p.id] = rest
+      }
+    }
+  } else if (copies) {
     addGroups(template, copies, pieces.map((p) => p.id))
   } else if (pieces.length > 1 && remaining() > 0) {
     // Patrones que caben cada uno en una capa pero no juntos: grupos de corte separados.
@@ -124,19 +166,20 @@ function plan(payload: NestPayload, width: number, length: number, margin: numbe
   }
   const produced = new Map<string, number>()
   for (const g of groups) for (const p of g.placements) produced.set(p.id, (produced.get(p.id) ?? 0) + g.layers)
-  if (pieces.some((p) => (produced.get(p.id) ?? 0) > quantity)) throw new InputError('verification_failed')
-  const missing = pieces.reduce((s, p) => s + quantity - (produced.get(p.id) ?? 0), 0)
+  if (pieces.some((p) => (produced.get(p.id) ?? 0) > wanted[p.id])) throw new InputError('verification_failed')
+  const missing = pieces.reduce((s, p) => s + wanted[p.id] - (produced.get(p.id) ?? 0), 0)
   const plyPlan: PlyPlan = {
     groups,
     totalLayers: groups.reduce((s, g) => s + g.layers, 0),
     fullLayers: groups.filter((g) => g.kind === 'full').reduce((s, g) => s + g.layers, 0),
     partialLayers: groups.filter((g) => g.kind === 'partial').reduce((s, g) => s + g.layers, 0),
     totalPieces: [...produced.values()].reduce((s, n) => s + n, 0),
-    requestedPieces: quantity * pieces.length,
+    requestedPieces: pieces.reduce((s, p) => s + wanted[p.id], 0),
     missing,
     totalLength: groups.reduce((s, g) => s + g.layers * length, 0),
     complete: missing === 0,
     separatePatterns: separate,
+    ...(Object.keys(leftOut).length ? { leftOut } : {}),
   }
   // El primer grupo, sin sus campos de grupo, describe lo que se dibuja.
   const first: NestResult = groups.length ? stripGroup(groups[0]) : outer(empty, width, length, margin)
@@ -155,7 +198,7 @@ function stripGroup(g: PlyGroup): NestResult {
 }
 
 /**
- * Automático con huecos y varios patrones, «misma cantidad de cada patrón»: el mayor N tal que
+ * Automático con varios patrones, «misma cantidad de cada patrón»: el mayor N tal que
  * N copias de cada contorno caben juntas en el tendido. Una copia primero y luego búsqueda por
  * mitades, como las plantillas del plan de capas, dentro del mismo límite de tiempo.
  */
@@ -229,7 +272,7 @@ function balancedAuto(payload: NestPayload, width: number, length: number, margi
 export function nest(payload: NestPayload, opts: NestOptions = {}): NestResult {
   if (!payload || typeof payload !== 'object') throw new InputError('invalid_job')
   const margin = number(payload.margin ?? 0, 'invalid_margin')
-  if (payload.balanced === true && payload.mode === 'auto' && payload.rotation === 'independent' &&
+  if (payload.balanced === true && payload.mode === 'auto' &&
     Array.isArray(payload.pieces) && payload.pieces.length > 1) {
     const width = number(payload.width, 'invalid_width', 0.001)
     const length = number(payload.length, 'invalid_length', 0.001)

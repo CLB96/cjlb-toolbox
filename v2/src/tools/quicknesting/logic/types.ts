@@ -36,6 +36,10 @@ export interface NestPayload {
   plyLength?: number
   /** Automático con huecos y varios patrones: misma cantidad de cada uno. */
   balanced?: boolean
+  /** Manual: cantidad propia de cada patrón, por id; sustituye a `quantity`. */
+  quantities?: Record<string, number>
+  /** Varias capas: no cortar aparte lo que no completa las capas. */
+  omitRemainder?: boolean
 }
 
 export interface Placement {
@@ -69,6 +73,8 @@ export interface PlyPlan {
   totalLength: number
   complete: boolean
   separatePatterns: boolean
+  /** Piezas que el usuario pidió dejar fuera, por id. */
+  leftOut?: Record<string, number>
 }
 
 export interface NestResult {

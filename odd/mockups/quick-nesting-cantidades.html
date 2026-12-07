@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Cantidades por patrón</title>
+<style>
+  :root { --bg: radial-gradient(ellipse at 70% 0%, #3b1a5e 0%, #160c2e 45%, #07061a 100%); --fg: #efe9ff; --muted: #b3a6d9;
+    --glass: rgba(255,255,255,.07); --dense: rgba(255,255,255,.12); --edge: rgba(255,255,255,.16); --a1: #d16bff; --a2: #6a7bff; --btn: #160c2e; }
+  :root[data-theme='light'] { --bg: linear-gradient(160deg, #f6ecff, #e4e2ff 55%, #d9ecff); --fg: #251a40; --muted: #6d6290;
+    --glass: rgba(255,255,255,.55); --dense: rgba(255,255,255,.78); --edge: rgba(90,60,160,.2); --a1: #9b3fe0; --a2: #4a5fe8; --btn: #fff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg) fixed; color: var(--fg); font: 14px/1.45 Inter, system-ui, sans-serif; padding: 20px; }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; max-width: 820px; margin: 0 auto 14px; }
+  h1 { font-size: 18px; margin: 0; }
+  .cols { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; max-width: 820px; margin: 0 auto; align-items: start; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  .panel { background: var(--glass); border: 1px solid var(--edge); border-radius: 16px; padding: 14px 16px; }
+  h3 { margin: 0 0 10px; font-size: 16px; font-weight: 500; }
+  label.choice { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; cursor: pointer; }
+  input[type=radio] { accent-color: var(--a1); margin-top: 3px; }
+  input.sw { appearance: none; flex: none; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 999px; border: 1px solid var(--edge); background: var(--dense); cursor: pointer; }
+  input.sw::before { content: ''; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: transform .3s; }
+  input.sw:checked { background: linear-gradient(135deg, var(--a1), var(--a2)); }
+  input.sw:checked::before { transform: translateX(16px); background: #fff; }
+  input.sw:disabled { opacity: .4; cursor: default; }
+  .num { background: var(--dense); border: 1px solid var(--edge); border-radius: 9px; color: var(--fg); font: inherit; padding: 8px 10px; text-align: right; width: 100%; }
+  .field span { display: block; font-size: 11px; color: var(--muted); margin: 10px 0 3px; }
+  .row { display: grid; grid-template-columns: 38px 1fr 88px; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--edge); }
+  .row svg { width: 38px; height: 38px; fill: var(--dense); stroke: var(--a1); stroke-width: 2; }
+  .row small, .help, .note { color: var(--muted); font-size: 12px; }
+  .row small { display: block; font-size: 11.5px; }
+  .total { display: flex; justify-content: space-between; border-top: 1px solid var(--edge); padding-top: 8px; font-weight: 600; }
+  hr { border: 0; border-top: 1px solid var(--edge); margin: 14px 0; }
+  button { font: inherit; border-radius: 10px; border: 1px solid var(--edge); background: var(--dense); color: var(--fg); padding: 8px 14px; cursor: pointer; }
+  button.main { width: 100%; border: 0; background: linear-gradient(135deg, var(--a1), var(--a2)); color: var(--btn); font-weight: 600; }
+  .note p { margin: 0 0 10px; }
+  .note b { color: var(--fg); }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; color: var(--fg); }
+  th, td { text-align: right; padding: 5px 4px; border-bottom: 1px solid var(--edge); font-weight: 400; }
+  th { color: var(--muted); }
+  th:first-child, td:first-child { text-align: left; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quick Nesting · cantidades por patrón (mockup)</h1>
+  <button type="button" id="theme">Cambiar tema</button>
+</header>
+<div class="cols">
+  <section class="panel">
+    <h3>Cantidad de piezas</h3>
+    <label class="choice"><input type="radio" name="m"> Automática · repetir hasta llenar</label>
+    <label class="choice"><input type="radio" name="m" checked> Manual · indicar cantidad</label>
+
+    <label class="choice" style="margin-top:14px"><input class="sw" type="checkbox" id="same"> Misma cantidad de cada patrón</label>
+
+    <div id="one" class="field" hidden>
+      <span>Cantidad por patrón</span>
+      <input class="num" type="number" min="1" value="8" id="all">
+    </div>
+
+    <div id="each">
+      <div class="row">
+        <svg viewBox="0 0 100 100"><path d="M8 20 L20 6 L45 4 L70 28 L94 72 L55 96 L40 92 L18 50 Z"/></svg>
+        <div>c1<small>464.6 × 525.2 mm</small></div>
+        <input class="num q" type="number" min="0" value="20" aria-label="Cantidad de c1">
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 100 100"><path d="M6 94 L94 94 L40 8 Z"/></svg>
+        <div>c2<small>250 × 220 mm</small></div>
+        <input class="num q" type="number" min="0" value="6" aria-label="Cantidad de c2">
+      </div>
+      <div class="total"><span>Total de piezas</span><span id="sum">26</span></div>
+    </div>
+
+    <label class="choice"><input class="sw" type="checkbox" id="plies" checked> Varias capas</label>
+    <p class="help" id="pliesHelp">Las cantidades son el total que necesitas. Todas las capas llevan el mismo acomodo.</p>
+    <hr>
+    <button type="button" class="main">Generar acomodo</button>
+  </section>
+
+  <aside class="panel note">
+    <div id="plan">
+      <h3>Resultado (ejemplo: pides 20 de c1 y 6 de c2)</h3>
+      <p><b>3 capas idénticas</b>, un solo corte.</p>
+      <table>
+        <tr><th>Patrón</th><th>Por capa</th><th>Pides</th><th>Salen</th><th>Sobran</th></tr>
+        <tr><td>c1</td><td>7</td><td>20</td><td>21</td><td>1</td></tr>
+        <tr><td>c2</td><td>2</td><td>6</td><td>6</td><td>0</td></tr>
+      </table>
+      <p>Se busca el menor número de capas en el que el acomodo cabe en el largo del tendido. Cuando la división no es exacta, sobran piezas.</p>
+    </div>
+    <p><b>Interruptor «Misma cantidad de cada patrón»:</b> apagado, cada contorno tiene su cantidad; encendido, un número para todos. Con un solo contorno no aparece.</p>
+    <p><b>Cantidad 0</b> deja fuera ese contorno sin desmarcarlo.</p>
+  </aside>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const quantities = [...document.querySelectorAll('.q')]
+  $('same').addEventListener('change', (e) => {
+    const same = e.target.checked
+    $('one').hidden = !same
+    $('each').hidden = same
+  })
+  quantities.forEach((q) => q.addEventListener('input', () => {
+    $('sum').textContent = quantities.reduce((s, x) => s + (Number(x.value) || 0), 0)
+  }))
+  $('plies').addEventListener('change', (e) => {
+    $('plan').hidden = !e.target.checked
+    $('pliesHelp').hidden = !e.target.checked
+  })
+  $('theme').addEventListener('click', () => {
+    const d = document.documentElement.dataset
+    d.theme = d.theme === 'dark' ? 'light' : 'dark'
+  })
+</script>
+</body>
+</html>

@@ -115,17 +115,38 @@ describe('Quick Nesting en el toolbox', () => {
     expect(document.querySelectorAll('svg polygon')).toHaveLength(1)
   })
 
-  it('automático con «Aprovechar huecos» acepta varios contornos y usa los dos', async () => {
+  it('manual: cantidad por patrón y resto fuera del plan de capas', async () => {
     const u = userEvent.setup()
     render(<QuicknestingTool toolId="quicknesting" active />)
     await loadAndConfirm(u)
     await u.click(screen.getByRole('checkbox', { name: /c1/ }))
     await u.click(screen.getByRole('checkbox', { name: /c2/ }))
     await u.click(screen.getByRole('checkbox', { name: /Verifiqué las dimensiones/ }))
+    await u.click(screen.getByRole('radio', { name: 'Manual · indicar cantidad' }))
+    await u.click(screen.getByRole('checkbox', { name: 'Misma cantidad de cada patrón' }))
+    for (const [id, value] of [['c1', '3'], ['c2', '1']]) {
+      await u.clear(screen.getByLabelText(`Cantidad de ${id}`))
+      await u.type(screen.getByLabelText(`Cantidad de ${id}`), value)
+    }
     await u.click(screen.getByRole('button', { name: 'Generar acomodo' }))
-    expect(screen.getByText('En automático selecciona un solo contorno para repetir.')).toBeInTheDocument()
-    await u.click(screen.getByRole('radio', { name: 'Aprovechar huecos · rotación independiente' }))
-    expect(screen.getByText(/puedes seleccionar varios contornos/)).toBeInTheDocument()
+    await screen.findByText('Acomodo calculado por capa', undefined, { timeout: 15000 })
+    const ids = [...document.querySelectorAll('svg polygon title')].map((n) => n.textContent)
+    expect(ids.sort()).toEqual(['c1', 'c1', 'c1', 'c2'])
+    await u.click(screen.getByRole('checkbox', { name: /varias capas de largo fijo/ }))
+    expect(screen.getByRole('radio', { name: 'Cortar el resto en una capa nueva' })).toBeChecked()
+    await u.click(screen.getByRole('radio', { name: 'Dejar el resto fuera' }))
+    expect(screen.getByRole('radio', { name: 'Dejar el resto fuera' })).toBeChecked()
+  }, 30000)
+
+  it('automático acepta varios contornos y usa los dos', async () => {
+    const u = userEvent.setup()
+    render(<QuicknestingTool toolId="quicknesting" active />)
+    await loadAndConfirm(u)
+    await u.click(screen.getByRole('checkbox', { name: /c1/ }))
+    await u.click(screen.getByRole('checkbox', { name: /c2/ }))
+    await u.click(screen.getByRole('checkbox', { name: /Verifiqué las dimensiones/ }))
+    // Con el ángulo fijo de entrada ya se ofrece el reparto entre patrones.
+    expect(screen.getByText(/primero se acomoda el más grande/)).toBeInTheDocument()
     for (const [label, value] of [['Ancho de rollo · mm', '100'], ['Largo de tendido · mm', '100'], ['Separación entre cortes · mm', '2']]) {
       await u.clear(screen.getByLabelText(label))
       await u.type(screen.getByLabelText(label), value)

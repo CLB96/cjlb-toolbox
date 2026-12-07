@@ -14,7 +14,9 @@ export function PlanBox() {
   const summary = planSummary(result)
   if (!summary || !result?.plyPlan) return null
   const groups = result.plyPlan.groups
-  const completion = summary.inconsistent ? 'planInconsistent' : summary.complete ? 'planComplete' : 'planMissing'
+  const completion = summary.inconsistent ? 'planInconsistent' : summary.complete ? 'planComplete'
+    : summary.leftOut ? 'planOmitted' : 'planMissing'
+  const detail = Object.entries(summary.leftOut ?? {}).map(([id, n]) => `${id}: ${format(n, 0)}`).join(', ')
 
   return (
     <div className="qn-plan">
@@ -24,8 +26,9 @@ export function PlanBox() {
         full: format(summary.full, 0), partial: format(summary.partial, 0), length: format(summary.length / 1000, 3),
       })}</p>
       <p data-kind={summary.complete ? 'ok' : 'error'}>{t(completion, { missing: format(summary.missing, 0) })}</p>
+      {detail && <p className="qn-help">{t('leftOutDetail', { detail })}</p>}
       {summary.separatePatterns && <p className="qn-help">{t('separatePatterns')}</p>}
-      <p className="qn-help">{t('separatePartial')}</p>
+      {summary.partial > 0 && <p className="qn-help">{t('separatePartial')}</p>}
       {groups.length > 0 && (
         <FloatField label={t('planGroup')} select className="qn-ff">
           <select value={layout?.key ?? ''} onChange={(e) => setViewGroup(validGroupKey(result, e.target.value))}>

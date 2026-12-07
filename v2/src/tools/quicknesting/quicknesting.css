@@ -104,3 +104,13 @@
 .qn-ff { margin-top: 18px; }
 .qn-ff input[type='number'] { text-align: right; }
 .qn-angle .qn-ff { width: 170px; }
+
+/* Cantidad propia de cada patrón */
+.qn-quantity { display: grid; grid-template-columns: 34px 1fr 84px; gap: 10px; align-items: center; padding: 8px 0;
+  border-top: 1px solid var(--edge); }
+.qn-quantity small { display: block; color: var(--fg-muted); font-size: 11.5px; }
+.qn-quantity input { padding: 8px 10px; border-radius: 9px; background: var(--glass-dense); border: 1px solid var(--edge);
+  color: var(--fg); font: inherit; width: 100%; text-align: right; }
+.qn-silhouette { width: 34px; height: 34px; }
+.qn-silhouette polygon { fill: var(--glass-dense); stroke: var(--accent-1); stroke-width: 1.5; }
+.qn-total { display: flex; justify-content: space-between; margin: 0; padding-top: 8px; border-top: 1px solid var(--edge); }

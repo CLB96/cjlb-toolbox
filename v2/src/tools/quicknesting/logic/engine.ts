@@ -2,12 +2,16 @@
 // Port directo de Quick-Nesting-Entrega/nesting/engine.py: mismo orden de búsqueda y límites.
 import { closedCoords, closerThan, contains, isValidRing, makePoly, openRing, orient, overlaps, translate } from './geometry'
 import type { Poly } from './geometry'
+import { nestle, settle } from './settle'
 import { InputError } from './types'
 import type { NestOptions, NestPayload, NestResult, NestStatus, Placement } from './types'
 
 export const MAX_PIECES = 200
 export const MAX_SECONDS = 10
 export const MAX_CHECKS = 80000
+/** Tiempo máximo y número de orientaciones de la segunda pasada, la que encaja contornos. */
+const COMPACT_SECONDS = 3
+const COMPACT_TRIALS = 4
 export const FREE_ANGLES = [0, 90, 180, 270, 30, 60, 120, 150, 210, 240, 300, 330, 45, 135, 225, 315]
 const EPSILON = 1e-7
 
@@ -67,7 +71,8 @@ function record(id: string, angle: number, poly: Poly): Placement {
 
 /** Conserva un acomodo base y prueba cada copia restante con ángulos independientes. */
 function fillIndependent(s: Search, targets: Map<string, number>, variants: Map<string, Variant[]>,
-  width: number, length: number, gap: number, capacity: number, deadline: number, now: () => number): NestStatus | null {
+  width: number, length: number, gap: number, capacity: number, deadline: number, now: () => number,
+  compact: boolean): NestStatus | null {
   while (s.placed.length < capacity) {
     if (now() >= deadline) return 'time_limit'
     let success = false
@@ -97,8 +102,9 @@ function fillIndependent(s: Search, targets: Map<string, number>, variants: Map<
         if (s.checks > MAX_CHECKS || now() >= deadline) return s.checks > MAX_CHECKS ? 'search_limit' : 'time_limit'
         const candidate = translate(poly, x, y)
         if (conflicts(candidate, s.placed, gap)) continue
-        s.placed.push(candidate)
-        s.records.push(record(id, angle, candidate))
+        const spot = compact ? settle(candidate, (p) => !conflicts(p, s.placed, gap)) : candidate
+        s.placed.push(spot)
+        s.records.push(record(id, angle, spot))
         s.counts.set(id, (s.counts.get(id) ?? 0) + 1)
         success = true
         break
@@ -131,9 +137,6 @@ export function pack(payload: NestPayload, opts: NestOptions = {}, fixedLength: 
     throw new InputError('invalid_mode')
   }
   if (!Array.isArray(pieces) || pieces.length < 1 || pieces.length > 16) throw new InputError('select_pieces')
-  // Varios patrones en automático solo al aprovechar huecos: el mayor llena primero y los demás
-  // ocupan los huecos (ampliación aprobada; fijo y libre siguen con un solo patrón).
-  if (mode === 'auto' && pieces.length !== 1 && rotation !== 'independent') throw new InputError('auto_one_pattern')
   const ids = new Set(pieces.filter((p) => p && typeof p.id === 'string').map((p) => p.id))
   if (ids.size !== pieces.length) throw new InputError('duplicate_piece_ids')
   const sources = pieces.map((p) => [p.id, shape(p)] as [string, Poly]).sort((a, b) => b[1].area - a[1].area)
@@ -146,7 +149,9 @@ export function pack(payload: NestPayload, opts: NestOptions = {}, fixedLength: 
   const start = now()
   const capacity = Math.min(MAX_PIECES, maxPieces)
   const deadline = start + Math.min(MAX_SECONDS, maxSeconds)
-  const targets = new Map(sources.map(([id]) => [id, manual ? quantity : capacity]))
+  const targets = new Map(sources.map(([id]) => [id, !manual ? capacity
+    : payload.quantities ? number(payload.quantities[id], 'invalid_quantity', 1, 100000) : quantity]))
+  const requested = manual ? [...targets.values()].reduce((sum, t) => sum + t, 0) : 0
   if (stretch) {
     // Una pila vertical factible acota la búsqueda; el largo mostrado se recorta al resultado.
     for (const [id, choices] of variants) {
@@ -155,18 +160,21 @@ export function pack(payload: NestPayload, opts: NestOptions = {}, fixedLength: 
     }
     length = Math.max(length, 1)
   }
-  let best: { score: [number, number, number]; s: Search; stop: NestStatus | null } | null = null
   // Probar cada ángulo uniforme puede superar a una primera elección mixta atractiva.
   let trials: number[][] = [...angles.map((a) => [a]), ...(rotation === 'free' ? [angles] : [])]
   if (manual && rotation === 'independent') trials = [angles, ...angles.map((a) => [a])]
-  let globalStop: NestStatus | null = null
-  let checks = 0
-  for (const allowed of trials) {
+  // Con un largo dado y varios patrones manda el área aprovechada: si mandara el número de piezas,
+  // una grande se cambiaría por muchas chicas. En manual manda cumplir la cantidad pedida.
+  const scoreOf = (placed: readonly Poly[]): number[] => manual
+    ? [placed.length, areaOf(placed), -topOf(placed)]
+    : [areaOf(placed), placed.length, -topOf(placed)]
+
+  const runTrial = (allowed: number[], compact: boolean, checks: number, limit: number) => {
     const s: Search = { placed: [], records: [], counts: new Map([...targets.keys()].map((k) => [k, 0])), checks }
     const blocked = new Set<string>()
     let stop: NestStatus | null = null
     while (s.placed.length < capacity) {
-      if (now() >= deadline) {
+      if (now() >= limit) {
         stop = 'time_limit'
         break
       }
@@ -179,7 +187,7 @@ export function pack(payload: NestPayload, opts: NestOptions = {}, fixedLength: 
           const pw = poly.bounds[2]
           const ph = poly.bounds[3]
           if (pw > width + EPSILON || ph > length + EPSILON) continue
-          const xs = new Set([0])
+          const xs = new Set(compact ? [0, Math.max(0, width - pw)] : [0])
           const ys = new Set([0])
           for (const other of s.placed) {
             const [minx, miny, maxx, maxy] = other.bounds
@@ -195,7 +203,7 @@ export function pack(payload: NestPayload, opts: NestOptions = {}, fixedLength: 
         let selected: [number, Poly] | null = null
         for (const [, y, x, a, poly] of positions) {
           s.checks += 1
-          if (s.checks > MAX_CHECKS || now() >= deadline) {
+          if (s.checks > MAX_CHECKS || now() >= limit) {
             stop = s.checks > MAX_CHECKS ? 'search_limit' : 'time_limit'
             break
           }
@@ -206,6 +214,11 @@ export function pack(payload: NestPayload, opts: NestOptions = {}, fixedLength: 
           }
         }
         if (stop) break
+        if (compact) {
+          const shapes = (variants.get(id) ?? []).filter(([a]) => allowed.includes(a))
+          selected = nestle(shapes, selected, s.placed, gap, width, length, (p) => !conflicts(p, s.placed, gap),
+            () => now() >= limit)
+        }
         if (selected === null) {
           blocked.add(id)
           continue
@@ -219,24 +232,54 @@ export function pack(payload: NestPayload, opts: NestOptions = {}, fixedLength: 
       if (stop || !success) break
     }
     if (rotation === 'independent' && !stop) {
-      stop = fillIndependent(s, targets, variants, width, length, gap, capacity, deadline, now)
+      stop = fillIndependent(s, targets, variants, width, length, gap, capacity, limit, now, compact)
     }
-    checks = s.checks
     const short = [...targets].some(([k, t]) => (s.counts.get(k) ?? 0) < t)
     if (!stop && s.placed.length === capacity && (mode === 'auto' || short)) stop = 'piece_limit'
-    const score: [number, number, number] = [s.placed.length, areaOf(s.placed), -topOf(s.placed)]
-    if (best === null || greater(score, best.score)) best = { score, s, stop }
-    if (stop === 'time_limit' || stop === 'search_limit') {
-      globalStop = stop
+    return { score: scoreOf(s.placed), s, stop, allowed }
+  }
+
+  // Primero la búsqueda por cajas envolventes de siempre.
+  const plain: ReturnType<typeof runTrial>[] = []
+  let globalStop: NestStatus | null = null
+  let checks = 0
+  for (const allowed of trials) {
+    const trial = runTrial(allowed, false, checks, deadline)
+    checks = trial.s.checks
+    plain.push(trial)
+    if (trial.stop === 'time_limit' || trial.stop === 'search_limit') {
+      globalStop = trial.stop
       break
     }
-    if (manual && (rotation === 'fixed' || opts.stopWhenComplete) && s.placed.length === quantity * sources.length) break
+    if (manual && (rotation === 'fixed' || opts.stopWhenComplete) && trial.s.placed.length === requested) break
   }
-  return finish(best!, { manual, stretch, width, length, gap, quantity, sources: sources.length, globalStop, start, now, capacity, maxSeconds, angles })
+  const ranked = [...plain].sort((x, y) => (greater(x.score, y.score) ? -1 : greater(y.score, x.score) ? 1 : 0))
+  let best = ranked[0]
+
+  // Después, las mejores orientaciones otra vez encajando contornos; solo sustituyen si mejoran.
+  // Los rectángulos ya se tocan por sus cajas, y una petición cumplida con largo fijo no mejora.
+  const irregular = [...variants.values()].some((list) => list.some(([, p]) =>
+    p.area < 0.99 * p.bounds[2] * p.bounds[3]))
+  const done = (manual && !stretch && best.s.placed.length === requested) || best.s.placed.length === capacity
+  if (irregular && !done) {
+    const limit = Math.min(deadline, now() + COMPACT_SECONDS)
+    checks = 0
+    for (const { allowed } of ranked.slice(0, COMPACT_TRIALS)) {
+      if (now() >= limit) break
+      const trial = runTrial(allowed, true, checks, limit)
+      checks = trial.s.checks
+      const cut = trial.stop === 'time_limit' || trial.stop === 'search_limit'
+      // Un intento cortado a medias que aun así gana no convierte en incompleta la búsqueda base.
+      if (greater(trial.score, best.score)) best = cut ? { ...trial, stop: best.stop } : trial
+      if (cut) break
+    }
+  }
+  return finish(best, { manual, stretch, width, length, gap, requested, globalStop, start, now, capacity, maxSeconds, angles })
 }
 
 function greater(a: readonly number[], b: readonly number[]): boolean {
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i]
+  // La suma de áreas varía en el redondeo según el orden: eso no es un acomodo mejor.
+  for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-6) return a[i] > b[i]
   return false
 }
 
@@ -246,8 +289,7 @@ interface FinishCtx {
   width: number
   length: number
   gap: number
-  quantity: number
-  sources: number
+  requested: number
   globalStop: NestStatus | null
   start: number
   now: () => number
@@ -259,7 +301,7 @@ interface FinishCtx {
 function finish(best: { s: Search; stop: NestStatus | null }, c: FinishCtx): NestResult {
   const { placed, records } = best.s
   const usedArea = areaOf(placed)
-  const missing = c.manual ? Math.max(0, c.quantity * c.sources - placed.length) : 0
+  const missing = c.manual ? Math.max(0, c.requested - placed.length) : 0
   let status = c.globalStop ?? best.stop
   if (!status) {
     status = c.manual

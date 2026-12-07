@@ -84,11 +84,10 @@ describe('motor de acomodo', () => {
     }
   })
 
-  it('rechaza contornos anidados y modo automático con dos patrones', () => {
+  it('rechaza contornos anidados', () => {
     const big: Piece = { id: 'big', points: [[0, 0], [30, 0], [30, 30], [0, 30]] }
     expect(() => nest(job({ mode: 'manual', width: 100, pieces: [big, { id: 'in', points: [[5, 5], [10, 5], [10, 10], [5, 10]] }] })))
       .toThrow('nested_selection')
-    expect(() => nest(job({ pieces: [big, { id: 'b', points: [[40, 0], [50, 0], [50, 10]] }] }))).toThrow('auto_one_pattern')
   })
 
   it('automático con rotación independiente: varios patrones, el grande primero y el pequeño en los huecos', () => {
@@ -100,8 +99,25 @@ describe('motor de acomodo', () => {
     expect(count('small')).toBeGreaterThan(0)
     expect(result.placements[0].id).toBe('big')
     expectLayout(result, 110, 110, 2)
-    // Fijo o libre siguen exigiendo un solo patrón, como el original.
-    expect(() => nest(job({ rotation: 'free', pieces: [small, big] }))).toThrow('auto_one_pattern')
+  })
+
+  it('automático con ángulo fijo o libre también acepta varios patrones', () => {
+    const big: Piece = { id: 'big', points: [[0, 0], [50, 0], [50, 50], [0, 50]] }
+    const small: Piece = { id: 'small', points: [[60, 0], [65, 0], [65, 5], [60, 5]] }
+    for (const rotation of ['fixed', 'free'] as const) {
+      const result = nest(job({ width: 110, length: 110, gap: 2, rotation, pieces: [small, big] }))
+      expect(result.placements.filter((p) => p.id === 'big').length).toBe(4)
+      expect(result.placements.some((p) => p.id === 'small')).toBe(true)
+      expectLayout(result, 110, 110, 2)
+    }
+  })
+
+  it('las piezas se encajan por su contorno, no por su rectángulo', () => {
+    // Triángulos: por cajas solo caben 3 en fila; deslizándolos hasta tocarse caben más.
+    const wedge: Piece = { id: 'w', points: [[0, 0], [30, 0], [60, 40], [30, 40]] }
+    const result = nest(job({ width: 200, length: 40, gap: 0, pieces: [wedge] }))
+    expect(result.count).toBeGreaterThanOrEqual(5)
+    expectLayout(result, 200, 40, 0)
   })
 
   it('el tope de piezas se declara, no se informa como lleno', () => {

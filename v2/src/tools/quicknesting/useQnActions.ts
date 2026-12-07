@@ -7,13 +7,18 @@ import { QnRequestError, requestImport, requestNest } from './worker/client'
 
 const MAX_UPLOAD = 8 * 1024 * 1024
 
-export function formRequest(f: QnForm): Request {
+/** `selected` activa las cantidades por patrón cuando hay varios contornos. */
+export function formRequest(f: QnForm, selected: readonly string[] = []): Request {
   const manual = f.mode === 'manual'
+  const quantities = manual && !f.samePerPattern && selected.length > 1
+    ? Object.fromEntries(selected.map((id) => [id, parseField(f.quantities[id] ?? f.quantity)]))
+    : undefined
   return requestOptions({
     width: parseField(f.width), length: parseField(f.length), gap: parseField(f.gap), mode: f.mode,
-    quantity: manual ? parseField(f.quantity) : 1, rotation: f.rotation,
+    quantity: manual && !quantities ? parseField(f.quantity) : 1, rotation: f.rotation,
     angle: f.rotation === 'fixed' ? selectedAngle(f.anglePreset, f.customAngle) : 0,
-  }, { marginEnabled: f.marginEnabled, margin: parseField(f.margin), multiplePlies: f.multiplePlies, balanced: f.balanced })
+  }, { marginEnabled: f.marginEnabled, margin: parseField(f.margin), multiplePlies: f.multiplePlies, balanced: f.balanced,
+    quantities, omitRemainder: f.remainder === 'omit' })
 }
 
 const codeOf = (error: unknown) => (error instanceof QnRequestError ? error.code : 'internal_error')
@@ -74,18 +79,22 @@ export function useQnActions() {
   const generate = async () => {
     const s = api.getState()
     if (s.busy) return
-    const values = formRequest(s.form)
+    const values = formRequest(s.form, s.selected)
     const error = validateSettings(values, s.selected.length, s.confirmed && !s.imported?.requiresUnitOverride)
     if (error) {
       s.say(error, 'error')
       return
     }
     const revision = s.revision
-    const pieces = (s.imported?.contours ?? []).filter((c) => s.selected.includes(c.id)).map(({ id, points }) => ({ id, points }))
+    // Un patrón con cantidad 0 no se envía.
+    const wanted = values.quantities && Object.fromEntries(Object.entries(values.quantities).filter(([, q]) => q > 0))
+    const pieces = (s.imported?.contours ?? [])
+      .filter((c) => s.selected.includes(c.id) && (!wanted || c.id in wanted))
+      .map(({ id, points }) => ({ id, points }))
     s.setBusy(true)
     s.say('searching')
     try {
-      const result = await requestNest({ ...values, pieces })
+      const result = await requestNest({ ...values, ...(wanted ? { quantities: wanted } : {}), pieces })
       if (api.getState().revision === revision) {
         api.getState().setResult(result)
         const done = completionMessage(result)
