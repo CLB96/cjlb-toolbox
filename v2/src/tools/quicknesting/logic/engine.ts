@@ -2,6 +2,7 @@
 // Port directo de Quick-Nesting-Entrega/nesting/engine.py: mismo orden de búsqueda y límites.
 import { closedCoords, closerThan, contains, isValidRing, makePoly, openRing, orient, overlaps, translate } from './geometry'
 import type { Poly } from './geometry'
+import { rowLayout } from './rows'
 import { nestle, settle } from './settle'
 import { InputError } from './types'
 import type { NestOptions, NestPayload, NestResult, NestStatus, Placement } from './types'
@@ -256,10 +257,36 @@ export function pack(payload: NestPayload, opts: NestOptions = {}, fixedLength: 
   const ranked = [...plain].sort((x, y) => (greater(x.score, y.score) ? -1 : greater(y.score, x.score) ? 1 : 0))
   let best = ranked[0]
 
-  // Después, las mejores orientaciones otra vez encajando contornos; solo sustituyen si mejoran.
-  // Los rectángulos ya se tocan por sus cajas, y una petición cumplida con largo fijo no mejora.
+  // Con un solo patrón, filas repetidas en las mejores orientaciones: a igualdad ganan al desorden.
+  const single = sources.length === 1
+  let ordered = false
+  const rowTrial = (a: number) => {
+    const [id] = sources[0]
+    const poly = (variants.get(id) ?? []).find(([v]) => v === a)![1]
+    const placed = rowLayout(poly, width, length, gap, Math.min(capacity, targets.get(id) ?? 0),
+      (c, others) => conflicts(c, others, gap), () => now() >= deadline)
+    const s: Search = { placed, records: placed.map((p) => record(id, a, p)), counts: new Map([[id, placed.length]]), checks: 0 }
+    let stop: NestStatus | null = null
+    if (rotation === 'independent') stop = fillIndependent(s, targets, variants, width, length, gap, capacity, deadline, now, false)
+    if (!stop && s.placed.length === capacity && (mode === 'auto' || s.placed.length < (targets.get(id) ?? 0))) stop = 'piece_limit'
+    return { score: scoreOf(s.placed), s, stop, allowed: [a] }
+  }
+  // Los rectángulos ya forman filas con la búsqueda por cajas.
   const irregular = [...variants.values()].some((list) => list.some(([, p]) =>
     p.area < 0.99 * p.bounds[2] * p.bounds[3]))
+  if (single && irregular) {
+    for (const { allowed } of ranked.filter((t) => t.allowed.length === 1).slice(0, COMPACT_TRIALS)) {
+      if (now() >= deadline) break
+      const trial = rowTrial(allowed[0])
+      if (trial.s.placed.length && !greater(best.score, trial.score)) {
+        best = trial
+        ordered = true
+      }
+    }
+  }
+
+  // Después, las mejores orientaciones otra vez encajando contornos; solo sustituyen si mejoran.
+  // Los rectángulos ya se tocan por sus cajas, y una petición cumplida con largo fijo no mejora.
   const done = (manual && !stretch && best.s.placed.length === requested) || best.s.placed.length === capacity
   if (irregular && !done) {
     const limit = Math.min(deadline, now() + COMPACT_SECONDS)
@@ -270,7 +297,12 @@ export function pack(payload: NestPayload, opts: NestOptions = {}, fixedLength: 
       checks = trial.s.checks
       const cut = trial.stop === 'time_limit' || trial.stop === 'search_limit'
       // Un intento cortado a medias que aun así gana no convierte en incompleta la búsqueda base.
-      if (greater(trial.score, best.score)) best = cut ? { ...trial, stop: best.stop } : trial
+      // Sobre unas filas cuenta colocar más o, con el largo abierto, gastar claramente menos rollo
+      // (más de 1 %); quedar apenas más bajo no compensa desordenar.
+      const better = !ordered ? greater(trial.score, best.score)
+        : greater(trial.score.slice(0, 2), best.score.slice(0, 2))
+          || (stretch && trial.s.placed.length === best.s.placed.length && topOf(trial.s.placed) < 0.99 * topOf(best.s.placed))
+      if (better) best = cut ? { ...trial, stop: best.stop } : trial
       if (cut) break
     }
   }
