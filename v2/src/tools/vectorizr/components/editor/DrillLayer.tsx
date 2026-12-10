@@ -38,6 +38,7 @@ export function DrillLayer({ onEdit, selectedId, onSelect }: Props) {
             stroke={COLOR}
             strokeWidth={(d.id === selectedId ? 3.5 : 2) / zoom}
             fill={d.id === selectedId ? 'rgba(224,164,0,0.45)' : 'rgba(224,164,0,0.25)'}
+            shadowEnabled={d.id === selectedId}
             shadowColor={COLOR}
             shadowBlur={d.id === selectedId ? 10 / zoom : 0}
             hitStrokeWidth={HIT_STROKE_PX / zoom}
