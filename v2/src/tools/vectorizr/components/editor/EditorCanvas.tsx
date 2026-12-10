@@ -208,9 +208,12 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
       ? { rotation: imageRotation, x: imageWidth / 2, y: imageHeight / 2, offsetX: imageWidth / 2, offsetY: imageHeight / 2 }
       : {}
   const draggablePoints = activeToolId === 'select' || activeToolId === 'edit-point'
+  // Con 0 px de ancho o alto Konva revienta al dibujar (drawImage de un canvas vacío); se monta solo con tamaño real.
+  const hasSize = stageSize.width > 0 && stageSize.height > 0
 
   return (
     <div ref={containerRef} className="vz-canvas vz-editor-canvas" style={{ cursor: CURSORS[activeToolId] ?? 'grab' }}>
+      {hasSize && (
       <Stage
         ref={stageRef}
         width={stageSize.width}
@@ -293,6 +296,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
           </Group>
         </Layer>
       </Stage>
+      )}
 
       {menu && <NotchMenu menu={menu} onClose={closeMenu} onSelectNotch={onSelectNotch} onSelectDrill={onSelectDrill} onEditDepth={setDepthFor} onEditDrill={setDrillFor} />}
       <NotchDepthDialog notchId={depthFor} onClose={() => setDepthFor(null)} />
