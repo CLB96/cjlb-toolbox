@@ -51,9 +51,11 @@ p { margin: 0; } .muted { color: var(--fg-muted); }
 #stage[data-fx='grow'] .hov .pt, #stage[data-fx='pulse'] .hov .pt { transform: scale(var(--grow, 1.15)); fill: var(--halo); stroke: #fff; }
 #stage[data-fx='pulse'] .hov .halo { animation: beat 1.1s ease-in-out infinite; }
 @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
-/* sosteniendo el punto: aviso tranquilo para ver bien dónde se suelta */
-#stage[data-held='calm'] .held .halo { animation: none; transform: scale(.8); opacity: .75; }
-#stage[data-held='calm'] .held .pt { transform: scale(1); }
+/* sosteniendo el punto: desaparecen el punto y el aro; queda una cruz fina (con hueco al centro) para ubicar el destino */
+.held .halo, .held .pt { display: none; }
+.cross line { stroke-linecap: round; }
+.cross .under { stroke: #141022; stroke-opacity: .85; stroke-width: 3.4; }
+.cross .over { stroke: #fff; stroke-width: 1.2; }
 #tip { position: absolute; pointer-events: none; transform: translate(16px, -130%); padding: 3px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: var(--halo); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.4); display: none; }
 .range { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
 .range input { accent-color: var(--accent-1); width: 180px; }
@@ -84,15 +86,13 @@ td { padding: 8px; border-top: 1px solid var(--edge); vertical-align: middle; }
   </div>
 
   <div class="glass">
-    <h2>2 · Elige el aviso al pasar sobre un punto</h2>
-    <p class="muted" style="margin-bottom:8px">Así el usuario sabe que el punto está «tomado» antes de hacer clic, sin tapar el contorno: el aro es hueco, el crecimiento es pequeño y se calma al arrastrar. Color del aro: morado al mover, rojo al eliminar.</p>
-    <div class="opts" id="fxopts"></div>
-    <div class="range"><span>Crecimiento del punto</span><input type="range" id="grow" min="0" max="50" value="15"><b id="growv">+15%</b></div>
-    <label class="toggle"><input type="checkbox" id="calmchk" checked> Al sostener y arrastrar, calmar el aviso (aro quieto y pegado, punto a tamaño normal, sin etiqueta)</label>
-    <label class="toggle"><input type="checkbox" id="tipchk" checked> Mostrar etiqueta con el número de punto y la acción («Punto 3 · mover»)</label>
-  </div>
-
-  <div class="glass">
+    <h2>2 · Aviso sobre un punto (decidido) y cursor al arrastrar</h2>
+    <p class="muted" style="margin-bottom:8px"><b>Al pasar el ratón:</b> el punto crece un poco y un aro hueco late (morado al mover, rojo al eliminar).<br><b>Al sostener y arrastrar:</b> el punto y el aro desaparecen y queda una <b>cruz fina</b> con un hueco al centro, para ver con precisión dónde cae.</p>
+    <div class="range"><span>Crecimiento del punto al pasar</span><input type="range" id="grow" min="0" max="50" value="15"><b id="growv">+15%</b></div>
+    <div class="opts" style="margin-top:10px" id="dragopts"></div>
+    <p class="muted" style="margin-top:6px;font-size:12.5px">Un puño cerrado mide ~20 px y se coloca sobre el punto: taparía la cruz. Por eso lo recomendable es que la cruz haga de cursor mientras se arrastra.</p>
+    <label class="toggle"><input type="checkbox" id="tipchk" checked> Mostrar etiqueta con el número de punto y la acción («Punto 3 · mover») al pasar el ratón</label>
+    <div class="glass">
     <h2>3 · Pruébalo</h2>
     <div class="demo">
       <div class="tools" id="tools"></div>
@@ -116,7 +116,7 @@ td { padding: 8px; border-top: 1px solid var(--edge); vertical-align: middle; }
       <tr><td>Eliminar punto</td><td><span class="cur">➕</span></td><td><span class="cur"><img id="delImg" alt=""></span></td><td class="good">La cruz «+» parecía agregar; ahora se ve como quitar</td></tr>
       <tr><td>Sobre un punto, asa, notch o drill</td><td><span class="cur">✋</span><br><small class="bad">a veces nada</small></td><td><span class="cur">✋</span></td><td class="good">Mano abierta siempre que se puede arrastrar</td></tr>
       <tr><td>Pasar sobre un punto del contorno</td><td><span class="cur" style="font-size:14px">sin aviso</span></td><td><span class="cur" style="font-size:14px">aro + etiqueta</span></td><td class="good">El punto se resalta para saber que está tomado (efecto a elegir arriba)</td></tr>
-      <tr><td>Haciendo clic y sosteniendo</td><td><span class="cur">✋</span></td><td><span class="cur">✊</span></td><td class="good">Puño cerrado mientras se sostiene</td></tr>
+      <tr><td>Haciendo clic y sosteniendo un punto</td><td><span class="cur">✋</span></td><td><span class="cur" style="font-size:34px;font-weight:200">+</span></td><td class="good">El punto pasa a ser una cruz fina que marca el destino exacto</td></tr>
       <tr><td>Seleccionar · arrastrar la vista</td><td><span class="cur">✋</span></td><td><span class="cur">✊</span></td><td class="good">Puño cerrado al arrastrar</td></tr>
       <tr><td>Editar punto · lienzo vacío</td><td><span class="cur">✋</span><br><small class="bad">engañoso: ahí no se arrastra la vista</small></td><td><span class="cur">⬉</span></td><td class="good">Flecha normal</td></tr>
     </table>
@@ -145,21 +145,14 @@ OPTIONS.forEach((o, i) => {
 })
 document.getElementById('delImg').src = del.uri
 
-// efectos al pasar sobre un punto
-let hover = null, fx = 'pulse'
-const FX = [
-  { id: 'none', name: 'Ninguno', desc: 'como hoy' },
-  { id: 'ring', name: 'Aro', desc: 'aro suave alrededor' },
-  { id: 'grow', name: 'Agrandar', desc: 'el punto crece y cambia de color' },
-  { id: 'pulse', name: 'Aro que late + agrandar', desc: 'ajustado para no tapar la vista', rec: true },
-]
-const fxo = document.getElementById('fxopts')
-FX.forEach((f) => {
-  const l = document.createElement('label')
-  l.className = 'opt' + (f.rec ? ' rec' : '')
-  l.innerHTML = `<input type="radio" name="fx" ${f.id === fx ? 'checked' : ''}><span>${f.name}<br><small class="muted">${f.desc}</small></span>`
-  l.querySelector('input').onchange = () => { fx = f.id; paint() }
-  fxo.appendChild(l)
+// cursor mientras se arrastra un punto
+let hover = null, fx = 'pulse', dragCur = 'none'
+const DRAG = [{ id: 'none', name: 'Cruz como cursor (oculta el puño)', cur: 'none', rec: true }, { id: 'grabbing', name: 'Puño cerrado (tapa la cruz)', cur: 'grabbing' }]
+DRAG.forEach((d) => {
+  const l = document.createElement('label'); l.className = 'opt' + (d.rec ? ' rec' : '')
+  l.innerHTML = `<input type="radio" name="drag" ${d.rec ? 'checked' : ''}><span>${d.name}</span>`
+  l.querySelector('input').onchange = () => { dragCur = d.cur }
+  document.getElementById('dragopts').appendChild(l)
 })
 
 // herramientas
@@ -198,6 +191,14 @@ function draw() {
     c.setAttribute('class', 'pt' + (holding === i ? ' drag' : ''))
     c.dataset.i = i
     grp.append(h, c)
+    if (holding === i) {
+      const x = p.x, y = p.y, cr = document.createElementNS(ns, 'g'); cr.setAttribute('class', 'cross')
+      for (const cls of ['under', 'over']) for (const [x1, y1, x2, y2] of [[x - 13, y, x - 3, y], [x + 3, y, x + 13, y], [x, y - 13, x, y - 3], [x, y + 3, x, y + 13]]) {
+        const l = document.createElementNS(ns, 'line'); l.setAttribute('class', cls)
+        l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); cr.appendChild(l)
+      }
+      grp.appendChild(cr)
+    }
     g.appendChild(grp)
   })
 }
@@ -208,7 +209,6 @@ function paint() {
   stage.style.cursor = canvasCursor()
   stage.dataset.tool = tool
   stage.dataset.fx = fx
-  stage.dataset.held = document.getElementById('calmchk').checked ? 'calm' : 'full'
   document.getElementById('hint').textContent = TOOLS.find((t) => t[0] === tool)[1]
 }
 function svgPoint(e) { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 340 / r.height } }
@@ -216,25 +216,23 @@ function svgPoint(e) { const r = stage.getBoundingClientRect(); return { x: (e.c
 const ACTION = { select: 'mover', edit: 'mover', delete: 'eliminar', add: 'tomado' }
 function showTip() {
   const tip = document.getElementById('tip')
-  const calm = document.getElementById('calmchk').checked
-  if (hover === null || !document.getElementById('tipchk').checked || !points[hover] || (holding !== null && calm)) { tip.style.display = 'none'; return }
+  if (hover === null || !document.getElementById('tipchk').checked || !points[hover] || holding !== null) { tip.style.display = 'none'; return }
   const r = stage.getBoundingClientRect(), k = r.width / 640
   tip.textContent = `Punto ${hover + 1} · ${ACTION[tool]}`
   tip.style.left = points[hover].x * k + 'px'; tip.style.top = points[hover].y * k + 'px'; tip.style.display = 'block'
 }
 function setHover(i) { if (hover !== i) { hover = i; draw() } showTip() }
 document.getElementById('tipchk').onchange = showTip
-document.getElementById('calmchk').onchange = () => { paint(); showTip() }
 document.getElementById('grow').oninput = (e) => { stage.style.setProperty('--grow', 1 + e.target.value / 100); document.getElementById('growv').textContent = '+' + e.target.value + '%' }
 stage.style.setProperty('--grow', 1.15)
-stage.addEventListener('mouseover', (e) => { if (e.target.classList?.contains('pt')) { setHover(+e.target.dataset.i); if (movable()) stage.style.cursor = holding !== null ? 'grabbing' : 'grab' } })
+stage.addEventListener('mouseover', (e) => { if (e.target.classList?.contains('pt')) { setHover(+e.target.dataset.i); if (movable()) stage.style.cursor = holding !== null ? dragCur : 'grab' } })
 stage.addEventListener('mouseout', (e) => { if (e.target.classList?.contains('pt') && holding === null) { setHover(null); stage.style.cursor = canvasCursor() } })
 stage.addEventListener('mousedown', (e) => {
   const t = e.target
   if (t.classList?.contains('pt')) {
     const i = +t.dataset.i
     if (tool === 'delete') { points.splice(i, 1); hover = null; draw(); showTip(); return }
-    if (movable()) { holding = i; hover = i; stage.style.cursor = 'grabbing'; draw(); showTip() }
+    if (movable()) { holding = i; hover = i; stage.style.cursor = dragCur; draw(); showTip() }
   } else if (tool === 'select') { panning = true; stage.style.cursor = 'grabbing' }
   else if (tool === 'add') { const p = svgPoint(e); points.push(p); draw() }
 })
