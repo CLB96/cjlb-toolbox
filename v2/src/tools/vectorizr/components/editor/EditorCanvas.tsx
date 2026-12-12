@@ -8,7 +8,7 @@ import { buildPath } from '../../logic/contourPath'
 import { pxToMm } from '../../logic/scale'
 import type { ImagePoint } from '../../types'
 import { fitZoom } from '../fit'
-import { canvasCursor, grabCursor, preloadCursors, setCursor } from './cursors'
+import { canvasCursor, grabCursor, holdCursor, preloadCursors, releaseCursor, setCursor } from './cursors'
 import { DrillDialog } from './DrillDialog'
 import { DrillLayer } from './DrillLayer'
 import { HandleLayer } from './HandleLayer'
@@ -303,9 +303,9 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
                   }}
                   onMouseDown={(e) => {
                     if (activeToolId === 'add-point') blockClickRef.current = true
-                    if (draggablePoints) setCursor(e, grabCursor(true))
+                    if (draggablePoints) holdCursor(e)
                   }}
-                  onMouseUp={(e) => draggablePoints && setCursor(e, grabCursor(false))}
+                  onMouseUp={(e) => draggablePoints && releaseCursor(e, grabCursor(false))}
                   onClick={(e) => {
                     e.cancelBubble = true
                     if (activeToolId === 'delete-point') return onDeletePoint(pt.id)
@@ -321,7 +321,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
                     e.cancelBubble = true
                     setDragId(null)
                     setHoverId(pt.id)
-                    setCursor(e, grabCursor(false))
+                    releaseCursor(e, grabCursor(false))
                     onPointMove(pt.id, e.target.x(), e.target.y())
                   }}
                 />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DELETE_CURSOR, HOLD_CURSOR, HOLD_HOTSPOT, ROTATE_CURSOR, applyCursor, canvasCursor, grabCursor, holdCursorFor } from './cursors'
+import { DELETE_CURSOR, HOLD_CURSOR, HOLD_HOTSPOT, ROTATE_CURSOR, applyCursor, canvasCursor, grabCursor, holdCursor, holdCursorFor, releaseCursor, setCursor } from './cursors'
 
 describe('cursores del editor', () => {
   it('Seleccionar: mano abierta y puño cerrado al arrastrar la vista', () => {
@@ -44,5 +44,19 @@ describe('cursores del editor', () => {
     expect(el.style.cursor).toBe('grab')
     applyCursor(el, '')
     expect(el.style.cursor).toBe('')
+  })
+
+  it('mientras se sostiene algo, mouseleave/enter no quitan el cursor (mover rápido)', () => {
+    const el = document.createElement('div')
+    const e = { target: { getStage: () => ({ container: () => el }) } } as never
+    holdCursor(e)
+    expect(el.style.cursor).toContain('image-set')
+    setCursor(e, '')
+    setCursor(e, 'pointer')
+    expect(el.style.cursor).toContain('image-set')
+    releaseCursor(e, 'grab')
+    expect(el.style.cursor).toBe('grab')
+    setCursor(e, 'pointer')
+    expect(el.style.cursor).toBe('pointer')
   })
 })

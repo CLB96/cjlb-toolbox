@@ -60,8 +60,38 @@ export function applyCursor(el: HTMLElement, cursor: string): void {
 
 /** Pone el cursor en el contenedor del lienzo (lo que hay bajo el ratón manda sobre el cursor de la herramienta); '' lo devuelve a la herramienta. */
 export function setCursor(e: KonvaEventObject<Event>, cursor: string): void {
+  if (holding) return // sosteniendo algo: entrar/salir de otros elementos no debe quitar el cursor
   const container = e.target.getStage()?.container()
   if (container) applyCursor(container, cursor)
+}
+
+/**
+ * Mientras se sostiene algo (de mousedown a mouseup) el cursor queda «bloqueado»: al mover rápido el puntero se
+ * sale del elemento (que va un cuadro atrás) y su mouseleave quitaba el cursor de pellizco. Por eso setCursor se
+ * ignora hasta soltar; releaseCursor (o un mouseup/touchend en cualquier parte) lo desbloquea.
+ */
+let holding: HTMLElement | null = null
+
+function unlockOnRelease(): void {
+  if (!holding) return
+  holding.style.cursor = ''
+  holding = null
+}
+
+export function holdCursor(e: KonvaEventObject<Event>, cursor: string = HOLD_CURSOR): void {
+  const container = e.target.getStage()?.container()
+  if (!container) return
+  if (!holding) {
+    window.addEventListener('mouseup', unlockOnRelease, { once: true })
+    window.addEventListener('touchend', unlockOnRelease, { once: true })
+  }
+  holding = container
+  applyCursor(container, cursor)
+}
+
+export function releaseCursor(e: KonvaEventObject<Event>, cursor: string): void {
+  holding = null
+  setCursor(e, cursor)
 }
 
 /** Precarga las imágenes del cursor para que no parpadee el cursor de respaldo la primera vez que se sostiene algo. */
