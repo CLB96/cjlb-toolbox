@@ -3,7 +3,7 @@ import { Circle, Group, Line } from 'react-konva'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { nearestOnContour, notchAngleToward, notchGeometry, notchOwnerPoints } from '../../logic/notches'
 import { activeNotches } from '../../store'
-import { ROTATE_CURSOR, grabCursor, holdCursorFor, setCursor } from './cursors'
+import { ROTATE_CURSOR, grabCursor, holdCursor, holdCursorFor, releaseCursor, setCursor } from './cursors'
 
 interface Props {
   selectedNotchId: string | null
@@ -57,7 +57,7 @@ export function NotchLayer({ selectedNotchId, onSelect }: Props) {
         const follow = (e: KonvaEventObject<DragEvent>) => {
           e.cancelBubble = true
           const rotating = !!(e.evt?.ctrlKey || e.evt?.metaKey)
-          setCursor(e, holdCursorFor(rotating))
+          holdCursor(e, holdCursorFor(rotating))
           if (rotating) {
             // el puntero se mide en el sistema del grupo (el del dibujo), no en el del círculo que se arrastra
             const p = e.target.getParent()?.getRelativePointerPosition()
@@ -96,16 +96,16 @@ export function NotchLayer({ selectedNotchId, onSelect }: Props) {
               onMouseEnter={(e) => setCursor(e, hoverCursor(e))}
               onMouseMove={(e) => setCursor(e, hoverCursor(e))}
               onMouseLeave={(e) => setCursor(e, '')}
-              onMouseDown={(e) => setCursor(e, holdCursorFor(!!(e.evt.ctrlKey || e.evt.metaKey)))}
-              onMouseUp={(e) => setCursor(e, hoverCursor(e))}
+              onMouseDown={(e) => holdCursor(e, holdCursorFor(!!(e.evt.ctrlKey || e.evt.metaKey)))}
+              onMouseUp={(e) => releaseCursor(e, hoverCursor(e))}
               onDragStart={(e) => {
                 e.cancelBubble = true
                 onSelect(n.id)
               }}
               onDragMove={follow}
               onDragEnd={(e) => {
-                setCursor(e, grabCursor(false))
                 follow(e)
+                releaseCursor(e, grabCursor(false))
                 // si el punto no cambió, react-konva no mueve el nodo: se devuelve a la base dibujada
                 const hit = nearestOnContour(owner(), e.target.x(), e.target.y())
                 e.target.position({ x: hit?.x ?? g.base.x, y: hit?.y ?? g.base.y })

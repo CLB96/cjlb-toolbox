@@ -2,7 +2,7 @@ import { Circle, Group } from 'react-konva'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { drillRadiusPx } from '../../logic/drills'
 import { activeDrills } from '../../store'
-import { grabCursor, setCursor } from './cursors'
+import { holdCursor, releaseCursor, setCursor } from './cursors'
 
 interface Props {
   /** Abre el diálogo de dimensión del drill. */
@@ -53,13 +53,13 @@ export function DrillLayer({ onEdit, selectedId, onSelect }: Props) {
             }}
             onDragEnd={(e) => {
               e.cancelBubble = true
-              setCursor(e, 'pointer')
+              releaseCursor(e, 'pointer')
               api.getState().updateDrill(d.id, { x: e.target.x(), y: e.target.y() })
             }}
             onMouseEnter={(e) => setCursor(e, 'pointer')}
             onMouseLeave={(e) => setCursor(e, '')}
-            onMouseDown={(e) => setCursor(e, grabCursor(true))}
-            onMouseUp={(e) => setCursor(e, 'pointer')}
+            onMouseDown={(e) => holdCursor(e)}
+            onMouseUp={(e) => releaseCursor(e, 'pointer')}
           />
           <Circle x={d.x} y={d.y} radius={2 / zoom} fill={COLOR} listening={false} />
         </Group>
