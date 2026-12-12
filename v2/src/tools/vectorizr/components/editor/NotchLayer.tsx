@@ -3,6 +3,7 @@ import { Circle, Group, Line } from 'react-konva'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { nearestOnContour, notchAngleToward, notchGeometry, notchOwnerPoints } from '../../logic/notches'
 import { activeNotches } from '../../store'
+import { grabCursor, setCursor } from './cursors'
 
 interface Props {
   selectedNotchId: string | null
@@ -14,11 +15,6 @@ const SELECTED = '#d16bff'
 /** Zona de agarre y de clic, en píxeles de pantalla (se divide entre el zoom). */
 const GRAB_PX = 12
 const HIT_STROKE_PX = 14
-
-const setCursor = (e: KonvaEventObject<MouseEvent>, cursor: string) => {
-  const container = e.target.getStage()?.container()
-  if (container) container.style.cursor = cursor
-}
 
 /**
  * Notches como línea fantasma punteada (solo visual, no se exportan). Un clic sobre el dibujo o su base los
@@ -91,14 +87,17 @@ export function NotchLayer({ selectedNotchId, onSelect }: Props) {
               strokeWidth={selected ? 1.5 / zoom : 0}
               draggable
               onClick={select}
-              onMouseEnter={(e) => setCursor(e, 'grab')}
+              onMouseEnter={(e) => setCursor(e, grabCursor(false))}
               onMouseLeave={(e) => setCursor(e, '')}
+              onMouseDown={(e) => setCursor(e, grabCursor(true))}
+              onMouseUp={(e) => setCursor(e, grabCursor(false))}
               onDragStart={(e) => {
                 e.cancelBubble = true
                 onSelect(n.id)
               }}
               onDragMove={follow}
               onDragEnd={(e) => {
+                setCursor(e, grabCursor(false))
                 follow(e)
                 // si el punto no cambió, react-konva no mueve el nodo: se devuelve a la base dibujada
                 const hit = nearestOnContour(owner(), e.target.x(), e.target.y())

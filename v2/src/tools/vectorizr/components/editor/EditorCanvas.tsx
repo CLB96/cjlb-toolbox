@@ -8,6 +8,7 @@ import { buildPath } from '../../logic/contourPath'
 import { pxToMm } from '../../logic/scale'
 import type { ImagePoint } from '../../types'
 import { fitZoom } from '../fit'
+import { canvasCursor, grabCursor, setCursor } from './cursors'
 import { DrillDialog } from './DrillDialog'
 import { DrillLayer } from './DrillLayer'
 import { HandleLayer } from './HandleLayer'
@@ -53,13 +54,6 @@ export function stageToImageCoords(sx: number, sy: number, imgW: number, imgH: n
   }
 }
 
-const CURSORS: Partial<Record<string, string>> = {
-  'add-point': 'crosshair',
-  'delete-point': 'cell',
-  'segment-type': 'pointer',
-  measure: 'crosshair',
-}
-
 export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNotch, selectedDrillId, onSelectDrill, onPointMove, onAddPoint, onDeletePoint, onToggleSegmentType, centerTrigger }: Props) {
   const { t } = useVzT()
   const api = useVectorizrApi()
@@ -78,6 +72,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
   const stageRef = useRef<Konva.Stage>(null)
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 })
   const [measurePts, setMeasurePts] = useState<ImagePoint[]>([])
+  const [panning, setPanning] = useState(false)
   const onAddPointRef = useRef(onAddPoint)
   onAddPointRef.current = onAddPoint
   const blockClickRef = useRef(false)
@@ -146,6 +141,18 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
     if (activeToolId !== 'measure') setMeasurePts([])
   }, [activeToolId])
 
+  // El puño cerrado dura lo que dura el botón pulsado, aunque se suelte fuera del lienzo
+  useEffect(() => {
+    if (!panning) return
+    const release = () => setPanning(false)
+    window.addEventListener('mouseup', release)
+    window.addEventListener('touchend', release)
+    return () => {
+      window.removeEventListener('mouseup', release)
+      window.removeEventListener('touchend', release)
+    }
+  }, [panning])
+
   // Rueda no pasiva: zoom hacia el cursor
   useEffect(() => {
     const el = containerRef.current
@@ -212,7 +219,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
   const hasSize = stageSize.width > 0 && stageSize.height > 0
 
   return (
-    <div ref={containerRef} className="vz-canvas vz-editor-canvas" style={{ cursor: CURSORS[activeToolId] ?? 'grab' }}>
+    <div ref={containerRef} className="vz-canvas vz-editor-canvas" style={{ cursor: canvasCursor(activeToolId, panning) }}>
       {hasSize && (
       <Stage
         ref={stageRef}
@@ -223,6 +230,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
         scaleX={zoom}
         scaleY={zoom}
         draggable={activeToolId === 'select'}
+        onMouseDown={(e) => setPanning(e.target === e.target.getStage())}
         onClick={handleStageClick}
         onDragEnd={(e) => {
           if (e.target === e.target.getStage()) api.getState().setStagePos({ x: e.target.x(), y: e.target.y() })
@@ -258,9 +266,13 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
                   stroke={sel ? (bez ? '#a855f7' : '#ea580c') : '#4a7eff'}
                   strokeWidth={2 / zoom}
                   draggable={draggablePoints}
-                  onMouseDown={() => {
+                  onMouseEnter={(e) => draggablePoints && setCursor(e, grabCursor(false))}
+                  onMouseLeave={(e) => setCursor(e, '')}
+                  onMouseDown={(e) => {
                     if (activeToolId === 'add-point') blockClickRef.current = true
+                    if (draggablePoints) setCursor(e, grabCursor(true))
                   }}
+                  onMouseUp={(e) => draggablePoints && setCursor(e, grabCursor(false))}
                   onClick={(e) => {
                     e.cancelBubble = true
                     if (activeToolId === 'delete-point') return onDeletePoint(pt.id)
@@ -269,6 +281,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
                   }}
                   onDragEnd={(e) => {
                     e.cancelBubble = true
+                    setCursor(e, grabCursor(false))
                     onPointMove(pt.id, e.target.x(), e.target.y())
                   }}
                 />
