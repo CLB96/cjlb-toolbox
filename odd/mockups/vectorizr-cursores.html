@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VectoriZr cursores · mockup</title>
+<title>VectoriZr cursores · mockup v5</title>
 <style>
 :root, :root[data-theme='dark'] {
   --bg: radial-gradient(ellipse at 70% 0%, #3b1a5e 0%, #160c2e 45%, #07061a 100%);
@@ -18,20 +18,41 @@
   --canvas: #141022;
 }
 * { box-sizing: border-box; }
+html { min-height: 100%; background: #07061a; }
 body { margin: 0; min-height: 100vh; background: var(--bg); background-attachment: fixed; color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
 .wrap { max-width: 1000px; margin: 0 auto; padding: 16px; display: grid; gap: 20px; }
 h1 { margin: 0; font-size: 20px; } h2 { margin: 0 0 8px; font-size: 16px; font-weight: 500; }
-p { margin: 0; } .muted { color: var(--fg-muted); }
+p { margin: 0; } .muted { color: var(--fg-muted); } small { font-size: 12px; }
 .note { padding: 8px 12px; border: 1px dashed var(--info); color: var(--info); border-radius: 8px; font-size: 12.5px; }
 .glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 8px 30px var(--shadow); padding: 14px; }
 .theme { position: fixed; top: 10px; right: 10px; border: 1px solid var(--edge); background: var(--glass-dense); color: var(--fg); border-radius: 8px; padding: 8px 12px; cursor: pointer; z-index: 5; }
+.ok { color: #7ee3b0; } .bad { color: #ff8da1; }
 
-/* variantes del cursor de eliminar */
-.opts { display: flex; gap: 10px; flex-wrap: wrap; }
-.opt { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 10px; background: var(--glass-dense); cursor: pointer; }
+/* decisiones */
+.decided { display: flex; gap: 10px; flex-wrap: wrap; }
+.chip { padding: 6px 12px; border-radius: 999px; background: var(--glass-dense); border: 1px solid var(--edge); font-size: 13px; }
+.chip b { color: var(--accent-1); }
+
+/* secuencia */
+.seq { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.frame { border-radius: 10px; background: var(--canvas); border: 1px solid var(--edge); overflow: hidden; color: #efe9ff; }
+.frame .box { position: relative; }
+.frame svg { display: block; width: 100%; height: auto; }
+.frame .cap { padding: 8px 10px; font-size: 12.5px; color: #cfc5ef; border-top: 1px solid rgba(255,255,255,.1); }
+.frame .cap b { color: #fff; }
+.frame img.cur { position: absolute; pointer-events: none; height: auto; }
+
+/* estilos del cursor */
+.opts { display: flex; gap: 12px; flex-wrap: wrap; }
+.opt { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--edge); border-radius: 12px; background: var(--glass-dense); cursor: pointer; width: 360px; max-width: 100%; }
+.opt .top { display: flex; gap: 8px; align-items: center; }
 .opt input { accent-color: var(--accent-1); }
-.opt img { width: 28px; height: 28px; }
-.opt.rec::after { content: 'recomendado'; font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: var(--accent-1); }
+.opt.rec .nm::after { content: ' · recomendado'; color: var(--accent-1); font-size: 11px; text-transform: uppercase; letter-spacing: .8px; font-weight: 400; }
+.big { position: relative; width: 320px; height: 270px; border-radius: 10px; background: var(--canvas); overflow: hidden; margin: 0 auto; }
+.big img { position: absolute; left: 0; top: 0; width: 320px; height: 270px; }
+.big .hx { position: absolute; left: 70px; top: 0; bottom: 0; border-left: 1px dashed rgba(255,214,102,.55); }
+.big .hy { position: absolute; top: 135px; left: 0; right: 0; border-top: 1px dashed rgba(255,214,102,.55); }
+.big .lab { position: absolute; left: 76px; top: 139px; font-size: 11px; color: #ffd666; }
 
 /* demo */
 .demo { display: grid; grid-template-columns: 56px 1fr; gap: 10px; }
@@ -39,73 +60,71 @@ p { margin: 0; } .muted { color: var(--fg-muted); }
 .ib { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--edge); background: var(--glass-dense); color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .ib.on { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--btn-fg); border-color: transparent; }
 .ib svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#stage { position: relative; aspect-ratio: 640 / 340; width: 100%; border-radius: 12px; border: 1px solid var(--edge); background: var(--canvas); overflow: hidden; color: #efe9ff; }
-#stage svg { width: 100%; height: 100%; display: block; }
-.pt { fill: #fff; stroke: #4a7eff; stroke-width: 2; transform-box: fill-box; transform-origin: center; transition: transform .14s ease, fill .14s ease, stroke .14s ease; }
-.pt.drag { fill: #ea580c; stroke: #ea580c; }
-/* efecto al pasar sobre un punto: el color del aro sigue a la herramienta (rojo al eliminar) */
-#stage { --halo: #d16bff; }
+#stage { position: relative; aspect-ratio: 640 / 340; width: 100%; border-radius: 12px; border: 1px solid var(--edge); background: var(--canvas); overflow: hidden; color: #efe9ff; --halo: #d16bff; }
 #stage[data-tool='delete'] { --halo: #ff4d6d; }
-.halo { fill: none; stroke: var(--halo); stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.55); transition: opacity .14s ease, transform .16s ease; pointer-events: none; }
-#stage[data-fx='ring'] .hov .halo, #stage[data-fx='pulse'] .hov .halo { opacity: 1; transform: scale(1); }
-#stage[data-fx='grow'] .hov .pt, #stage[data-fx='pulse'] .hov .pt { transform: scale(var(--grow, 1.15)); fill: var(--halo); stroke: #fff; }
-#stage[data-fx='pulse'] .hov .halo { animation: beat 1.1s ease-in-out infinite; }
-@keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
-/* sosteniendo el punto: desaparecen el punto y el aro; queda una cruz fina (con hueco al centro) para ubicar el destino */
-.held .halo, .held .pt { display: none; }
-.cross line { stroke-linecap: round; }
-.cross .under { stroke: #141022; stroke-opacity: .85; stroke-width: 3.4; }
-.cross .over { stroke: #fff; stroke-width: 1.2; }
-#tip { position: absolute; pointer-events: none; transform: translate(16px, -130%); padding: 3px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: var(--halo); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.4); display: none; }
-.range { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
-.range input { accent-color: var(--accent-1); width: 180px; }
-.toggle { display: flex; gap: 8px; align-items: center; margin-top: 10px; cursor: pointer; }
-.toggle input { accent-color: var(--accent-1); }
+#stage svg { width: 100%; height: 100%; display: block; }
 .hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); }
 
-/* tabla antes / ahora */
+/* punto + aviso al pasar: +15% y aro hueco que late; al sostener desaparecen (el cursor hace de punto) */
+.pt { fill: #fff; stroke: #4a7eff; stroke-width: 2; transform-box: fill-box; transform-origin: center; transition: transform .14s ease, fill .14s ease, stroke .14s ease; }
+.halo { fill: none; stroke: var(--halo); stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.55); transition: opacity .14s ease, transform .16s ease; pointer-events: none; }
+.hov .halo { opacity: 1; transform: scale(1); animation: beat 1.1s ease-in-out infinite; }
+.hov .pt { transform: scale(1.15); fill: var(--halo); stroke: #fff; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+.held .halo, .held .pt { display: none; }
+.frame .pt { transition: none; }
+
+/* tabla */
 table { width: 100%; border-collapse: collapse; }
 th { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--fg-muted); text-align: left; padding: 4px 8px; }
 td { padding: 8px; border-top: 1px solid var(--edge); vertical-align: middle; }
-.cur { display: inline-grid; place-items: center; width: 64px; height: 44px; border-radius: 8px; background: var(--canvas); color: #fff; font-size: 26px; line-height: 1; }
-.cur img { width: 30px; height: 30px; }
-.bad { color: #ff8da1; } .good { color: #7ee3b0; }
+.cur { display: inline-grid; place-items: center; min-width: 84px; height: 56px; padding: 0 8px; border-radius: 8px; background: var(--canvas); color: #fff; font-size: 26px; line-height: 1; }
+.cur small { font-size: 12px; color: #cfc5ef; }
 </style>
 </head>
 <body>
 <button class="theme" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Tema</button>
 <div class="wrap">
   <div>
-    <h1>VectoriZr · cursores del editor</h1>
-    <p class="muted">Mockup para aprobar. Pasa el ratón por el lienzo de abajo: los cursores son los reales que usaría la herramienta.</p>
+    <h1>VectoriZr · cursores del editor <small class="muted">mockup v5</small></h1>
+    <p class="muted">Nuevo: al arrastrar un punto, el cursor es una mano que pellizca el brazo derecho de una cruz. Al soltar, el punto reaparece.</p>
   </div>
 
   <div class="glass">
-    <h2>1 · Elige el cursor de «Eliminar punto»</h2>
-    <div class="opts" id="opts"></div>
+    <h2>Ya decidido</h2>
+    <div class="decided">
+      <span class="chip">Eliminar punto · <b>X roja</b></span>
+      <span class="chip">Al pasar sobre un punto · <b>crece 15% y un aro hueco late</b></span>
+      <span class="chip">Etiqueta con número de punto · <b>no</b></span>
+      <span class="chip">Pasar sobre un punto · <b>mano abierta</b></span>
+    </div>
   </div>
 
   <div class="glass">
-    <h2>2 · Aviso sobre un punto (decidido) y cursor al arrastrar</h2>
-    <p class="muted" style="margin-bottom:8px"><b>Al pasar el ratón:</b> el punto crece un poco y un aro hueco late (morado al mover, rojo al eliminar).<br><b>Al sostener y arrastrar:</b> el punto y el aro desaparecen y queda una <b>cruz fina</b> con un hueco al centro, para ver con precisión dónde cae.</p>
-    <div class="range"><span>Crecimiento del punto al pasar</span><input type="range" id="grow" min="0" max="50" value="15"><b id="growv">+15%</b></div>
-    <div class="opts" style="margin-top:10px" id="dragopts"></div>
-    <p class="muted" style="margin-top:6px;font-size:12.5px">Un puño cerrado mide ~20 px y se coloca sobre el punto: taparía la cruz. Por eso lo recomendable es que la cruz haga de cursor mientras se arrastra.</p>
-    <label class="toggle"><input type="checkbox" id="tipchk" checked> Mostrar etiqueta con el número de punto y la acción («Punto 3 · mover») al pasar el ratón</label>
-    <div class="glass">
+    <h2>1 · Cómo se vive: pasar → sostener → soltar</h2>
+    <div class="seq" id="seq"></div>
+    <p class="muted" style="margin-top:8px;font-size:12.5px">El punto de verdad queda <b>donde está el centro de la cruz</b> (la marca amarilla del cuadro 2): la mano solo cuelga del brazo derecho. Mientras se sostiene no se dibuja ni punto ni aro, así no se ve doble.</p>
+  </div>
+
+  <div class="glass">
+    <h2>2 · Elige el dibujo de la mano</h2>
+    <div class="opts" id="styles"></div>
+    <p class="note" style="margin-top:10px">Las líneas amarillas punteadas marcan el «punto caliente»: es el píxel exacto del cursor que coincide con el centro del punto. Se ve a 5× para apreciar el detalle; en pantalla mide 64×54 px (con versión 2× nítida para pantallas de alta densidad). Son emojis convertidos a imagen, así se ven igual en cualquier equipo; dibujar la mano a base de vectores no quedaba bien.</p>
+  </div>
+
+  <div class="glass">
     <h2>3 · Pruébalo</h2>
     <div class="demo">
       <div class="tools" id="tools"></div>
       <div id="stage">
         <svg viewBox="0 0 640 340" preserveAspectRatio="none">
-          <path d="M120 250 C 150 90, 330 60, 430 130 S 540 240, 470 280 L 200 290 Z" fill="none" stroke="#4a7eff" stroke-width="2"/>
+          <path id="contour" d="" fill="none" stroke="#4a7eff" stroke-width="2"/>
           <g id="pts"></g>
         </svg>
         <span class="hint" id="hint"></span>
-        <span id="tip"></span>
       </div>
     </div>
-    <p class="muted" style="margin-top:8px">«Seleccionar»: arrastra el lienzo (mano → puño) o un punto. «Editar punto»: solo mueve puntos. «Eliminar punto»: haz clic en un punto para quitarlo (se reponen con «Reiniciar»).</p>
+    <p class="muted" style="margin-top:8px">Con «Seleccionar» o «Editar punto»: pasa sobre un punto (mano abierta, crece y late), mantén pulsado y arrastra (la mano pellizca la cruz), suelta (el punto reaparece y la curva se ajusta). «Eliminar punto»: la X roja quita el punto con un clic.</p>
     <p style="margin-top:8px"><button class="ib" style="width:auto;padding:0 12px" onclick="reset()">Reiniciar puntos</button></p>
   </div>
 
@@ -113,49 +132,72 @@ td { padding: 8px; border-top: 1px solid var(--edge); vertical-align: middle; }
     <h2>4 · Antes y ahora</h2>
     <table>
       <tr><th>Situación</th><th>Antes</th><th>Ahora</th><th>Cambio</th></tr>
-      <tr><td>Eliminar punto</td><td><span class="cur">➕</span></td><td><span class="cur"><img id="delImg" alt=""></span></td><td class="good">La cruz «+» parecía agregar; ahora se ve como quitar</td></tr>
-      <tr><td>Sobre un punto, asa, notch o drill</td><td><span class="cur">✋</span><br><small class="bad">a veces nada</small></td><td><span class="cur">✋</span></td><td class="good">Mano abierta siempre que se puede arrastrar</td></tr>
-      <tr><td>Pasar sobre un punto del contorno</td><td><span class="cur" style="font-size:14px">sin aviso</span></td><td><span class="cur" style="font-size:14px">aro + etiqueta</span></td><td class="good">El punto se resalta para saber que está tomado (efecto a elegir arriba)</td></tr>
-      <tr><td>Haciendo clic y sosteniendo un punto</td><td><span class="cur">✋</span></td><td><span class="cur" style="font-size:34px;font-weight:200">+</span></td><td class="good">El punto pasa a ser una cruz fina que marca el destino exacto</td></tr>
-      <tr><td>Seleccionar · arrastrar la vista</td><td><span class="cur">✋</span></td><td><span class="cur">✊</span></td><td class="good">Puño cerrado al arrastrar</td></tr>
-      <tr><td>Editar punto · lienzo vacío</td><td><span class="cur">✋</span><br><small class="bad">engañoso: ahí no se arrastra la vista</small></td><td><span class="cur">⬉</span></td><td class="good">Flecha normal</td></tr>
+      <tr><td>Eliminar punto</td><td><span class="cur">➕</span></td><td><span class="cur"><img id="delImg" alt="" width="28" height="28"></span></td><td class="ok">La cruz «+» parecía agregar; la X roja se lee como quitar</td></tr>
+      <tr><td>Pasar sobre un punto</td><td><span class="cur"><small>sin aviso</small></span></td><td><span class="cur">✋<small>+15% y aro</small></span></td><td class="ok">Mano abierta, el punto crece 15% y un aro hueco late</td></tr>
+      <tr><td>Sostener y arrastrar un punto</td><td><span class="cur">✋</span></td><td><span class="cur"><img id="holdImg" alt="" width="64" height="54"></span></td><td class="ok">Mano pellizcando una cruz fina: marca el destino exacto</td></tr>
+      <tr><td>Soltar</td><td><span class="cur"><small>nada</small></span></td><td><span class="cur">✋<small>punto reaparece</small></span></td><td class="ok">El punto vuelve a dibujarse en el lugar de la cruz</td></tr>
+      <tr><td>Seleccionar · arrastrar la vista</td><td><span class="cur">✋</span></td><td><span class="cur">✊</span></td><td class="ok">Puño cerrado (aquí sí aplica: no hay punto que ubicar)</td></tr>
+      <tr><td>Editar punto · lienzo vacío</td><td><span class="cur">✋<small class="bad">engañoso</small></span></td><td><span class="cur">⬉</span></td><td class="ok">Flecha normal: ahí no se arrastra la vista</td></tr>
     </table>
-    <p class="note" style="margin-top:10px">La mano y el puño son los cursores nativos del navegador (<code>grab</code> / <code>grabbing</code>); en la tabla se muestran con emojis solo como referencia.</p>
+    <p class="note" style="margin-top:10px">La mano abierta y el puño son los cursores nativos del navegador (<code>grab</code> / <code>grabbing</code>); aquí se muestran con emojis como referencia. La X roja y la mano con cruz son imágenes propias.</p>
   </div>
 </div>
 
 <script>
-const svg = (body) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'>${body}</svg>`)
-const OPTIONS = [
-  { id: 'x', name: 'X roja', rec: true, uri: svg("<circle cx='14' cy='14' r='11' fill='#e11d48' stroke='white' stroke-width='2'/><path d='M9.5 9.5l9 9M18.5 9.5l-9 9' stroke='white' stroke-width='2.6' stroke-linecap='round'/>") },
-  { id: 'eraser', name: 'Goma', uri: svg("<g transform='rotate(-35 14 14)'><rect x='4' y='9' width='20' height='10' rx='2.5' fill='#f9a8d4' stroke='#251a40' stroke-width='1.6'/><rect x='4' y='9' width='8' height='10' rx='2.5' fill='#e11d48' stroke='#251a40' stroke-width='1.6'/></g>") },
-  { id: 'trash', name: 'Bote de basura', uri: svg("<path d='M7 8h14M11 8V6h6v2M9 8l1 14h8l1-14' fill='#e11d48' stroke='white' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 12v7M15.5 12v7' stroke='white' stroke-width='1.6' stroke-linecap='round'/>") },
+const NS = 'http://www.w3.org/2000/svg'
+const uri = (w, h, body) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${body}</svg>`)
+
+// ---- X roja (eliminar)
+const DEL = uri(28, 28, "<circle cx='14' cy='14' r='11' fill='#e11d48' stroke='white' stroke-width='2'/><path d='M9.5 9.5l9 9M18.5 9.5l-9 9' stroke='white' stroke-width='2.6' stroke-linecap='round'/>")
+const DEL_CSS = `url("${DEL}") 14 14, pointer`
+document.getElementById('delImg').src = DEL
+
+// ---- mano + cruz. Imágenes PNG (1× y 2×) hechas con emojis de Noto Color Emoji (licencia abierta) y la cruz.
+// Lienzo 64×54 px; punto caliente = centro de la cruz (14,27). El brazo derecho entra por la ranura entre dedos / por el aro del OK.
+const CW = 64, CH = 54, HX = 14, HY = 27
+const IMG = {"pinch": {"x1": "data:image/png;base64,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", "x2": "data:image/png;base64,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"}, "ok": {"x1": "data:image/png;base64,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", "x2": "data:image/png;base64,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"}}
+const STYLES = [
+  { id: 'pinch', name: 'Pellizco 🤏', desc: 'Índice y pulgar sujetan la punta del brazo derecho de la cruz. Lo que describiste.', x1: IMG.pinch.x1, uri: IMG.pinch.x2, rec: true },
+  { id: 'ok', name: 'OK 👌', desc: 'El brazo de la cruz atraviesa el aro que forman pulgar e índice.', x1: IMG.ok.x1, uri: IMG.ok.x2 },
 ]
-let del = OPTIONS[0]
-const cursorOf = (o) => `url("${o.uri}") 14 14, pointer`
+let style = STYLES[0]
+// 1× como base y image-set 1×/2× encima (si el navegador no lo entiende, se queda el 1×)
+const holdCss = () => ({ plain: `url("${style.x1}") ${HX} ${HY}, grabbing`, set: `image-set(url("${style.x1}") 1x, url("${style.uri}") 2x) ${HX} ${HY}, grabbing` })
+const setCur = (el, c) => { if (typeof c === 'string') { el.style.cursor = c; return } el.style.cursor = c.plain; el.style.cursor = c.set }
+document.getElementById('holdImg').src = style.uri
 
-// opciones
-const opts = document.getElementById('opts')
-OPTIONS.forEach((o, i) => {
-  const l = document.createElement('label')
-  l.className = 'opt' + (o.rec ? ' rec' : '')
-  l.innerHTML = `<input type="radio" name="del" ${i === 0 ? 'checked' : ''}><img src="${o.uri}" alt=""><span>${o.name}</span>`
-  l.querySelector('input').onchange = () => { del = o; document.getElementById('delImg').src = o.uri; paint() }
-  opts.appendChild(l)
-})
-document.getElementById('delImg').src = del.uri
-
-// cursor mientras se arrastra un punto
-let hover = null, fx = 'pulse', dragCur = 'none'
-const DRAG = [{ id: 'none', name: 'Cruz como cursor (oculta el puño)', cur: 'none', rec: true }, { id: 'grabbing', name: 'Puño cerrado (tapa la cruz)', cur: 'grabbing' }]
-DRAG.forEach((d) => {
-  const l = document.createElement('label'); l.className = 'opt' + (d.rec ? ' rec' : '')
-  l.innerHTML = `<input type="radio" name="drag" ${d.rec ? 'checked' : ''}><span>${d.name}</span>`
-  l.querySelector('input').onchange = () => { dragCur = d.cur }
-  document.getElementById('dragopts').appendChild(l)
+// ---- opciones con vista ampliada 4×
+const st = document.getElementById('styles')
+STYLES.forEach((s) => {
+  const l = document.createElement('label'); l.className = 'opt' + (s.rec ? ' rec' : '')
+  l.innerHTML = `<span class="top"><input type="radio" name="style" ${s.rec ? 'checked' : ''}><b class="nm">${s.name}</b></span>
+    <div class="big"><img src="${s.uri}" alt=""><i class="hx"></i><i class="hy"></i><span class="lab">punto exacto</span></div>
+    <small class="muted">${s.desc}</small>`
+  l.querySelector('input').onchange = () => { style = s; document.getElementById('holdImg').src = s.uri; buildSeq(); paint() }
+  st.appendChild(l)
 })
 
-// herramientas
+// ---- secuencia pasar → sostener → soltar
+function buildSeq() {
+  const el = document.getElementById('seq'); el.innerHTML = ''
+  const contour = 'M10 100 Q110 8 210 78'
+  const frames = [
+    { cap: '<b>1 · Pasar</b>: mano abierta, el punto crece 15% y un aro hueco late', pt: [110, 49], hov: true },
+    { cap: '<b>2 · Sostener y arrastrar</b>: sin punto; la mano pellizca la cruz', cursor: [150, 52] },
+    { cap: '<b>3 · Soltar</b>: el punto reaparece donde estaba la cruz', pt: [150, 52] },
+  ]
+  frames.forEach((f) => {
+    const d = document.createElement('div'); d.className = 'frame'
+    const pt = f.pt ? `<g class="${f.hov ? 'hov' : ''}" style="--halo:#d16bff"><circle class="halo" cx="${f.pt[0]}" cy="${f.pt[1]}" r="13"/><circle class="pt" cx="${f.pt[0]}" cy="${f.pt[1]}" r="7"/></g>` : ''
+    const mark = f.cursor ? `<circle cx="${f.cursor[0]}" cy="${f.cursor[1]}" r="2" fill="#ffd666"/>` : ''
+    const img = f.cursor ? `<img class="cur" src="${style.uri}" style="left:${(f.cursor[0] - HX) / 220 * 100}%;top:${(f.cursor[1] - HY) / 120 * 100}%;width:${CW / 220 * 100}%" alt="">` : ''
+    d.innerHTML = `<div class="box"><svg viewBox="0 0 220 120"><path d="${contour}" fill="none" stroke="#4a7eff" stroke-width="2"/>${pt}${mark}</svg>${img}</div><div class="cap">${f.cap}</div>`
+    el.appendChild(d)
+  })
+}
+buildSeq()
+
+// ---- demo
 const ICON = {
   select: '<path d="M5 3l12 8-5 1.5L9.5 18z"/>',
   edit: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
@@ -163,86 +205,77 @@ const ICON = {
   delete: '<path d="M4 16l7-9 7 6-4 5H8z"/><path d="M12 20h8"/>',
 }
 const TOOLS = [['select', 'Seleccionar'], ['edit', 'Editar punto'], ['add', 'Nuevo punto'], ['delete', 'Eliminar punto']]
-let tool = 'select', panning = false, holding = null
+let tool = 'select', panning = false, holding = null, hover = null, points = []
+const START = [[120, 250], [200, 150], [330, 85], [430, 130], [510, 210], [470, 280], [250, 290]]
+const stage = document.getElementById('stage'), gpts = document.getElementById('pts')
 const tools = document.getElementById('tools')
 TOOLS.forEach(([id, name]) => {
-  const b = document.createElement('button')
-  b.className = 'ib'; b.title = name; b.dataset.id = id
+  const b = document.createElement('button'); b.className = 'ib'; b.title = name; b.dataset.id = id
   b.innerHTML = `<svg viewBox="0 0 24 24">${ICON[id]}</svg>`
-  b.onclick = () => { tool = id; paint() }
+  b.onclick = () => { tool = id; hover = null; applyState(); paint() }
   tools.appendChild(b)
 })
 
-// puntos
-const START = [[120, 250], [200, 150], [330, 85], [430, 130], [510, 210], [470, 280], [250, 290]]
-let points = []
-const g = document.getElementById('pts'), stage = document.getElementById('stage')
-function reset() { points = START.map(([x, y]) => ({ x, y })); hover = null; draw(); showTip() }
-function draw() {
-  g.innerHTML = ''
-  points.forEach((p, i) => {
-    const ns = 'http://www.w3.org/2000/svg'
-    const grp = document.createElementNS(ns, 'g')
-    grp.setAttribute('class', holding === i ? 'hov held' : hover === i ? 'hov' : '')
-    const h = document.createElementNS(ns, 'circle')
-    h.setAttribute('cx', p.x); h.setAttribute('cy', p.y); h.setAttribute('r', 13); h.setAttribute('class', 'halo')
-    const c = document.createElementNS(ns, 'circle')
-    c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 7)
-    c.setAttribute('class', 'pt' + (holding === i ? ' drag' : ''))
-    c.dataset.i = i
-    grp.append(h, c)
-    if (holding === i) {
-      const x = p.x, y = p.y, cr = document.createElementNS(ns, 'g'); cr.setAttribute('class', 'cross')
-      for (const cls of ['under', 'over']) for (const [x1, y1, x2, y2] of [[x - 13, y, x - 3, y], [x + 3, y, x + 13, y], [x, y - 13, x, y - 3], [x, y + 3, x, y + 13]]) {
-        const l = document.createElementNS(ns, 'line'); l.setAttribute('class', cls)
-        l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); cr.appendChild(l)
-      }
-      grp.appendChild(cr)
-    }
-    g.appendChild(grp)
-  })
+// curva suave (Catmull-Rom) que pasa por todos los puntos
+function contourPath() {
+  const n = points.length; if (n < 3) return ''
+  const P = (i) => points[(i + n) % n]
+  let d = `M${P(0).x} ${P(0).y}`
+  for (let i = 0; i < n; i++) {
+    const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2)
+    d += ` C${p1.x + (p2.x - p0.x) / 6} ${p1.y + (p2.y - p0.y) / 6} ${p2.x - (p3.x - p1.x) / 6} ${p2.y - (p3.y - p1.y) / 6} ${p2.x} ${p2.y}`
+  }
+  return d + ' Z'
 }
-const canvasCursor = () => tool === 'select' ? (panning ? 'grabbing' : 'grab') : tool === 'add' ? 'crosshair' : tool === 'delete' ? cursorOf(del) : 'default'
+let groups = []
+function build() {
+  gpts.innerHTML = ''; groups = []
+  points.forEach((p, i) => {
+    const g = document.createElementNS(NS, 'g')
+    const h = document.createElementNS(NS, 'circle'); h.setAttribute('r', 13); h.setAttribute('class', 'halo')
+    const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 7); c.setAttribute('class', 'pt'); c.dataset.i = i
+    g.append(h, c); gpts.appendChild(g); groups.push({ g, h, c })
+  })
+  place(); applyState()
+}
+function place() {
+  points.forEach((p, i) => { for (const el of [groups[i].h, groups[i].c]) { el.setAttribute('cx', p.x); el.setAttribute('cy', p.y) } })
+  document.getElementById('contour').setAttribute('d', contourPath())
+}
+function applyState() {
+  groups.forEach(({ g }, i) => { g.setAttribute('class', holding === i ? 'held' : hover === i ? 'hov' : '') })
+}
+function reset() { points = START.map(([x, y]) => ({ x, y })); hover = null; holding = null; build(); paint() }
+
 const movable = () => tool === 'select' || tool === 'edit'
+const canvasCursor = () => tool === 'select' ? (panning ? 'grabbing' : 'grab') : tool === 'add' ? 'crosshair' : tool === 'delete' ? DEL_CSS : 'default'
 function paint() {
   document.querySelectorAll('.tools .ib').forEach((b) => b.classList.toggle('on', b.dataset.id === tool))
-  stage.style.cursor = canvasCursor()
   stage.dataset.tool = tool
-  stage.dataset.fx = fx
+  setCur(stage, holding !== null ? holdCss() : (hover !== null && movable()) ? 'grab' : canvasCursor())
   document.getElementById('hint').textContent = TOOLS.find((t) => t[0] === tool)[1]
 }
 function svgPoint(e) { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 340 / r.height } }
+const idxOf = (t) => (t && t.classList && t.classList.contains('pt') ? +t.dataset.i : null)
 
-const ACTION = { select: 'mover', edit: 'mover', delete: 'eliminar', add: 'tomado' }
-function showTip() {
-  const tip = document.getElementById('tip')
-  if (hover === null || !document.getElementById('tipchk').checked || !points[hover] || holding !== null) { tip.style.display = 'none'; return }
-  const r = stage.getBoundingClientRect(), k = r.width / 640
-  tip.textContent = `Punto ${hover + 1} · ${ACTION[tool]}`
-  tip.style.left = points[hover].x * k + 'px'; tip.style.top = points[hover].y * k + 'px'; tip.style.display = 'block'
-}
-function setHover(i) { if (hover !== i) { hover = i; draw() } showTip() }
-document.getElementById('tipchk').onchange = showTip
-document.getElementById('grow').oninput = (e) => { stage.style.setProperty('--grow', 1 + e.target.value / 100); document.getElementById('growv').textContent = '+' + e.target.value + '%' }
-stage.style.setProperty('--grow', 1.15)
-stage.addEventListener('mouseover', (e) => { if (e.target.classList?.contains('pt')) { setHover(+e.target.dataset.i); if (movable()) stage.style.cursor = holding !== null ? dragCur : 'grab' } })
-stage.addEventListener('mouseout', (e) => { if (e.target.classList?.contains('pt') && holding === null) { setHover(null); stage.style.cursor = canvasCursor() } })
+stage.addEventListener('mouseover', (e) => { const i = idxOf(e.target); if (i !== null && holding === null) { hover = i; applyState(); paint() } })
+stage.addEventListener('mouseout', (e) => { if (idxOf(e.target) !== null && holding === null) { hover = null; applyState(); paint() } })
 stage.addEventListener('mousedown', (e) => {
-  const t = e.target
-  if (t.classList?.contains('pt')) {
-    const i = +t.dataset.i
-    if (tool === 'delete') { points.splice(i, 1); hover = null; draw(); showTip(); return }
-    if (movable()) { holding = i; hover = i; stage.style.cursor = dragCur; draw(); showTip() }
-  } else if (tool === 'select') { panning = true; stage.style.cursor = 'grabbing' }
-  else if (tool === 'add') { const p = svgPoint(e); points.push(p); draw() }
+  const i = idxOf(e.target)
+  if (i !== null) {
+    if (tool === 'delete') { points.splice(i, 1); hover = null; build(); paint(); return }
+    if (movable()) { holding = i; hover = i; Object.assign(points[i], svgPoint(e)); place(); applyState(); paint() }
+  } else if (tool === 'select') { panning = true; paint() }
+  else if (tool === 'add') { points.push(svgPoint(e)); build() }
 })
-window.addEventListener('mousemove', (e) => { if (holding !== null) { Object.assign(points[holding], svgPoint(e)); hover = holding; draw(); showTip() } })
+window.addEventListener('mousemove', (e) => { if (holding !== null) { Object.assign(points[holding], svgPoint(e)); place() } })
 window.addEventListener('mouseup', (e) => {
-  const overPt = e.target.classList?.contains('pt') && movable()
-  holding = null; panning = false; if (!overPt) hover = null; draw(); paint(); showTip()
-  stage.style.cursor = overPt ? 'grab' : canvasCursor()
+  const was = holding
+  holding = null; panning = false
+  hover = was !== null ? idxOf(document.elementFromPoint(e.clientX, e.clientY)) : null
+  applyState(); paint()
 })
-reset(); paint()
+reset()
 </script>
 </body>
 </html>
