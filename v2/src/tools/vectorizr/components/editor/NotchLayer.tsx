@@ -3,7 +3,7 @@ import { Circle, Group, Line } from 'react-konva'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { nearestOnContour, notchAngleToward, notchGeometry, notchOwnerPoints } from '../../logic/notches'
 import { activeNotches } from '../../store'
-import { grabCursor, holdCursorFor, setCursor } from './cursors'
+import { ROTATE_CURSOR, grabCursor, holdCursorFor, setCursor } from './cursors'
 
 interface Props {
   selectedNotchId: string | null
@@ -20,6 +20,10 @@ const HIT_STROKE_PX = 14
  * Notches como línea fantasma punteada (solo visual, no se exportan). Un clic sobre el dibujo o su base los
  * selecciona; arrastrando la base se deslizan por el contorno en vivo; Supr los borra (ver Step4Editor).
  */
+/** Cursor al pasar sobre la base de un notch: mano abierta, o el de giro si se tiene Ctrl/Cmd pulsado. */
+const hoverCursor = (e: KonvaEventObject<MouseEvent>) =>
+  e.evt.ctrlKey || e.evt.metaKey ? ROTATE_CURSOR : grabCursor(false)
+
 export function NotchLayer({ selectedNotchId, onSelect }: Props) {
   const api = useVectorizrApi()
   const notches = useVectorizr((s) => activeNotches(s))
@@ -89,10 +93,11 @@ export function NotchLayer({ selectedNotchId, onSelect }: Props) {
               strokeWidth={selected ? 1.5 / zoom : 0}
               draggable
               onClick={select}
-              onMouseEnter={(e) => setCursor(e, grabCursor(false))}
+              onMouseEnter={(e) => setCursor(e, hoverCursor(e))}
+              onMouseMove={(e) => setCursor(e, hoverCursor(e))}
               onMouseLeave={(e) => setCursor(e, '')}
               onMouseDown={(e) => setCursor(e, holdCursorFor(!!(e.evt.ctrlKey || e.evt.metaKey)))}
-              onMouseUp={(e) => setCursor(e, grabCursor(false))}
+              onMouseUp={(e) => setCursor(e, hoverCursor(e))}
               onDragStart={(e) => {
                 e.cancelBubble = true
                 onSelect(n.id)

@@ -33,6 +33,7 @@ describe('cursores del editor', () => {
     expect(holdCursorFor(false)).toBe(HOLD_CURSOR)
     expect(holdCursorFor(true)).toBe(ROTATE_CURSOR)
     expect(ROTATE_CURSOR).not.toBe(HOLD_CURSOR)
+    expect(ROTATE_CURSOR).toMatch(/^url\("data:image\/svg\+xml,.+"\) 18 18, grabbing$/)
   })
 
   it('applyCursor deja el cursor puesto (versión 2× si el navegador la entiende, si no la 1×)', () => {
