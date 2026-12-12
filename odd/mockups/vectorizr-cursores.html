@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VectoriZr cursores · mockup</title>
+<style>
+:root, :root[data-theme='dark'] {
+  --bg: radial-gradient(ellipse at 70% 0%, #3b1a5e 0%, #160c2e 45%, #07061a 100%);
+  --fg: #efe9ff; --fg-muted: #b3a6d9; --glass: rgba(255,255,255,.07); --glass-dense: rgba(255,255,255,.12);
+  --edge: rgba(255,255,255,.16); --shadow: rgba(0,0,0,.35); --accent-1: #d16bff; --accent-2: #6a7bff; --btn-fg: #160c2e; --info: #8fb4ff;
+  --canvas: #141022;
+}
+:root[data-theme='light'] {
+  --bg: linear-gradient(160deg, #f6ecff 0%, #e4e2ff 55%, #d9ecff 100%);
+  --fg: #251a40; --fg-muted: #6d6290; --glass: rgba(255,255,255,.55); --glass-dense: rgba(255,255,255,.78);
+  --edge: rgba(255,255,255,.9); --shadow: rgba(90,60,160,.15); --accent-1: #9b3fe0; --accent-2: #4a5fe8; --btn-fg: #fff; --info: #2a4fc4;
+  --canvas: #141022;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); background-attachment: fixed; color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 16px; display: grid; gap: 20px; }
+h1 { margin: 0; font-size: 20px; } h2 { margin: 0 0 8px; font-size: 16px; font-weight: 500; }
+p { margin: 0; } .muted { color: var(--fg-muted); }
+.note { padding: 8px 12px; border: 1px dashed var(--info); color: var(--info); border-radius: 8px; font-size: 12.5px; }
+.glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 8px 30px var(--shadow); padding: 14px; }
+.theme { position: fixed; top: 10px; right: 10px; border: 1px solid var(--edge); background: var(--glass-dense); color: var(--fg); border-radius: 8px; padding: 8px 12px; cursor: pointer; z-index: 5; }
+
+/* variantes del cursor de eliminar */
+.opts { display: flex; gap: 10px; flex-wrap: wrap; }
+.opt { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 10px; background: var(--glass-dense); cursor: pointer; }
+.opt input { accent-color: var(--accent-1); }
+.opt img { width: 28px; height: 28px; }
+.opt.rec::after { content: 'recomendado'; font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: var(--accent-1); }
+
+/* demo */
+.demo { display: grid; grid-template-columns: 56px 1fr; gap: 10px; }
+.tools { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--edge); border-radius: 12px; background: var(--glass); align-self: start; }
+.ib { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--edge); background: var(--glass-dense); color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.ib.on { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: var(--btn-fg); border-color: transparent; }
+.ib svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#stage { position: relative; aspect-ratio: 640 / 340; width: 100%; border-radius: 12px; border: 1px solid var(--edge); background: var(--canvas); overflow: hidden; color: #efe9ff; }
+#stage svg { width: 100%; height: 100%; display: block; }
+.pt { fill: #fff; stroke: #4a7eff; stroke-width: 2; }
+.pt.drag { fill: #ea580c; stroke: #ea580c; }
+.hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); }
+
+/* tabla antes / ahora */
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--fg-muted); text-align: left; padding: 4px 8px; }
+td { padding: 8px; border-top: 1px solid var(--edge); vertical-align: middle; }
+.cur { display: inline-grid; place-items: center; width: 64px; height: 44px; border-radius: 8px; background: var(--canvas); color: #fff; font-size: 26px; line-height: 1; }
+.cur img { width: 30px; height: 30px; }
+.bad { color: #ff8da1; } .good { color: #7ee3b0; }
+</style>
+</head>
+<body>
+<button class="theme" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Tema</button>
+<div class="wrap">
+  <div>
+    <h1>VectoriZr · cursores del editor</h1>
+    <p class="muted">Mockup para aprobar. Pasa el ratón por el lienzo de abajo: los cursores son los reales que usaría la herramienta.</p>
+  </div>
+
+  <div class="glass">
+    <h2>1 · Elige el cursor de «Eliminar punto»</h2>
+    <div class="opts" id="opts"></div>
+  </div>
+
+  <div class="glass">
+    <h2>2 · Pruébalo</h2>
+    <div class="demo">
+      <div class="tools" id="tools"></div>
+      <div id="stage">
+        <svg viewBox="0 0 640 340" preserveAspectRatio="none">
+          <path d="M120 250 C 150 90, 330 60, 430 130 S 540 240, 470 280 L 200 290 Z" fill="none" stroke="#4a7eff" stroke-width="2"/>
+          <g id="pts"></g>
+        </svg>
+        <span class="hint" id="hint"></span>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:8px">«Seleccionar»: arrastra el lienzo (mano → puño) o un punto. «Editar punto»: solo mueve puntos. «Eliminar punto»: haz clic en un punto para quitarlo (se reponen con «Reiniciar»).</p>
+    <p style="margin-top:8px"><button class="ib" style="width:auto;padding:0 12px" onclick="reset()">Reiniciar puntos</button></p>
+  </div>
+
+  <div class="glass">
+    <h2>3 · Antes y ahora</h2>
+    <table>
+      <tr><th>Situación</th><th>Antes</th><th>Ahora</th><th>Cambio</th></tr>
+      <tr><td>Eliminar punto</td><td><span class="cur">➕</span></td><td><span class="cur"><img id="delImg" alt=""></span></td><td class="good">La cruz «+» parecía agregar; ahora se ve como quitar</td></tr>
+      <tr><td>Sobre un punto, asa, notch o drill</td><td><span class="cur">✋</span><br><small class="bad">a veces nada</small></td><td><span class="cur">✋</span></td><td class="good">Mano abierta siempre que se puede arrastrar</td></tr>
+      <tr><td>Haciendo clic y sosteniendo</td><td><span class="cur">✋</span></td><td><span class="cur">✊</span></td><td class="good">Puño cerrado mientras se sostiene</td></tr>
+      <tr><td>Seleccionar · arrastrar la vista</td><td><span class="cur">✋</span></td><td><span class="cur">✊</span></td><td class="good">Puño cerrado al arrastrar</td></tr>
+      <tr><td>Editar punto · lienzo vacío</td><td><span class="cur">✋</span><br><small class="bad">engañoso: ahí no se arrastra la vista</small></td><td><span class="cur">⬉</span></td><td class="good">Flecha normal</td></tr>
+    </table>
+    <p class="note" style="margin-top:10px">La mano y el puño son los cursores nativos del navegador (<code>grab</code> / <code>grabbing</code>); en la tabla se muestran con emojis solo como referencia.</p>
+  </div>
+</div>
+
+<script>
+const svg = (body) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'>${body}</svg>`)
+const OPTIONS = [
+  { id: 'x', name: 'X roja', rec: true, uri: svg("<circle cx='14' cy='14' r='11' fill='#e11d48' stroke='white' stroke-width='2'/><path d='M9.5 9.5l9 9M18.5 9.5l-9 9' stroke='white' stroke-width='2.6' stroke-linecap='round'/>") },
+  { id: 'eraser', name: 'Goma', uri: svg("<g transform='rotate(-35 14 14)'><rect x='4' y='9' width='20' height='10' rx='2.5' fill='#f9a8d4' stroke='#251a40' stroke-width='1.6'/><rect x='4' y='9' width='8' height='10' rx='2.5' fill='#e11d48' stroke='#251a40' stroke-width='1.6'/></g>") },
+  { id: 'trash', name: 'Bote de basura', uri: svg("<path d='M7 8h14M11 8V6h6v2M9 8l1 14h8l1-14' fill='#e11d48' stroke='white' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 12v7M15.5 12v7' stroke='white' stroke-width='1.6' stroke-linecap='round'/>") },
+]
+let del = OPTIONS[0]
+const cursorOf = (o) => `url("${o.uri}") 14 14, pointer`
+
+// opciones
+const opts = document.getElementById('opts')
+OPTIONS.forEach((o, i) => {
+  const l = document.createElement('label')
+  l.className = 'opt' + (o.rec ? ' rec' : '')
+  l.innerHTML = `<input type="radio" name="del" ${i === 0 ? 'checked' : ''}><img src="${o.uri}" alt=""><span>${o.name}</span>`
+  l.querySelector('input').onchange = () => { del = o; document.getElementById('delImg').src = o.uri; paint() }
+  opts.appendChild(l)
+})
+document.getElementById('delImg').src = del.uri
+
+// herramientas
+const ICON = {
+  select: '<path d="M5 3l12 8-5 1.5L9.5 18z"/>',
+  edit: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+  add: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
+  delete: '<path d="M4 16l7-9 7 6-4 5H8z"/><path d="M12 20h8"/>',
+}
+const TOOLS = [['select', 'Seleccionar'], ['edit', 'Editar punto'], ['add', 'Nuevo punto'], ['delete', 'Eliminar punto']]
+let tool = 'select', panning = false, holding = null
+const tools = document.getElementById('tools')
+TOOLS.forEach(([id, name]) => {
+  const b = document.createElement('button')
+  b.className = 'ib'; b.title = name; b.dataset.id = id
+  b.innerHTML = `<svg viewBox="0 0 24 24">${ICON[id]}</svg>`
+  b.onclick = () => { tool = id; paint() }
+  tools.appendChild(b)
+})
+
+// puntos
+const START = [[120, 250], [200, 150], [330, 85], [430, 130], [510, 210], [470, 280], [250, 290]]
+let points = []
+const g = document.getElementById('pts'), stage = document.getElementById('stage')
+function reset() { points = START.map(([x, y]) => ({ x, y })); draw() }
+function draw() {
+  g.innerHTML = ''
+  points.forEach((p, i) => {
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+    c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 7)
+    c.setAttribute('class', 'pt' + (holding === i ? ' drag' : ''))
+    c.dataset.i = i
+    g.appendChild(c)
+  })
+}
+const canvasCursor = () => tool === 'select' ? (panning ? 'grabbing' : 'grab') : tool === 'add' ? 'crosshair' : tool === 'delete' ? cursorOf(del) : 'default'
+const movable = () => tool === 'select' || tool === 'edit'
+function paint() {
+  document.querySelectorAll('.tools .ib').forEach((b) => b.classList.toggle('on', b.dataset.id === tool))
+  stage.style.cursor = canvasCursor()
+  document.getElementById('hint').textContent = TOOLS.find((t) => t[0] === tool)[1]
+}
+function svgPoint(e) { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 340 / r.height } }
+
+stage.addEventListener('mouseover', (e) => { if (e.target.classList?.contains('pt') && movable()) stage.style.cursor = holding !== null ? 'grabbing' : 'grab' })
+stage.addEventListener('mouseout', (e) => { if (e.target.classList?.contains('pt') && holding === null) stage.style.cursor = canvasCursor() })
+stage.addEventListener('mousedown', (e) => {
+  const t = e.target
+  if (t.classList?.contains('pt')) {
+    const i = +t.dataset.i
+    if (tool === 'delete') { points.splice(i, 1); draw(); return }
+    if (movable()) { holding = i; stage.style.cursor = 'grabbing'; draw() }
+  } else if (tool === 'select') { panning = true; stage.style.cursor = 'grabbing' }
+  else if (tool === 'add') { const p = svgPoint(e); points.push(p); draw() }
+})
+window.addEventListener('mousemove', (e) => { if (holding !== null) { Object.assign(points[holding], svgPoint(e)); draw() } })
+window.addEventListener('mouseup', (e) => {
+  const overPt = e.target.classList?.contains('pt') && movable()
+  holding = null; panning = false; draw()
+  stage.style.cursor = overPt ? 'grab' : canvasCursor()
+})
+reset(); paint()
+</script>
+</body>
+</html>
