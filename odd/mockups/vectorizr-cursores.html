@@ -46,12 +46,17 @@ p { margin: 0; } .muted { color: var(--fg-muted); }
 /* efecto al pasar sobre un punto: el color del aro sigue a la herramienta (rojo al eliminar) */
 #stage { --halo: #d16bff; }
 #stage[data-tool='delete'] { --halo: #ff4d6d; }
-.halo { fill: var(--halo); fill-opacity: .18; stroke: var(--halo); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.55); transition: opacity .14s ease, transform .16s ease; pointer-events: none; }
+.halo { fill: none; stroke: var(--halo); stroke-width: 1.6; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(.55); transition: opacity .14s ease, transform .16s ease; pointer-events: none; }
 #stage[data-fx='ring'] .hov .halo, #stage[data-fx='pulse'] .hov .halo { opacity: 1; transform: scale(1); }
-#stage[data-fx='grow'] .hov .pt, #stage[data-fx='pulse'] .hov .pt { transform: scale(1.4); fill: var(--halo); stroke: #fff; }
+#stage[data-fx='grow'] .hov .pt, #stage[data-fx='pulse'] .hov .pt { transform: scale(var(--grow, 1.15)); fill: var(--halo); stroke: #fff; }
 #stage[data-fx='pulse'] .hov .halo { animation: beat 1.1s ease-in-out infinite; }
-@keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
-#tip { position: absolute; pointer-events: none; transform: translate(-50%, -150%); padding: 3px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: var(--halo); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.4); display: none; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+/* sosteniendo el punto: aviso tranquilo para ver bien dónde se suelta */
+#stage[data-held='calm'] .held .halo { animation: none; transform: scale(.8); opacity: .75; }
+#stage[data-held='calm'] .held .pt { transform: scale(1); }
+#tip { position: absolute; pointer-events: none; transform: translate(16px, -130%); padding: 3px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: var(--halo); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.4); display: none; }
+.range { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.range input { accent-color: var(--accent-1); width: 180px; }
 .toggle { display: flex; gap: 8px; align-items: center; margin-top: 10px; cursor: pointer; }
 .toggle input { accent-color: var(--accent-1); }
 .hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); }
@@ -80,8 +85,10 @@ td { padding: 8px; border-top: 1px solid var(--edge); vertical-align: middle; }
 
   <div class="glass">
     <h2>2 · Elige el aviso al pasar sobre un punto</h2>
-    <p class="muted" style="margin-bottom:8px">Así el usuario sabe que el punto está «tomado» antes de hacer clic. El aro toma el color de la herramienta: morado al mover, rojo al eliminar.</p>
+    <p class="muted" style="margin-bottom:8px">Así el usuario sabe que el punto está «tomado» antes de hacer clic, sin tapar el contorno: el aro es hueco, el crecimiento es pequeño y se calma al arrastrar. Color del aro: morado al mover, rojo al eliminar.</p>
     <div class="opts" id="fxopts"></div>
+    <div class="range"><span>Crecimiento del punto</span><input type="range" id="grow" min="0" max="50" value="15"><b id="growv">+15%</b></div>
+    <label class="toggle"><input type="checkbox" id="calmchk" checked> Al sostener y arrastrar, calmar el aviso (aro quieto y pegado, punto a tamaño normal, sin etiqueta)</label>
     <label class="toggle"><input type="checkbox" id="tipchk" checked> Mostrar etiqueta con el número de punto y la acción («Punto 3 · mover»)</label>
   </div>
 
@@ -144,7 +151,7 @@ const FX = [
   { id: 'none', name: 'Ninguno', desc: 'como hoy' },
   { id: 'ring', name: 'Aro', desc: 'aro suave alrededor' },
   { id: 'grow', name: 'Agrandar', desc: 'el punto crece y cambia de color' },
-  { id: 'pulse', name: 'Aro que late + agrandar', desc: 'el más claro', rec: true },
+  { id: 'pulse', name: 'Aro que late + agrandar', desc: 'ajustado para no tapar la vista', rec: true },
 ]
 const fxo = document.getElementById('fxopts')
 FX.forEach((f) => {
@@ -183,9 +190,9 @@ function draw() {
   points.forEach((p, i) => {
     const ns = 'http://www.w3.org/2000/svg'
     const grp = document.createElementNS(ns, 'g')
-    grp.setAttribute('class', hover === i || holding === i ? 'hov' : '')
+    grp.setAttribute('class', holding === i ? 'hov held' : hover === i ? 'hov' : '')
     const h = document.createElementNS(ns, 'circle')
-    h.setAttribute('cx', p.x); h.setAttribute('cy', p.y); h.setAttribute('r', 15); h.setAttribute('class', 'halo')
+    h.setAttribute('cx', p.x); h.setAttribute('cy', p.y); h.setAttribute('r', 13); h.setAttribute('class', 'halo')
     const c = document.createElementNS(ns, 'circle')
     c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', 7)
     c.setAttribute('class', 'pt' + (holding === i ? ' drag' : ''))
@@ -201,6 +208,7 @@ function paint() {
   stage.style.cursor = canvasCursor()
   stage.dataset.tool = tool
   stage.dataset.fx = fx
+  stage.dataset.held = document.getElementById('calmchk').checked ? 'calm' : 'full'
   document.getElementById('hint').textContent = TOOLS.find((t) => t[0] === tool)[1]
 }
 function svgPoint(e) { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 340 / r.height } }
@@ -208,13 +216,17 @@ function svgPoint(e) { const r = stage.getBoundingClientRect(); return { x: (e.c
 const ACTION = { select: 'mover', edit: 'mover', delete: 'eliminar', add: 'tomado' }
 function showTip() {
   const tip = document.getElementById('tip')
-  if (hover === null || !document.getElementById('tipchk').checked || !points[hover]) { tip.style.display = 'none'; return }
+  const calm = document.getElementById('calmchk').checked
+  if (hover === null || !document.getElementById('tipchk').checked || !points[hover] || (holding !== null && calm)) { tip.style.display = 'none'; return }
   const r = stage.getBoundingClientRect(), k = r.width / 640
   tip.textContent = `Punto ${hover + 1} · ${ACTION[tool]}`
   tip.style.left = points[hover].x * k + 'px'; tip.style.top = points[hover].y * k + 'px'; tip.style.display = 'block'
 }
 function setHover(i) { if (hover !== i) { hover = i; draw() } showTip() }
 document.getElementById('tipchk').onchange = showTip
+document.getElementById('calmchk').onchange = () => { paint(); showTip() }
+document.getElementById('grow').oninput = (e) => { stage.style.setProperty('--grow', 1 + e.target.value / 100); document.getElementById('growv').textContent = '+' + e.target.value + '%' }
+stage.style.setProperty('--grow', 1.15)
 stage.addEventListener('mouseover', (e) => { if (e.target.classList?.contains('pt')) { setHover(+e.target.dataset.i); if (movable()) stage.style.cursor = holding !== null ? 'grabbing' : 'grab' } })
 stage.addEventListener('mouseout', (e) => { if (e.target.classList?.contains('pt') && holding === null) { setHover(null); stage.style.cursor = canvasCursor() } })
 stage.addEventListener('mousedown', (e) => {
@@ -222,14 +234,14 @@ stage.addEventListener('mousedown', (e) => {
   if (t.classList?.contains('pt')) {
     const i = +t.dataset.i
     if (tool === 'delete') { points.splice(i, 1); hover = null; draw(); showTip(); return }
-    if (movable()) { holding = i; stage.style.cursor = 'grabbing'; draw() }
+    if (movable()) { holding = i; hover = i; stage.style.cursor = 'grabbing'; draw(); showTip() }
   } else if (tool === 'select') { panning = true; stage.style.cursor = 'grabbing' }
   else if (tool === 'add') { const p = svgPoint(e); points.push(p); draw() }
 })
 window.addEventListener('mousemove', (e) => { if (holding !== null) { Object.assign(points[holding], svgPoint(e)); hover = holding; draw(); showTip() } })
 window.addEventListener('mouseup', (e) => {
   const overPt = e.target.classList?.contains('pt') && movable()
-  holding = null; panning = false; if (!overPt) hover = null; draw(); showTip()
+  holding = null; panning = false; if (!overPt) hover = null; draw(); paint(); showTip()
   stage.style.cursor = overPt ? 'grab' : canvasCursor()
 })
 reset(); paint()
