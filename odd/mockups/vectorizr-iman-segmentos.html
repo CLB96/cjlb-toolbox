@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VectoriZr resaltar segmentos + imán · mockup</title>
+<style>
+:root, :root[data-theme='dark'] {
+  --bg: radial-gradient(ellipse at 70% 0%, #3b1a5e 0%, #160c2e 45%, #07061a 100%);
+  --fg: #efe9ff; --fg-muted: #b3a6d9; --glass: rgba(255,255,255,.07); --glass-dense: rgba(255,255,255,.12);
+  --edge: rgba(255,255,255,.16); --shadow: rgba(0,0,0,.35); --accent-1: #d16bff; --accent-2: #6a7bff; --info: #8fb4ff;
+  --canvas: #141022; --snap: #5eead4;
+}
+:root[data-theme='light'] {
+  --bg: linear-gradient(160deg, #f6ecff 0%, #e4e2ff 55%, #d9ecff 100%);
+  --fg: #251a40; --fg-muted: #6d6290; --glass: rgba(255,255,255,.55); --glass-dense: rgba(255,255,255,.78);
+  --edge: rgba(255,255,255,.9); --shadow: rgba(90,60,160,.15); --accent-1: #9b3fe0; --accent-2: #4a5fe8; --info: #2a4fc4;
+  --canvas: #141022; --snap: #5eead4;
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: #07061a; }
+body { margin: 0; min-height: 100vh; background: var(--bg); background-attachment: fixed; color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 16px; display: grid; gap: 20px; }
+h1 { margin: 0; font-size: 20px; } h2 { margin: 0 0 8px; font-size: 16px; font-weight: 500; }
+p { margin: 0; } .muted { color: var(--fg-muted); } small { font-size: 12px; }
+.note { padding: 8px 12px; border: 1px dashed var(--info); color: var(--info); border-radius: 8px; font-size: 12.5px; }
+.glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 8px 30px var(--shadow); padding: 14px; }
+.theme { position: fixed; top: 10px; right: 10px; border: 1px solid var(--edge); background: var(--glass-dense); color: var(--fg); border-radius: 8px; padding: 8px 12px; cursor: pointer; z-index: 5; }
+kbd { padding: 1px 7px; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 6px; background: var(--glass-dense); font: 12px ui-monospace, monospace; }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.card { padding: 10px 12px; border: 1px solid var(--edge); border-radius: 10px; background: var(--glass-dense); font-size: 12.5px; }
+.card b { display: block; margin-bottom: 4px; }
+.card i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.ctrl { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font-size: 13px; }
+.ctrl label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.ctrl input[type=checkbox], .ctrl input[type=radio] { accent-color: var(--accent-1); }
+.ctrl input[type=range] { accent-color: var(--accent-1); width: 110px; }
+#stage { position: relative; aspect-ratio: 640 / 340; width: 100%; border-radius: 12px; border: 1px solid var(--edge); background: var(--canvas); overflow: hidden; color: #efe9ff; user-select: none; touch-action: none; }
+#stage svg { width: 100%; height: 100%; display: block; }
+#stage.holding { cursor: url(data:image/png;base64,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) 14 27, grabbing; }
+.badge { position: absolute; right: 10px; top: 8px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); }
+.hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); }
+.seg-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; }
+.seg { fill: none; stroke: #b9a8f0; stroke-width: 2; stroke-linecap: round; transition: stroke-width .12s, stroke .12s; }
+.seg.hot { stroke: #fff; stroke-width: 3.4; filter: drop-shadow(0 0 5px #d16bff) drop-shadow(0 0 12px #d16bff); }
+.seg.tool.hot { filter: drop-shadow(0 0 5px #6a7bff) drop-shadow(0 0 12px #6a7bff); }
+.seg.snapline { stroke: var(--snap); stroke-width: 3.4; filter: drop-shadow(0 0 6px #5eead4); }
+.pt { fill: #fff; stroke: #7a5cd6; stroke-width: 1.5; cursor: grab; transition: r .12s; }
+.pt.hot { fill: #d16bff; stroke: #fff; }
+.ring { fill: none; stroke: #d16bff; stroke-width: 1.6; transform-box: fill-box; transform-origin: center; animation: pulse 1.1s ease-in-out infinite; pointer-events: none; }
+@keyframes pulse { 0%,100% { transform: scale(1); opacity: .95 } 50% { transform: scale(1.14); opacity: .5 } }
+.guide { stroke: var(--snap); stroke-width: 1; stroke-dasharray: 5 4; opacity: .9; pointer-events: none; }
+.target { fill: none; stroke: var(--snap); stroke-width: 1.8; pointer-events: none; }
+.chip rect { fill: rgba(20,16,34,.82); stroke: rgba(255,255,255,.35); }
+.chip text { fill: #fff; font: 12px system-ui, sans-serif; }
+.snapdot { fill: #fff; stroke: var(--snap); stroke-width: 2.4; pointer-events: none; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--edge); vertical-align: top; }
+</style>
+</head>
+<body>
+<button class="theme" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Tema</button>
+<div class="wrap">
+  <div>
+    <h1>VectoriZr · resaltar segmentos + imán <small class="muted">mockup</small></h1>
+    <p class="muted">Dos mejoras para el editor del último paso. Pruébalas abajo: pasa el ratón sobre una línea o arrastra un punto cerca de otro punto, de una alineación o de una línea.</p>
+  </div>
+
+  <div class="cols">
+    <div class="card"><b>1 · Resaltar segmento</b>Al pasar sobre la línea entre dos puntos, se ilumina (violeta) y engrosa. Con la herramienta «Tipo de segmento» se ilumina en azul y un clic lo cambia entre recta y curva.</div>
+    <div class="card"><b>2 · Imán</b>Al arrastrar un punto, se «pega» a: <br><i style="background:#5eead4"></i>otro punto · <i style="background:#5eead4"></i>su misma altura/columna · <i style="background:#5eead4"></i>una línea. Una guía verde lo muestra.</div>
+    <div class="card"><b>Control</b>Mantener <kbd>Alt</kbd> apaga el imán un momento. El color verde agua es solo del imán, para no mezclarlo con el violeta (hover) ni el rojo (eliminar).</div>
+  </div>
+
+  <div class="glass">
+    <h2>Demo interactiva</h2>
+    <div class="ctrl">
+      <label><input type="radio" name="tool" value="edit" checked> Herramienta: Editar punto</label>
+      <label><input type="radio" name="tool" value="segtype"> Herramienta: Tipo de segmento</label>
+      <label><input type="checkbox" id="optChip" checked> Etiqueta del segmento</label>
+      <label><input type="checkbox" id="optSnap" checked> Imán</label>
+      <label>Alcance <input type="range" id="optR" min="5" max="18" value="10"> <span id="rv">10</span> px</label>
+    </div>
+    <div id="stage">
+      <svg id="svg" viewBox="0 0 640 340"></svg>
+      <div class="badge" id="badge">Reposo</div>
+      <div class="hint" id="hint">Pasa sobre una línea · arrastra un punto (Alt = sin imán)</div>
+    </div>
+  </div>
+
+  <div class="glass">
+    <h2>Cómo decide el imán (en orden)</h2>
+    <table>
+      <tr><th>Prioridad</th><th>Se pega a…</th><th>Qué se ve</th></tr>
+      <tr><td>1</td><td><b>Otro punto</b> a menos de «alcance»</td><td>El punto salta al otro; un aro verde marca el destino.</td></tr>
+      <tr><td>2</td><td><b>Alineación</b>: misma X o misma Y que otro punto (cada eje por separado)</td><td>Guía punteada que cruza los dos puntos.</td></tr>
+      <tr><td>3</td><td><b>Una línea</b> (segmento que no toca al punto), si no hubo alineación</td><td>Esa línea se ilumina en verde y un rombo marca el punto de contacto.</td></tr>
+    </table>
+    <p class="muted" style="margin-top:8px"><small>Mientras arrastras, el punto real sigue oculto bajo el pellizco (diseño aprobado). Si hay imán, se muestra un punto con borde verde en la posición donde caerá al soltar; sin imán, no se muestra nada y cae bajo la cruz.</small></p>
+  </div>
+
+  <div class="note">Esto es un mockup: solo muestra el comportamiento. Nada se ha tocado en la herramienta real. El alcance del imán y los textos se pueden ajustar.</div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg'
+const svg = document.getElementById('svg'), stage = document.getElementById('stage')
+const $ = (id) => document.getElementById(id)
+const el = (n, a = {}, p = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e }
+const P = [{ id: 'A', x: 120, y: 70 }, { id: 'B', x: 300, y: 50 }, { id: 'C', x: 520, y: 90 }, { id: 'D', x: 540, y: 260 }, { id: 'E', x: 330, y: 290 }, { id: 'F', x: 110, y: 250 }]
+// segmento i va de P[i] a P[i+1]; type: line | bezier (con control relativo)
+const S = P.map((_, i) => ({ type: i === 1 ? 'bezier' : 'line' }))
+let hoverSeg = -1, hoverPt = -1, drag = null, snap = null, altDown = false
+const R = () => +$('optR').value
+const tool = () => document.querySelector('[name=tool]:checked').value
+const f = (n) => +n.toFixed(1)
+const segPts = (i) => [P[i], P[(i + 1) % P.length]]
+function dOf(i) {
+  const [a, b] = segPts(i)
+  if (S[i].type === 'line') return `M${f(a.x)} ${f(a.y)} L${f(b.x)} ${f(b.y)}`
+  const dx = b.x - a.x, dy = b.y - a.y
+  return `M${f(a.x)} ${f(a.y)} C${f(a.x + dx * .3)} ${f(a.y - 45)} ${f(b.x - dx * .3)} ${f(b.y - 45)} ${f(b.x)} ${f(b.y)}`
+}
+const hid = (n) => n.__hit
+const lenMm = (path) => Math.round(path.getTotalLength() * .25)
+
+// capas
+const gSeg = el('g'), gHit = el('g'), gGuide = el('g'), gPt = el('g'), gTop = el('g')
+const segEls = S.map((_, i) => { const hit = el('path', { class: 'seg-hit' }, gHit), p = el('path', { class: 'seg' }, gSeg); p.__hit = hit
+  hit.addEventListener('mouseenter', () => { if (!drag) { hoverSeg = i; render() } })
+  hit.addEventListener('mouseleave', () => { hoverSeg = -1; render() })
+  hit.addEventListener('click', () => { if (tool() === 'segtype') { S[i].type = S[i].type === 'line' ? 'bezier' : 'line'; render() } })
+  return p })
+const ptEls = P.map((q, i) => { const c = el('circle', { class: 'pt', r: 6 }, gPt)
+  c.addEventListener('mouseenter', () => { if (!drag) { hoverPt = i; render() } })
+  c.addEventListener('mouseleave', () => { if (!drag) { hoverPt = -1; render() } })
+  c.addEventListener('mousedown', (e) => { e.preventDefault(); drag = { i }; stage.classList.add('holding'); hoverPt = -1; hoverSeg = -1; move(e) })
+  return c })
+const ring = el('circle', { class: 'ring', r: 13 }, gTop)
+const chipG = el('g', { class: 'chip' }, gTop)
+const chipR = el('rect', { rx: 11, height: 22 }, chipG), chipT = el('text', { y: 15, x: 10 }, chipG)
+const snapDot = el('circle', { class: 'snapdot', r: 6 }, gTop)
+const tag = el('g', { class: 'chip' }, gTop), tagR = el('rect', { rx: 11, height: 22 }, tag), tagT = el('text', { y: 15, x: 10 }, tag)
+
+function toSvg(e) { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 340 / r.height } }
+
+function computeSnap(raw, i) {
+  if (!$('optSnap').checked || altDown) return null
+  const T = R(), others = P.filter((_, k) => k !== i)
+  // 1 · punto
+  for (const o of others) if (Math.hypot(o.x - raw.x, o.y - raw.y) < T) return { x: o.x, y: o.y, kind: 'point', target: o, label: 'Punto' }
+  // 2 · alineación por eje
+  let x = raw.x, y = raw.y, gx = null, gy = null
+  for (const o of others) { if (gx === null && Math.abs(o.x - raw.x) < T) { x = o.x; gx = o } if (gy === null && Math.abs(o.y - raw.y) < T) { y = o.y; gy = o } }
+  if (gx || gy) return { x, y, kind: 'align', gx, gy, label: gx && gy ? 'Alineado X e Y' : gx ? 'Misma X' : 'Misma Y' }
+  // 3 · línea (segmentos que no tocan al punto)
+  let best = null
+  S.forEach((_, s) => { const n = P.length; if (s === i || (s + 1) % n === i) return
+    const path = segEls[s], L = path.getTotalLength()
+    for (let l = 0; l <= L; l += 2) { const q = path.getPointAtLength(l), d = Math.hypot(q.x - raw.x, q.y - raw.y); if (d < T && (!best || d < best.d)) best = { d, x: q.x, y: q.y, seg: s } } })
+  if (best) return { x: best.x, y: best.y, kind: 'line', seg: best.seg, label: 'Sobre línea' }
+  return null
+}
+
+function move(e) {
+  if (!drag) return
+  const raw = toSvg(e)
+  raw.x = Math.max(8, Math.min(632, raw.x)); raw.y = Math.max(8, Math.min(332, raw.y))
+  snap = computeSnap(raw, drag.i)
+  const t = snap || raw
+  P[drag.i].x = t.x; P[drag.i].y = t.y; render()
+}
+addEventListener('mousemove', move)
+addEventListener('mouseup', () => { if (!drag) return; drag = null; snap = null; stage.classList.remove('holding'); render() })
+addEventListener('keydown', (e) => { if (e.key === 'Alt') { altDown = true; if (drag) move(lastE) } })
+addEventListener('keyup', (e) => { if (e.key === 'Alt') { altDown = false; if (drag) move(lastE) } })
+let lastE = { clientX: 0, clientY: 0 }; addEventListener('mousemove', (e) => { lastE = e })
+$('optR').addEventListener('input', () => { $('rv').textContent = R() })
+for (const id of ['optChip', 'optSnap']) $(id).addEventListener('change', render)
+document.querySelectorAll('[name=tool]').forEach((r) => r.addEventListener('change', render))
+
+function pill(g, rect, text, x, y, str) { text.textContent = str; const w = str.length * 6.6 + 20; rect.setAttribute('width', w); g.setAttribute('transform', `translate(${f(x - w / 2)} ${f(y)})`); g.style.display = '' }
+
+function render() {
+  segEls.forEach((p, i) => { p.setAttribute('d', dOf(i)); hid(p).setAttribute('d', dOf(i))
+    p.classList.toggle('hot', i === hoverSeg && !drag); p.classList.toggle('tool', tool() === 'segtype')
+    p.classList.toggle('snapline', !!(snap && snap.kind === 'line' && snap.seg === i)) })
+  ptEls.forEach((c, i) => { const hot = i === hoverPt && !drag; c.setAttribute('cx', P[i].x); c.setAttribute('cy', P[i].y); c.setAttribute('r', hot ? 6.9 : 6); c.classList.toggle('hot', hot); c.style.opacity = drag && drag.i === i ? 0 : 1 })
+  ring.style.display = hoverPt >= 0 && !drag ? '' : 'none'; if (hoverPt >= 0) { ring.setAttribute('cx', P[hoverPt].x); ring.setAttribute('cy', P[hoverPt].y) }
+  // etiqueta de segmento
+  chipG.style.display = 'none'
+  if (hoverSeg >= 0 && !drag && $('optChip').checked) {
+    const p = segEls[hoverSeg], m = p.getPointAtLength(p.getTotalLength() / 2), t = S[hoverSeg].type === 'line' ? 'Recta' : 'Curva'
+    const extra = tool() === 'segtype' ? ` · clic: pasar a ${t === 'Recta' ? 'curva' : 'recta'}` : ` · ${lenMm(p)} mm`
+    pill(chipG, chipR, chipT, m.x, m.y - 34, t + extra)
+  }
+  // imán
+  gGuide.replaceChildren(); snapDot.style.display = 'none'; tag.style.display = 'none'
+  if (drag && snap) {
+    const s = snap
+    if (s.kind === 'point') el('circle', { class: 'target', cx: s.target.x, cy: s.target.y, r: 12 }, gGuide)
+    if (s.gx) el('line', { class: 'guide', x1: s.gx.x, x2: s.gx.x, y1: 0, y2: 340 }, gGuide)
+    if (s.gy) el('line', { class: 'guide', y1: s.gy.y, y2: s.gy.y, x1: 0, x2: 640 }, gGuide)
+    if (s.kind === 'align') { if (s.gx) el('circle', { class: 'target', cx: s.gx.x, cy: s.gx.y, r: 11 }, gGuide); if (s.gy) el('circle', { class: 'target', cx: s.gy.x, cy: s.gy.y, r: 11 }, gGuide) }
+    if (s.kind === 'line') el('path', { class: 'target', d: `M${s.x} ${s.y - 9} L${s.x + 9} ${s.y} L${s.x} ${s.y + 9} L${s.x - 9} ${s.y} Z` }, gGuide)
+    snapDot.setAttribute('cx', s.x); snapDot.setAttribute('cy', s.y); snapDot.style.display = ''
+    pill(tag, tagR, tagT, s.x, s.y + 16, '🧲 ' + s.label)
+  }
+  $('badge').textContent = drag ? (snap ? 'Imán: ' + snap.label : 'Arrastrando (libre)') : hoverSeg >= 0 ? 'Segmento ' + (S[hoverSeg].type === 'line' ? 'recto' : 'curvo') : hoverPt >= 0 ? 'Sobre un punto' : 'Reposo'
+}
+render()
+window.__demo = { P, get snap() { return snap }, get hoverSeg() { return hoverSeg } }
+</script>
+</body>
+</html>
