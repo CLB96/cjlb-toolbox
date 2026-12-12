@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VectoriZr cursor de giro · mockup</title>
+<style>
+:root, :root[data-theme='dark'] {
+  --bg: radial-gradient(ellipse at 70% 0%, #3b1a5e 0%, #160c2e 45%, #07061a 100%);
+  --fg: #efe9ff; --fg-muted: #b3a6d9; --glass: rgba(255,255,255,.07); --glass-dense: rgba(255,255,255,.12);
+  --edge: rgba(255,255,255,.16); --shadow: rgba(0,0,0,.35); --accent-1: #d16bff; --accent-2: #6a7bff; --btn-fg: #160c2e; --info: #8fb4ff;
+  --canvas: #141022;
+}
+:root[data-theme='light'] {
+  --bg: linear-gradient(160deg, #f6ecff 0%, #e4e2ff 55%, #d9ecff 100%);
+  --fg: #251a40; --fg-muted: #6d6290; --glass: rgba(255,255,255,.55); --glass-dense: rgba(255,255,255,.78);
+  --edge: rgba(255,255,255,.9); --shadow: rgba(90,60,160,.15); --accent-1: #9b3fe0; --accent-2: #4a5fe8; --btn-fg: #fff; --info: #2a4fc4;
+  --canvas: #141022;
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: #07061a; }
+body { margin: 0; min-height: 100vh; background: var(--bg); background-attachment: fixed; color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 16px; display: grid; gap: 20px; }
+h1 { margin: 0; font-size: 20px; } h2 { margin: 0 0 8px; font-size: 16px; font-weight: 500; }
+p { margin: 0; } .muted { color: var(--fg-muted); } small { font-size: 12px; }
+a { color: var(--accent-1); }
+.note { padding: 8px 12px; border: 1px dashed var(--info); color: var(--info); border-radius: 8px; font-size: 12.5px; }
+.glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 8px 30px var(--shadow); padding: 14px; }
+.theme { position: fixed; top: 10px; right: 10px; border: 1px solid var(--edge); background: var(--glass-dense); color: var(--fg); border-radius: 8px; padding: 8px 12px; cursor: pointer; z-index: 5; }
+kbd { padding: 1px 7px; border: 1px solid var(--edge); border-bottom-width: 2px; border-radius: 6px; background: var(--glass-dense); font: 12px ui-monospace, monospace; }
+
+.refs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ref { padding: 10px 12px; border: 1px solid var(--edge); border-radius: 10px; background: var(--glass-dense); font-size: 12.5px; }
+.ref b { display: block; margin-bottom: 4px; }
+
+.opts { display: flex; gap: 12px; flex-wrap: wrap; }
+.opt { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--edge); border-radius: 12px; background: var(--glass-dense); cursor: pointer; width: 292px; max-width: 100%; }
+.opt .top { display: flex; gap: 8px; align-items: center; }
+.opt input { accent-color: var(--accent-1); }
+.opt.rec .nm::after { content: ' · recomendado'; color: var(--accent-1); font-size: 11px; text-transform: uppercase; letter-spacing: .8px; font-weight: 400; }
+.big { position: relative; width: 272px; height: 200px; border-radius: 10px; background: var(--canvas); overflow: hidden; margin: 0 auto; display: grid; place-items: center; }
+.big img { width: 216px; height: 216px; image-rendering: auto; }
+.big .hx { position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed rgba(255,214,102,.5); }
+.big .hy { position: absolute; top: 50%; left: 0; right: 0; border-top: 1px dashed rgba(255,214,102,.5); }
+.big .lab { position: absolute; left: calc(50% + 6px); top: calc(50% + 4px); font-size: 11px; color: #ffd666; }
+
+#stage { position: relative; aspect-ratio: 640 / 340; width: 100%; border-radius: 12px; border: 1px solid var(--edge); background: var(--canvas); overflow: hidden; color: #efe9ff; }
+#stage svg { width: 100%; height: 100%; display: block; }
+.hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); }
+.state { position: absolute; right: 10px; top: 8px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); }
+</style>
+</head>
+<body>
+<button class="theme" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Tema</button>
+<div class="wrap">
+  <div>
+    <h1>VectoriZr · cursor para girar un notch <small class="muted">mockup</small></h1>
+    <p class="muted">Con <kbd>Ctrl</kbd> + arrastrar la base de un notch, este se queda fijo y solo gira hacia el puntero. Tres propuestas de cursor para ese gesto.</p>
+  </div>
+
+  <div class="glass">
+    <h2>Referencias consultadas</h2>
+    <div class="refs">
+      <div class="ref"><b>Convención de otras herramientas</b>En <a href="https://help.canvasgfx.com/en/Envision%20Online%20Knowledge%20Base/transformation-mouse-pointers.html" target="_blank" rel="noopener">Canvas Envision</a> el cursor de rotar es una flecha curva y delgada, blanca con borde negro. Unity también usa una flecha con el símbolo de rotar.</div>
+      <div class="ref"><b>Cursor que se orienta</b><a href="https://felt.com/blog/dynamic-cursor-rotation-css" target="_blank" rel="noopener">Felt</a> genera sus cursores de girar y redimensionar con una plantilla SVG que rota según el ángulo y se convierte a base64: el cursor «apunta» en la dirección del giro. De ahí la opción C.</div>
+      <div class="ref"><b>Límites técnicos del cursor</b><a href="https://developer.mozilla.org/en-US/docs/Web/CSS/cursor" target="_blank" rel="noopener">MDN</a> recomienda imágenes de hasta 32×32 px (el máximo es 128×128), definir el punto caliente y dar siempre un cursor de respaldo. Un cursor no admite animación.</div>
+    </div>
+  </div>
+
+  <div class="glass">
+    <h2>1 · Elige el cursor de giro</h2>
+    <div class="opts" id="styles"></div>
+    <p class="note" style="margin-top:10px">Misma línea que la mano cristal: blanco con borde oscuro. A y B miden 36×36 px (dentro de lo recomendado); C mide 56×56 y se regenera al mover el ratón. Las líneas amarillas marcan el punto caliente (centro del giro del puntero).</p>
+  </div>
+
+  <div class="glass">
+    <h2>2 · Pruébalo</h2>
+    <div id="stage">
+      <svg viewBox="0 0 640 340" preserveAspectRatio="none">
+        <path id="contour" d="M60 270 Q320 40 580 270" fill="none" stroke="#4a7eff" stroke-width="2"/>
+        <g id="notch"></g>
+      </svg>
+      <span class="hint">Pasa sobre el círculo ámbar de la base · arrastra para deslizarlo · <b>mantén Ctrl</b> para girar</span>
+      <span class="state" id="state">Reposo</span>
+    </div>
+    <p class="muted" style="margin-top:8px;font-size:12.5px">
+      <b>Sin Ctrl:</b> mano abierta al pasar y mano que pellizca la cruz al arrastrar (el notch se desliza por el contorno).<br>
+      <b>Con Ctrl:</b> el cursor elegido, tanto al pasar como al arrastrar (el notch se queda fijo y gira hacia el puntero).
+    </p>
+    <p style="margin-top:8px"><button class="theme" style="position:static" onclick="resetNotch()">Reiniciar notch</button></p>
+  </div>
+</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg'
+const rad = (d) => d * Math.PI / 180
+const polar = (cx, cy, r, a) => [cx + r * Math.cos(rad(a)), cy + r * Math.sin(rad(a))]
+const f = (n) => +n.toFixed(2)
+// ángulos en pantalla (crecen en sentido horario); dir +1 = sentido horario
+const arc = (cx, cy, r, a0, a1) => { const [x0, y0] = polar(cx, cy, r, a0), [x1, y1] = polar(cx, cy, r, a1); return `M${f(x0)} ${f(y0)} A${r} ${r} 0 ${Math.abs(a1 - a0) > 180 ? 1 : 0} ${a1 > a0 ? 1 : 0} ${f(x1)} ${f(y1)}` }
+const head = (cx, cy, r, a, dir, len = 5.6, hw = 4.2) => { const [px, py] = polar(cx, cy, r, a), nx = Math.cos(rad(a)), ny = Math.sin(rad(a)), tx = -ny * dir, ty = nx * dir
+  return `M${f(px + tx * len)} ${f(py + ty * len)} L${f(px + nx * hw)} ${f(py + ny * hw)} L${f(px - nx * hw)} ${f(py - ny * hw)} Z` }
+// dibuja lineas y puntas en dos pasadas: contorno oscuro y relleno blanco
+function glass(lines, heads) {
+  const L = (c, w) => lines.map((d) => `<path d='${d}' fill='none' stroke='${c}' stroke-width='${w}' stroke-linecap='round'/>`).join('')
+  const H = (fill, stroke, w) => heads.map((d) => `<path d='${d}' fill='${fill}' stroke='${stroke}' stroke-width='${w}' stroke-linejoin='round'/>`).join('')
+  return L('#141022', 4.2) + H('#141022', '#141022', 2.6) + L('#fff', 1.8) + H('#fff', '#fff', .6)
+}
+const cross = (c, arm0, arm1) => { const p = [[-arm1, 0, -arm0, 0], [arm0, 0, arm1, 0], [0, -arm1, 0, -arm0], [0, arm0, 0, arm1]].map(([a, b, x, y]) => `M${f(c + a)} ${f(c + b)} L${f(c + x)} ${f(c + y)}`); return p }
+const svgUri = (w, body) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${w}' viewBox='0 0 ${w} ${w}'>${body}</svg>`)
+
+// A · dos arcos con flecha (símbolo ↻ simétrico) alrededor de una cruz fina
+const W = 36, C = 18
+const A = svgUri(W, glass([arc(C, C, 13, 215, 325), arc(C, C, 13, 35, 145), ...cross(C, 2.5, 6)], [head(C, C, 13, 325, 1), head(C, C, 13, 145, 1)]))
+// B · flecha circular simple (270°) con punto central
+const B = svgUri(W, glass([arc(C, C, 12, -35, 235)], [head(C, C, 12, 235, 1)]) + `<circle cx='${C}' cy='${C}' r='2.4' fill='#141022'/><circle cx='${C}' cy='${C}' r='1.3' fill='#fff'/>`)
+// C · arco de doble punta que se orienta: curva alrededor de la base del notch y pasa por el puntero
+const CW = 56, CC = 28, R = 26
+const cacheC = new Map()
+function rotC(theta) {
+  const t = ((Math.round(theta / 5) * 5) % 360 + 360) % 360
+  if (cacheC.has(t)) return cacheC.get(t)
+  const ox = CC - R * Math.cos(rad(t)), oy = CC - R * Math.sin(rad(t))
+  const a0 = t - 36, a1 = t + 36
+  const u = svgUri(CW, glass([arc(ox, oy, R, a0, a1), ...cross(CC, 2.5, 6)], [head(ox, oy, R, a1, 1), head(ox, oy, R, a0, -1)]))
+  cacheC.set(t, u); return u
+}
+const STYLES = [
+  { id: 'A', name: 'Dos arcos + cruz', desc: 'Símbolo clásico de girar (↻) alrededor de la misma cruz fina de la mano. Estático y consistente con el cursor de arrastrar.', hot: C, uri: A, size: W, rec: true },
+  { id: 'B', name: 'Flecha circular', desc: 'Una sola flecha en círculo con un punto al centro. La más simple y reconocible.', hot: C, uri: B, size: W },
+  { id: 'C', name: 'Arco que se orienta', desc: 'Un arco de doble punta que rodea la base del notch y gira con el puntero (idea de Felt). Más expresivo, pero más complejo.', hot: CC, uri: rotC(300), size: CW, dyn: true },
+]
+let style = STYLES[0]
+const rotCss = (theta) => style.dyn ? `url("${rotC(theta)}") ${CC} ${CC}, grabbing` : `url("${style.uri}") ${style.hot} ${style.hot}, grabbing`
+
+// opciones con vista ampliada 6x
+const st = document.getElementById('styles')
+STYLES.forEach((s) => {
+  const l = document.createElement('label'); l.className = 'opt' + (s.rec ? ' rec' : '')
+  l.innerHTML = `<span class="top"><input type="radio" name="style" ${s.rec ? 'checked' : ''}><b class="nm">${s.id} · ${s.name}</b></span>
+    <div class="big"><img src="${s.uri}" style="width:${s.size * 4}px;height:${s.size * 4}px" alt=""><i class="hx"></i><i class="hy"></i><span class="lab">punto caliente</span></div>
+    <small class="muted">${s.desc}</small>`
+  l.querySelector('input').onchange = () => { style = s; updateCursor() }
+  st.appendChild(l)
+})
+
+// mano que pellizca (cursor de arrastrar, ya aprobado)
+const PINCH = { x1: 'data:image/png;base64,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', x2: 'data:image/png;base64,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' }
+const pinchCss = () => ({ plain: `url("${PINCH.x1}") 14 27, grabbing`, set: `image-set(url("${PINCH.x1}") 1x, url("${PINCH.x2}") 2x) 14 27, grabbing` })
+const setCur = (el, c) => { if (typeof c === 'string') { el.style.cursor = c; return } el.style.cursor = c.plain; el.style.cursor = c.set }
+
+// ---- demo del notch
+const stage = document.getElementById('stage'), notchG = document.getElementById('notch'), stateEl = document.getElementById('state')
+const contour = document.getElementById('contour')
+const PTS = Array.from({ length: 401 }, (_, i) => { const t = i / 400, x = (1 - t) * (1 - t) * 60 + 2 * (1 - t) * t * 320 + t * t * 580, y = (1 - t) * (1 - t) * 270 + 2 * (1 - t) * t * 40 + t * t * 270; return { x, y } })
+let base = PTS[170], rel = 0, hover = false, dragging = false, rotating = false, ctrl = false, pointer = { x: 0, y: 0 }
+const normalAt = (i) => { const a = PTS[Math.max(0, i - 2)], b = PTS[Math.min(400, i + 2)]; let nx = -(b.y - a.y), ny = b.x - a.x; const l = Math.hypot(nx, ny); nx /= l; ny /= l; if (ny > 0) { nx = -nx; ny = -ny } return Math.atan2(ny, nx) * 180 / Math.PI }
+let baseIdx = 170
+function draw() {
+  const ang = normalAt(baseIdx) + rel, len = 46, [tx, ty] = polar(base.x, base.y, len, ang)
+  notchG.innerHTML = `<line x1="${base.x}" y1="${base.y}" x2="${tx}" y2="${ty}" stroke="#e0a400" stroke-width="2.4" stroke-dasharray="5 4"/>
+    <circle cx="${base.x}" cy="${base.y}" r="4" fill="#e0a400"/><circle cx="${base.x}" cy="${base.y}" r="13" fill="rgba(255,214,102,.12)" stroke="${hover || dragging ? '#ffd666' : 'rgba(255,214,102,.35)'}" stroke-width="1.5"/>`
+}
+function resetNotch() { baseIdx = 170; base = PTS[170]; rel = 0; draw() }
+function toSvg(e) { const r = stage.getBoundingClientRect(); return { x: (e.clientX - r.left) * 640 / r.width, y: (e.clientY - r.top) * 340 / r.height } }
+const thetaTo = (p) => Math.atan2(p.y - base.y, p.x - base.x) * 180 / Math.PI
+function updateCursor() {
+  const over = hover || dragging
+  if (!over) { stage.style.cursor = 'default'; stateEl.textContent = 'Reposo'; return }
+  if (dragging) {
+    if (rotating) { setCur(stage, rotCss(thetaTo(pointer))); stateEl.textContent = 'Girando el notch (Ctrl)' }
+    else { setCur(stage, pinchCss()); stateEl.textContent = 'Deslizando el notch' }
+  } else if (ctrl) { setCur(stage, rotCss(thetaTo(pointer))); stateEl.textContent = 'Ctrl: listo para girar' }
+  else { stage.style.cursor = 'grab'; stateEl.textContent = 'Sobre la base del notch' }
+}
+stage.addEventListener('mousemove', (e) => {
+  pointer = toSvg(e); ctrl = e.ctrlKey || e.metaKey
+  if (dragging) {
+    rotating = ctrl
+    if (rotating) { rel = thetaTo(pointer) - normalAt(baseIdx) }
+    else { let bi = 0, bd = 1e9; PTS.forEach((p, i) => { const d = (p.x - pointer.x) ** 2 + (p.y - pointer.y) ** 2; if (d < bd) { bd = d; bi = i } }); baseIdx = bi; base = PTS[bi] }
+    draw()
+  } else { hover = Math.hypot(pointer.x - base.x, pointer.y - base.y) < 14; draw() }
+  updateCursor()
+})
+stage.addEventListener('mouseleave', () => { if (!dragging) { hover = false; draw(); updateCursor() } })
+stage.addEventListener('mousedown', (e) => { if (!hover) return; dragging = true; ctrl = e.ctrlKey || e.metaKey; rotating = ctrl; e.preventDefault(); draw(); updateCursor() })
+window.addEventListener('mouseup', () => { if (!dragging) return; dragging = false; rotating = false; draw(); updateCursor() })
+window.addEventListener('keydown', (e) => { if (e.key === 'Control' || e.key === 'Meta') { ctrl = true; if (dragging) rotating = true; updateCursor() } })
+window.addEventListener('keyup', (e) => { if (e.key === 'Control' || e.key === 'Meta') { ctrl = false; if (dragging) rotating = false; updateCursor() } })
+draw(); updateCursor()
+</script>
+</body>
+</html>
