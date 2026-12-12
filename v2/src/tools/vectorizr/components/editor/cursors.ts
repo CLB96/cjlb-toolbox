@@ -1,5 +1,7 @@
 import type { KonvaEventObject } from 'konva/lib/Node'
 import type { ToolId } from '../../types'
+import pinch1x from '../../assets/cursor-pinch.png'
+import pinch2x from '../../assets/cursor-pinch@2x.png'
 
 // Cursor de «Eliminar punto»: círculo rojo con una X blanca (la cruz «+» anterior parecía de agregar).
 const DELETE_SVG =
@@ -29,11 +31,35 @@ export function canvasCursor(tool: ToolId, panning = false): string {
   }
 }
 
-/** Cursor al pasar sobre un elemento que se arrastra: mano abierta, y puño cerrado mientras se sostiene. */
-export const grabCursor = (holding: boolean): string => (holding ? 'grabbing' : 'grab')
+/** Cursor al pasar sobre un elemento que se arrastra: mano abierta (y, mientras se sostiene, el cursor de pellizco o el puño). */
+export const grabCursor = (holding: boolean): string => (holding ? HOLD_CURSOR : 'grab')
+
+/**
+ * Cursor al sostener un punto, asa, notch o drill: una cruz fina con una mano que la pellizca del brazo derecho.
+ * Imagen de 64×54 px (y 128×108 para pantallas de alta densidad); el punto caliente (14,27) es el centro de la cruz,
+ * así el elemento queda justo donde está la cruz al soltar. Mano de Noto Color Emoji recoloreada en blanco «cristal».
+ */
+export const HOLD_HOTSPOT = { x: 14, y: 27 }
+export const HOLD_CURSOR = `url("${pinch1x}") ${HOLD_HOTSPOT.x} ${HOLD_HOTSPOT.y}, grabbing`
+const HOLD_CURSOR_2X = `image-set(url("${pinch1x}") 1x, url("${pinch2x}") 2x) ${HOLD_HOTSPOT.x} ${HOLD_HOTSPOT.y}, grabbing`
+
+/** Cursor mientras se gira un notch con Ctrl. Provisional (puño cerrado) hasta aprobar un cursor de giro propio. */
+export const ROTATE_CURSOR = 'grabbing'
+export const holdCursorFor = (rotating: boolean): string => (rotating ? ROTATE_CURSOR : HOLD_CURSOR)
+
+/** Aplica un cursor a un elemento. El de pellizco se pone primero a 1× y luego con image-set 1×/2× (si el navegador no lo entiende, queda el 1×). */
+export function applyCursor(el: HTMLElement, cursor: string): void {
+  el.style.cursor = cursor
+  if (cursor === HOLD_CURSOR) el.style.cursor = HOLD_CURSOR_2X
+}
 
 /** Pone el cursor en el contenedor del lienzo (lo que hay bajo el ratón manda sobre el cursor de la herramienta); '' lo devuelve a la herramienta. */
 export function setCursor(e: KonvaEventObject<Event>, cursor: string): void {
   const container = e.target.getStage()?.container()
-  if (container) container.style.cursor = cursor
+  if (container) applyCursor(container, cursor)
+}
+
+/** Precarga las imágenes del cursor para que no parpadee el cursor de respaldo la primera vez que se sostiene algo. */
+export function preloadCursors(): void {
+  for (const src of [pinch1x, pinch2x]) new Image().src = src
 }

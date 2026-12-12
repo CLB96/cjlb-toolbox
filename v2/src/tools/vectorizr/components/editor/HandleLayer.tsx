@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { Circle, Line } from 'react-konva'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { contourSegments, withHandle } from '../../logic/contourPath'
@@ -16,6 +16,7 @@ export function HandleLayer() {
   const contour = useVectorizr((s) => s.contourPoints)
   const zoom = useVectorizr((s) => s.zoom)
   const tool = useVectorizr((s) => s.activeToolId)
+  const [dragKey, setDragKey] = useState<string | null>(null)
   if (tool !== 'select' && tool !== 'edit-point') return null
 
   return (
@@ -31,6 +32,11 @@ export function HandleLayer() {
             {seg.controls.map((c, i) => (
               <Circle
                 key={`c-${i}`}
+                opacity={dragKey === `${seg.index}-${i}` ? 0 : 1}
+                // la asa queda exactamente bajo el puntero (donde está el centro de la cruz del cursor)
+                dragBoundFunc={function (pos) {
+                  return this.getStage()?.getPointerPosition() ?? pos
+                }}
                 x={c.x}
                 y={c.y}
                 radius={5 / zoom}
@@ -44,6 +50,7 @@ export function HandleLayer() {
                 onMouseUp={(e) => setCursor(e, grabCursor(false))}
                 onDragStart={(e) => {
                   e.cancelBubble = true
+                  setDragKey(`${seg.index}-${i}`)
                 }}
                 onDragMove={(e) => {
                   e.cancelBubble = true
@@ -51,6 +58,7 @@ export function HandleLayer() {
                 }}
                 onDragEnd={(e) => {
                   e.cancelBubble = true
+                  setDragKey(null)
                   setCursor(e, grabCursor(false))
                   api.getState().pushHistory()
                 }}

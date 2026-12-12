@@ -8,10 +8,11 @@ import { buildPath } from '../../logic/contourPath'
 import { pxToMm } from '../../logic/scale'
 import type { ImagePoint } from '../../types'
 import { fitZoom } from '../fit'
-import { canvasCursor, grabCursor, setCursor } from './cursors'
+import { canvasCursor, grabCursor, preloadCursors, setCursor } from './cursors'
 import { DrillDialog } from './DrillDialog'
 import { DrillLayer } from './DrillLayer'
 import { HandleLayer } from './HandleLayer'
+import { HoverRing } from './HoverRing'
 import { NotchDepthDialog } from './NotchDepthDialog'
 import { NotchLayer } from './NotchLayer'
 import { NotchMenu } from './NotchMenu'
@@ -35,6 +36,8 @@ interface Props {
 const ZOOM_MIN = 0.1
 const ZOOM_MAX = 10
 const FIT_PADDING = 40
+/** Al pasar el ratón el punto crece un 15% */
+const HOVER_GROW = 1.15
 
 /** Deshace la rotación del Group alrededor del centro de la imagen (:46-60). */
 export function stageToImageCoords(sx: number, sy: number, imgW: number, imgH: number, rotDeg: number): ImagePoint {
@@ -73,6 +76,8 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
   const [stageSize, setStageSize] = useState({ width: 0, height: 0 })
   const [measurePts, setMeasurePts] = useState<ImagePoint[]>([])
   const [panning, setPanning] = useState(false)
+  const [hoverId, setHoverId] = useState<string | null>(null)
+  const [dragId, setDragId] = useState<string | null>(null)
   const onAddPointRef = useRef(onAddPoint)
   onAddPointRef.current = onAddPoint
   const blockClickRef = useRef(false)
@@ -140,6 +145,20 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
   useEffect(() => {
     if (activeToolId !== 'measure') setMeasurePts([])
   }, [activeToolId])
+
+  useEffect(() => preloadCursors(), [])
+
+  // El punto se muestra de nuevo al soltar el botón, aunque se suelte fuera del lienzo
+  useEffect(() => {
+    if (!dragId) return
+    const release = () => setDragId(null)
+    window.addEventListener('mouseup', release)
+    window.addEventListener('touchend', release)
+    return () => {
+      window.removeEventListener('mouseup', release)
+      window.removeEventListener('touchend', release)
+    }
+  }, [dragId])
 
   // El puño cerrado dura lo que dura el botón pulsado, aunque se suelte fuera del lienzo
   useEffect(() => {
@@ -215,6 +234,8 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
       ? { rotation: imageRotation, x: imageWidth / 2, y: imageHeight / 2, offsetX: imageWidth / 2, offsetY: imageHeight / 2 }
       : {}
   const draggablePoints = activeToolId === 'select' || activeToolId === 'edit-point'
+  // aro y punto resaltados: morado al mover, rojo al eliminar
+  const ringColor = activeToolId === 'delete-point' ? '#ff4d6d' : '#d16bff'
   // Con 0 px de ancho o alto Konva revienta al dibujar (drawImage de un canvas vacío); se monta solo con tamaño real.
   const hasSize = stageSize.width > 0 && stageSize.height > 0
 
@@ -256,18 +277,30 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
             {contourPoints.map((pt) => {
               const sel = selectedId === pt.id
               const bez = pt.type === 'bezier'
+              // Al pasar el ratón: crece 15% y se pinta del color del aro; al sostenerlo desaparece (la cruz del cursor hace de punto)
+              const hot = hoverId === pt.id && dragId === null
+              const dragging = dragId === pt.id
               return (
                 <Circle
                   key={pt.id}
                   x={pt.x}
                   y={pt.y}
-                  radius={(sel ? 7 : 5) / zoom}
-                  fill={bez ? (sel ? '#a855f7' : 'rgba(168,85,247,0.7)') : sel ? '#ea580c' : 'white'}
-                  stroke={sel ? (bez ? '#a855f7' : '#ea580c') : '#4a7eff'}
+                  radius={(sel ? 7 : 5) * (hot ? HOVER_GROW : 1) / zoom}
+                  fill={hot ? ringColor : bez ? (sel ? '#a855f7' : 'rgba(168,85,247,0.7)') : sel ? '#ea580c' : 'white'}
+                  stroke={hot ? '#ffffff' : sel ? (bez ? '#a855f7' : '#ea580c') : '#4a7eff'}
                   strokeWidth={2 / zoom}
+                  opacity={dragging ? 0 : 1}
                   draggable={draggablePoints}
-                  onMouseEnter={(e) => draggablePoints && setCursor(e, grabCursor(false))}
-                  onMouseLeave={(e) => setCursor(e, '')}
+                  // el punto queda exactamente bajo el puntero (donde está el centro de la cruz del cursor)
+                  dragBoundFunc={(pos) => stageRef.current?.getPointerPosition() ?? pos}
+                  onMouseEnter={(e) => {
+                    setHoverId(pt.id)
+                    if (draggablePoints) setCursor(e, grabCursor(false))
+                  }}
+                  onMouseLeave={(e) => {
+                    setHoverId((cur) => (cur === pt.id ? null : cur))
+                    setCursor(e, '')
+                  }}
                   onMouseDown={(e) => {
                     if (activeToolId === 'add-point') blockClickRef.current = true
                     if (draggablePoints) setCursor(e, grabCursor(true))
@@ -279,14 +312,24 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
                     if (activeToolId === 'segment-type') return onToggleSegmentType(pt.id)
                     onSelect(pt.id)
                   }}
+                  onDragStart={() => setDragId(pt.id)}
+                  onDragMove={(e) => {
+                    // el contorno sigue al puntero en vivo; el paso del historial se guarda al soltar
+                    api.getState().setContourPoints(api.getState().contourPoints.map((p) => (p.id === pt.id ? { ...p, x: e.target.x(), y: e.target.y() } : p)))
+                  }}
                   onDragEnd={(e) => {
                     e.cancelBubble = true
+                    setDragId(null)
+                    setHoverId(pt.id)
                     setCursor(e, grabCursor(false))
                     onPointMove(pt.id, e.target.x(), e.target.y())
                   }}
                 />
               )
             })}
+            {contourPoints.map((pt) =>
+              hoverId === pt.id && dragId === null ? <HoverRing key={`ring-${pt.id}`} x={pt.x} y={pt.y} color={ringColor} zoom={zoom} /> : null,
+            )}
             <HandleLayer />
             <NotchLayer selectedNotchId={selectedNotchId} onSelect={onSelectNotch} />
             <DrillLayer onEdit={setDrillFor} selectedId={selectedDrillId} onSelect={onSelectDrill} />

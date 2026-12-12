@@ -3,7 +3,7 @@ import { Circle, Group, Line } from 'react-konva'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { nearestOnContour, notchAngleToward, notchGeometry, notchOwnerPoints } from '../../logic/notches'
 import { activeNotches } from '../../store'
-import { grabCursor, setCursor } from './cursors'
+import { grabCursor, holdCursorFor, setCursor } from './cursors'
 
 interface Props {
   selectedNotchId: string | null
@@ -52,7 +52,9 @@ export function NotchLayer({ selectedNotchId, onSelect }: Props) {
         /** Desliza el notch al punto más cercano del contorno mientras se arrastra; con Ctrl se queda fijo y solo gira. */
         const follow = (e: KonvaEventObject<DragEvent>) => {
           e.cancelBubble = true
-          if (e.evt?.ctrlKey || e.evt?.metaKey) {
+          const rotating = !!(e.evt?.ctrlKey || e.evt?.metaKey)
+          setCursor(e, holdCursorFor(rotating))
+          if (rotating) {
             // el puntero se mide en el sistema del grupo (el del dibujo), no en el del círculo que se arrastra
             const p = e.target.getParent()?.getRelativePointerPosition()
             const angle = p ? notchAngleToward(n, owner(), p.x, p.y) : null
@@ -89,7 +91,7 @@ export function NotchLayer({ selectedNotchId, onSelect }: Props) {
               onClick={select}
               onMouseEnter={(e) => setCursor(e, grabCursor(false))}
               onMouseLeave={(e) => setCursor(e, '')}
-              onMouseDown={(e) => setCursor(e, grabCursor(true))}
+              onMouseDown={(e) => setCursor(e, holdCursorFor(!!(e.evt.ctrlKey || e.evt.metaKey)))}
               onMouseUp={(e) => setCursor(e, grabCursor(false))}
               onDragStart={(e) => {
                 e.cancelBubble = true
