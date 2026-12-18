@@ -31,12 +31,15 @@ export function drillRadiusPx(drill: Drill, scaleFactor: number): number {
   return clampDiameter(drill.diameter) / 2 / (scaleFactor > 0 ? scaleFactor : 1)
 }
 
+/** Círculo como polígono de CIRCLE_SEGMENTS puntos, en las mismas unidades que el centro y el radio. */
+export function circlePoints(cx: number, cy: number, r: number): ImagePoint[] {
+  return Array.from({ length: CIRCLE_SEGMENTS }, (_, i) => {
+    const a = (i / CIRCLE_SEGMENTS) * Math.PI * 2
+    return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r }
+  })
+}
+
 /** El círculo como polilínea cerrada, en píxeles de imagen (para DXF y SVG). */
 export function drillPolyline(drill: Drill, scaleFactor: number): { points: ImagePoint[]; closed: boolean } {
-  const r = drillRadiusPx(drill, scaleFactor)
-  const points = Array.from({ length: CIRCLE_SEGMENTS }, (_, i) => {
-    const a = (i / CIRCLE_SEGMENTS) * Math.PI * 2
-    return { x: drill.x + Math.cos(a) * r, y: drill.y + Math.sin(a) * r }
-  })
-  return { points, closed: true }
+  return { points: circlePoints(drill.x, drill.y, drillRadiusPx(drill, scaleFactor)), closed: true }
 }

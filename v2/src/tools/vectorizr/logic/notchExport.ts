@@ -8,15 +8,17 @@ export interface Polyline {
   closed: boolean
 }
 
-/** I: una línea; V: un triángulo cerrado; T: el palo y el travesaño como dos líneas. */
+/** I: una línea; V: un triángulo cerrado; T: el palo y el travesaño como dos líneas. Con `skipV` no incluye los V (el DXF los corta en el contorno). */
 export function notchPolylines(
   piece: Pick<Piece, 'contourPoints' | 'notches' | 'drills'> & Partial<Pick<Piece, 'paths'>>,
   scaleFactor: number,
+  opts: { skipV?: boolean } = {},
 ): Polyline[] {
   const circles = (piece.drills ?? []).map((d) => drillPolyline(d, scaleFactor))
   return [...circles, ...piece.notches.flatMap((n): Polyline[] => {
     const g = notchGeometry(n, notchOwnerPoints(n, piece.contourPoints, piece.paths), scaleFactor)
     if (!g) return []
+    if (g.type === 'V' && opts.skipV) return []
     if (g.type === 'V' && g.a && g.b) return [{ points: [g.a, g.b, g.tip], closed: true }]
     if (g.type === 'T' && g.a && g.b) {
       return [

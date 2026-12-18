@@ -5,7 +5,7 @@ import { toast } from '../../../../ui/toastStore'
 import { useActionStatus } from '../../../../ui/useActionStatus'
 import { useVectorizrApi } from '../../VectorizrStoreProvider'
 import { useVzT } from '../../i18n'
-import { exportAllInOne, exportIndividual, type ExportFormat } from '../../logic/exportPieces'
+import { DEFAULT_EXPORT_OPTIONS, exportAllInOne, exportIndividual, type ExportFormat } from '../../logic/exportPieces'
 import { pieceLabel } from '../../logic/pieces'
 import { piecesNow } from '../../store'
 import { Icon } from '../icons'
@@ -45,10 +45,11 @@ export function ExportDialog({ open, onClose, onDone }: Props) {
 
   async function run(format: ExportFormat, individual: boolean) {
     const { scaleFactor } = api.getState()
+    const opts = { ...DEFAULT_EXPORT_OPTIONS, withNotches }
     try {
       const ok = await action.run(`${individual ? 'ind' : 'all'}:${format}`, async () => {
-        if (individual) await exportIndividual(format, selected, scaleFactor, withNotches)
-        else await exportAllInOne(format, pieces, scaleFactor, withNotches)
+        if (individual) await exportIndividual(format, selected, scaleFactor, opts)
+        else await exportAllInOne(format, pieces, scaleFactor, opts)
         return true
       })
       if (!ok) return

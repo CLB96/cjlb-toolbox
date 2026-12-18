@@ -3,6 +3,8 @@
 import type { ContourPoint } from '../types'
 import { flattenContour } from './contourPath'
 import { downloadBlob } from './download'
+import type { DxfDocument, DxfVersion } from './dxfDocument'
+import { writeDxf } from './dxfWriter'
 import type { Polyline } from './notchExport'
 
 export const NOTCH_LAYER = 'NOTCHES'
@@ -75,13 +77,6 @@ export function pointsToDxf(
   return lines.join('\n')
 }
 
-export function downloadDxf(
-  active: ContourPoint[],
-  scaleFactor: number,
-  extraPaths: ContourPoint[][] = [],
-  filename = 'vectorizr.dxf',
-  marks: Polyline[] = [],
-): void {
-  const content = pointsToDxf(active, scaleFactor, extraPaths, marks)
-  downloadBlob(new Blob([content], { type: 'application/dxf' }), filename)
+export function downloadDxfDocument(doc: DxfDocument, version: DxfVersion, filename = 'vectorizr.dxf'): void {
+  downloadBlob(new Blob([writeDxf(doc, version)], { type: 'application/dxf' }), filename)
 }

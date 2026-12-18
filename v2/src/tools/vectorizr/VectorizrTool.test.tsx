@@ -907,7 +907,10 @@ describe('VectorizrTool', () => {
   describe('capa de notches al exportar', () => {
     const withNotch = () => ({
       id: 'a', name: 'Frente', quantity: 1, contourPoints: square, paths: [],
-      notches: [{ id: 'n1', x: 55, y: 10, type: 'V' as const, depth: 5, flipped: false }],
+      notches: [
+        { id: 'n1', x: 55, y: 10, type: 'V' as const, depth: 5, flipped: false },
+        { id: 'n2', x: 20, y: 10, type: 'I' as const, depth: 5, flipped: false },
+      ],
     })
     const lastBlob = async () => {
       const blob = vi.mocked(URL.createObjectURL).mock.calls.slice(-1)[0]![0] as Blob
@@ -943,6 +946,9 @@ describe('VectorizrTool', () => {
       fireEvent.click(screen.getByRole('checkbox', { name: /Agregar features/ }))
       fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '📐 DXF (AutoCAD / CNC)' }))
       await waitFor(async () => expect(await lastBlob()).toContain('NOTCHES'))
+      // el V ya no es un triángulo aparte: se corta en el contorno (3 vértices más) y el I va en NOTCHES (2)
+      const vertices = (text: string) => (text.match(/VERTEX/g) ?? []).length
+      expect(vertices(await lastBlob()) - vertices(plain)).toBe(5)
     })
   })
 
