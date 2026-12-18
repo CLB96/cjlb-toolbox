@@ -33,7 +33,7 @@ select,input[type=number]{background:var(--dense);color:var(--fg);border:1px sol
 input[type=number]{width:76px}
 .badge{font-size:11px;padding:2px 9px;border-radius:99px;border:1px dashed var(--a1);color:var(--a1);white-space:nowrap}
 .layers{display:flex;gap:6px;flex-wrap:wrap}
-.success{text-align:center;display:grid;gap:12px;justify-items:center}.check{width:64px;height:64px;border-radius:50%;background:linear-gradient(90deg,var(--a1),var(--a2));display:grid;place-items:center}.row-end{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.steps{display:flex;gap:6px;margin-bottom:10px}.layers span{font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--edge);background:var(--dense)}
+.success{text-align:center;display:grid;gap:12px;justify-items:center}.check{width:64px;height:64px;border-radius:50%;background:linear-gradient(90deg,var(--a1),var(--a2));display:grid;place-items:center}.row-end{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.steps{display:flex;gap:6px;margin-bottom:10px}.layers span{font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--edge);background:var(--dense)}
 .col{display:flex;flex-direction:column;gap:10px}
 .off .tolbox{display:none}
 .tolfield{display:flex;gap:8px;align-items:center}
@@ -72,11 +72,9 @@ input[type=number]{width:76px}
           <select id="ver">
             <option value="R12">R12 (AC1009)</option><option>2000</option><option>2004</option><option>2007</option><option>2010</option><option>2013</option><option>2018</option>
           </select>
-        </div>
-        <div class="row" id="grp">
           <label class="opt"><input type="checkbox" id="tol"> Generar tolerancia de corte</label>
-          <div class="tolfield tolbox"><label class="muted" for="mm">Tolerancia ±</label><input type="number" id="mm" value="2" min="0.1" max="20" step="0.1"> <span class="muted">mm</span></div>
         </div>
+        <div class="tolfield tolbox"><label class="muted" for="mm">Tolerancia ±</label><input type="number" id="mm" value="2" min="0.1" max="20" step="0.1"> <span class="muted">mm</span></div>
         <div class="row-end"><button id="back">Atrás</button><button class="primary" id="doExport">Exportar DXF</button></div>
       </div>
 
@@ -120,7 +118,7 @@ $('#svg').innerHTML='<g fill="none" stroke="var(--line)" stroke-width="1.5" stro
   '<path d="'+path(offset(nominal,-12))+'" stroke-dasharray="2 4"/></g>'
 const show=n=>{['s1','s2','s3'].forEach((id,i)=>$('#'+id).hidden=i+1!==n);$('#prevCol').style.display=n===2?'':'none';document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==n))}
 function paint(){
-  $('#grp').classList.toggle('off',!$('#tol').checked)
+  document.querySelector('.tolbox').style.display=$('#tol').checked?'flex':'none'
   $('#okFmt').textContent='DXF '+$('#ver').value.replace(/ \(.*/,'')
 }
 $('#tol').onchange=paint;$('#mm').oninput=paint;$('#ver').onchange=paint;paint()

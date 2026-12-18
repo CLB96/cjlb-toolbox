@@ -104,27 +104,27 @@ export function ExportDialog({ open, onClose, onDone }: Props) {
     return (
       <Dialog open={open} onClose={close} title={t('dxfOptionsTitle')}>
         <div className="vz-dialog-col">
-          <FloatField label={t('dxfVersion')} select>
-            <select value={version} onChange={(e) => setVersion(e.target.value as DxfVersion)}>
-              {DXF_VERSIONS.map((v) => (
-                <option key={v} value={v}>
-                  {versionLabel(v)}
-                </option>
-              ))}
-            </select>
-          </FloatField>
           <div className="vz-tol">
+            <FloatField label={t('dxfVersion')} select>
+              <select value={version} onChange={(e) => setVersion(e.target.value as DxfVersion)}>
+                {DXF_VERSIONS.map((v) => (
+                  <option key={v} value={v}>
+                    {versionLabel(v)}
+                  </option>
+                ))}
+              </select>
+            </FloatField>
             <label className="vz-opt">
               <input type="checkbox" checked={withTolerance} onChange={(e) => setWithTolerance(e.target.checked)} />
               {t('dxfTolerance')}
             </label>
-            {withTolerance && (
-              <FloatField label={t('dxfToleranceValue')} unit="mm">
-                <input type="number" min="0" step="0.1" value={toleranceText} onChange={(e) => setToleranceText(e.target.value)} />
-              </FloatField>
-            )}
           </div>
-          <div className="vz-dialog-row">
+          {withTolerance && (
+            <FloatField label={t('dxfToleranceValue')} unit="mm">
+              <input type="number" min="0" step="0.1" value={toleranceText} onChange={(e) => setToleranceText(e.target.value)} />
+            </FloatField>
+          )}
+          <div className="vz-dialog-row vz-dialog-row--center">
             <Button variant="ghost" onClick={() => setView(dxfFrom)}>
               <Icon name="back" inline />
               {t('back')}
