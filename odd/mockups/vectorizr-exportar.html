@@ -53,7 +53,7 @@ input[type=number]{width:76px}
   <p class="note">El primer diálogo queda como hoy. Solo el botón DXF abre una ventana con las opciones del DXF; SVG y PDF exportan directo. Haz clic en los botones para recorrer el flujo.</p>
   <div class="steps"><button data-s="1" class="on">1 · Diálogo de hoy</button><button data-s="2">2 · Opciones del DXF</button><button data-s="3">3 · Éxito</button></div>
 
-  <div class="cols">
+  <div>
     <div>
       <div class="dialog" id="s1">
         <h3>Exportar — 3 trazo(s)</h3>
@@ -67,7 +67,7 @@ input[type=number]{width:76px}
 
       <div class="dialog" id="s2" hidden>
         <h3>Opciones del DXF</h3>
-        <div class="row">
+        <div class="row" style="flex-wrap:nowrap">
           <label class="k" for="ver">Versión del DXF</label>
           <select id="ver">
             <option value="R12">R12 (AC1009)</option><option>2000</option><option>2004</option><option>2007</option><option>2010</option><option>2013</option><option>2018</option>
@@ -88,35 +88,11 @@ input[type=number]{width:76px}
       </div>
     </div>
 
-    <div class="col" id="prevCol">
-      <div class="preview">
-        <svg viewBox="0 0 300 160" id="svg" aria-label="Cómo queda el DXF con tolerancia"></svg>
-        <div class="legend"><span><i class="d"></i>TOL +</span><span><i></i>NOMINAL</span><span><i class="t"></i>TOL −</span></div>
-        <p class="muted small" style="margin-top:8px">Los offsets son paralelos al contorno, con el V incluido y sin la base recta. + (hacia afuera) cierra el V; − (hacia adentro) lo abre. Todo en negro al imprimir.</p>
-      </div>
-    </div>
   </div>
 </div>
 <script>
 const $=s=>document.querySelector(s)
-// offset de polígono con esquinas en punta (miter), solo para dibujar el ejemplo
-function offset(pts,d){
-  const n=pts.length
-  let a=0;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];a+=p[0]*q[1]-q[0]*p[1]}
-  const sg=a>0?1:-1
-  const nor=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);return[sg*dy/l,-sg*dx/l]}
-  return pts.map((c,i)=>{
-    const p=pts[(i-1+n)%n],q=pts[(i+1)%n],n1=nor(p,c),n2=nor(c,q),k=1+n1[0]*n2[0]+n1[1]*n2[1]
-    return[c[0]+(n1[0]+n2[0])/k*d,c[1]+(n1[1]+n2[1])/k*d]
-  })
-}
-const nominal=[[30,30],[120,30],[140,82],[160,30],[270,30],[270,140],[30,140]]
-const path=p=>'M'+p.map(x=>x.map(v=>v.toFixed(1)).join(' ')).join(' L')+' Z'
-$('#svg').innerHTML='<g fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="miter">'+
-  '<path d="'+path(offset(nominal,12))+'" stroke-dasharray="6 4"/>'+
-  '<path d="'+path(nominal)+'"/>'+
-  '<path d="'+path(offset(nominal,-12))+'" stroke-dasharray="2 4"/></g>'
-const show=n=>{['s1','s2','s3'].forEach((id,i)=>$('#'+id).hidden=i+1!==n);$('#prevCol').style.display=n===2?'':'none';document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==n))}
+const show=n=>{['s1','s2','s3'].forEach((id,i)=>$('#'+id).hidden=i+1!==n);document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==n))}
 function paint(){
   document.querySelector('.tolbox').style.display=$('#tol').checked?'flex':'none'
   $('#okFmt').textContent='DXF '+$('#ver').value.replace(/ \(.*/,'')
