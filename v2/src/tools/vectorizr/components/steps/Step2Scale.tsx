@@ -137,6 +137,7 @@ export function Step2Scale() {
   function handleImgClick(e: MouseEvent<HTMLImageElement>) {
     if (previewing) return
     const coords = getImageCoords(e)
+    if (perspOpen && persp.mode === 'rulers') return persp.addRulerPoint(coords)
     if (persp.checking) return persp.addCheckPoint(coords)
     setError(null)
     if (!p1) return setP1(coords)
@@ -271,7 +272,7 @@ export function Step2Scale() {
                   {p1 && p2 && line(p1, p2)}
                 </div>
               )}
-              {rotated && perspOpen && !persp.showAfter && (
+              {rotated && perspOpen && !persp.showAfter && persp.mode === 'rect' && (
                 <PerspectiveHandles
                   corners={persp.corners}
                   toPercent={toDisplayPercent}
@@ -280,7 +281,14 @@ export function Step2Scale() {
                   labels={[t('perspCornerTL'), t('perspCornerTR'), t('perspCornerBR'), t('perspCornerBL')]}
                 />
               )}
-              {rotated && perspOpen && persp.checkPts.length > 0 && !previewing && (
+              {rotated && perspOpen && persp.mode === 'rulers' && persp.rulerPts.length > 0 && (
+                <div className="vz-scale-overlay">
+                  {persp.rulerPts.map((c, i) => dot(c, `r${i}`))}
+                  {persp.rulerPts.length >= 2 && line(persp.rulerPts[0]!, persp.rulerPts[1]!)}
+                  {persp.rulerPts.length === 4 && line(persp.rulerPts[2]!, persp.rulerPts[3]!)}
+                </div>
+              )}
+              {rotated && perspOpen && persp.mode === 'rect' && persp.checkPts.length > 0 && !previewing && (
                 <div className="vz-scale-overlay">
                   {persp.checkPts.map((c, i) => dot(c, `c${i}`))}
                   {persp.checkPts.length >= 2 && line(persp.checkPts[0]!, persp.checkPts[1]!)}

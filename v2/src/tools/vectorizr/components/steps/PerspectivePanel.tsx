@@ -3,7 +3,9 @@ import { Button } from '../../../../ui/Button'
 import { Dialog } from '../../../../ui/Dialog'
 import { useVzT } from '../../i18n'
 import { STABLE_LIMIT } from '../../logic/perspective'
-import type { usePerspective } from './usePerspective'
+import { RulersPanelBody } from './RulersPanelBody'
+import { Segmented } from './Segmented'
+import type { PerspMode, usePerspective } from './usePerspective'
 
 type Persp = ReturnType<typeof usePerspective>
 
@@ -52,6 +54,19 @@ export function PerspectivePanel({ persp, open, onClose }: Props) {
             ✕
           </button>
         </h3>
+        <Segmented<PerspMode>
+          label={t('perspTitle')}
+          value={persp.mode}
+          onChange={persp.setMode}
+          options={[
+            { value: 'rect', label: t('perspModeRect') },
+            { value: 'rulers', label: t('perspModeRulers') },
+          ]}
+        />
+        {persp.mode === 'rulers' ? (
+          <RulersPanelBody persp={persp} />
+        ) : (
+          <>
         <p className="vz-muted vz-small">{t('perspHelp')}</p>
         {est && (
           <>
@@ -79,14 +94,16 @@ export function PerspectivePanel({ persp, open, onClose }: Props) {
             {persp.checking ? t('perspCheckStop') : t('perspCheckStart')}
           </Button>
         </div>
+          </>
+        )}
         {persp.failed && (
           <p className="vz-error" role="alert">
             {t('perspError')}
           </p>
         )}
         <div className="vz-persp__row">
-          <Button onClick={apply} disabled={persp.busy || !est}>
-            {persp.busy ? t('perspWorking') : t('perspApply')}
+          <Button onClick={apply} disabled={persp.busy || (persp.mode === 'rulers' ? !persp.rulerPlan : !est)}>
+            {persp.busy ? t('perspWorking') : persp.mode === 'rulers' ? t('rulersApply') : t('perspApply')}
           </Button>
           <Button variant="ghost" onClick={() => void persp.remove()} disabled={persp.busy || !persp.canRemove}>
             {t('perspRemove')}

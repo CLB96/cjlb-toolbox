@@ -23,7 +23,12 @@ vi.mock('./logic/imageNormalize', () => ({
 }))
 const rectifyPhoto = vi.fn()
 const rectifyPreview = vi.fn()
-vi.mock('./logic/perspectiveImage', () => ({ rectifyPhoto: (...a: unknown[]) => rectifyPhoto(...a), rectifyPreview: (...a: unknown[]) => rectifyPreview(...a) }))
+const rectifyWithPlan = vi.fn()
+vi.mock('./logic/perspectiveImage', () => ({
+  rectifyPhoto: (...a: unknown[]) => rectifyPhoto(...a),
+  rectifyPreview: (...a: unknown[]) => rectifyPreview(...a),
+  rectifyWithPlan: (...a: unknown[]) => rectifyWithPlan(...a),
+}))
 vi.mock('./logic/exportPdf', () => ({ downloadPdf: vi.fn(async () => {}) }))
 vi.mock('react-konva', () => {
   const Box = ({ children }: { children?: ReactNode }) => createElement('div', null, children)
@@ -602,6 +607,75 @@ describe('VectorizrTool', () => {
       expect(within(panel()).getByText('Marca los extremos sobre la foto: 0 de 4')).toBeInTheDocument()
       fireEvent.click(within(panel()).getByRole('button', { name: 'Dejar de comprobar' }))
       expect(within(panel()).getByText(/deben medir lo mismo/)).toBeInTheDocument()
+    })
+  })
+
+  describe('corregir perspectiva con dos reglas', () => {
+    async function openRulers() {
+      await seedStep4({ step: 2, contourPoints: [] })
+      renderTool()
+      fireEvent.click(await screen.findByRole('button', { name: 'Corregir perspectiva' }))
+      const panel = screen.getByRole('complementary', { name: 'Corregir perspectiva' })
+      fireEvent.click(within(panel).getByRole('button', { name: 'Con dos reglas' }))
+      return panel
+    }
+    /** La foto es de 400×300 y se pinta a ese tamaño: el clic en (x, y) cae en el píxel (x, y). */
+    const clickPhoto = (x: number, y: number) => {
+      const img = screen.getByAltText('referencia')
+      img.getBoundingClientRect = () => ({ left: 0, top: 0, width: 400, height: 300, right: 400, bottom: 300, x: 0, y: 0, toJSON: () => ({}) })
+      fireEvent.click(img, { clientX: x, clientY: y })
+    }
+
+    beforeEach(() => {
+      rectifyWithPlan.mockReset()
+      rectifyWithPlan.mockResolvedValue({ blob: new NodeBlob(['recta']) as unknown as Blob, image: new Image(), width: 420, height: 320 })
+    })
+
+    it('el modo «Con dos reglas» pide el largo y los 4 extremos, y esconde las esquinas', async () => {
+      const panel = await openRulers()
+      expect(within(panel).getByLabelText('Largo de cada regla')).toHaveValue(15)
+      expect(within(panel).getByText('Marca los extremos de las reglas: 0 de 4')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /^Esquina / })).not.toBeInTheDocument()
+      expect(within(panel).getByRole('button', { name: 'Aplicar y calibrar' })).toBeDisabled()
+    })
+
+    it('con las dos reglas a distinta altura calcula la inclinación y deja aplicar', async () => {
+      const panel = await openRulers()
+      for (const [x, y] of [[50, 40], [140, 40], [200, 250], [280, 250]] as [number, number][]) clickPhoto(x, y)
+      expect(within(panel).getByText('Marca los extremos de las reglas: 4 de 4')).toBeInTheDocument()
+      expect(within(panel).getByText(/Inclinación estimada de la cámara: \d/)).toBeInTheDocument()
+      expect(within(panel).getByRole('button', { name: 'Aplicar y calibrar' })).toBeEnabled()
+    })
+
+    it('con las dos reglas a la misma altura avisa y no deja aplicar', async () => {
+      const panel = await openRulers()
+      for (const [x, y] of [[50, 100], [140, 100], [200, 104], [290, 104]] as [number, number][]) clickPhoto(x, y)
+      expect(within(panel).getByText(/casi a la misma altura/)).toBeInTheDocument()
+      expect(within(panel).getByRole('button', { name: 'Aplicar y calibrar' })).toBeDisabled()
+    })
+
+    it('Volver a marcar borra los puntos', async () => {
+      const panel = await openRulers()
+      clickPhoto(50, 40)
+      expect(within(panel).getByText('Marca los extremos de las reglas: 1 de 4')).toBeInTheDocument()
+      fireEvent.click(within(panel).getByRole('button', { name: 'Volver a marcar' }))
+      expect(within(panel).getByText('Marca los extremos de las reglas: 0 de 4')).toBeInTheDocument()
+    })
+
+    it('Aplicar y calibrar endereza la foto con el plan, deja la escala puesta y pasa al paso 3', async () => {
+      const panel = await openRulers()
+      for (const [x, y] of [[50, 40], [140, 40], [200, 250], [280, 250]] as [number, number][]) clickPhoto(x, y)
+      fireEvent.click(within(panel).getByRole('button', { name: 'Aplicar y calibrar' }))
+      await waitFor(() => expect(rectifyWithPlan).toHaveBeenCalledTimes(1))
+      expect(await screen.findByRole('button', { name: /Detección automática/ })).toBeInTheDocument()
+    })
+
+    it('un error al enderezar se avisa y se queda en el paso 2', async () => {
+      rectifyWithPlan.mockRejectedValue(new Error('x'))
+      const panel = await openRulers()
+      for (const [x, y] of [[50, 40], [140, 40], [200, 250], [280, 250]] as [number, number][]) clickPhoto(x, y)
+      fireEvent.click(within(panel).getByRole('button', { name: 'Aplicar y calibrar' }))
+      expect(await within(panel).findByRole('alert')).toHaveTextContent('No se pudo corregir la foto')
     })
   })
 
