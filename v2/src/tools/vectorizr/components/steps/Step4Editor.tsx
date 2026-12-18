@@ -3,7 +3,6 @@ import { Button } from '../../../../ui/Button'
 import { Dialog } from '../../../../ui/Dialog'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { useVzT } from '../../i18n'
-import type { ExportFormat } from '../../logic/exportPieces'
 import { insertPointOnContour } from '../../logic/insertPoint'
 import type { ContourPoint } from '../../types'
 import { Icon } from '../icons'
@@ -95,8 +94,8 @@ export function Step4Editor({ active }: { active: boolean }) {
     setSelectedId(null)
   }
 
-  function onExported(format: ExportFormat) {
-    setExportedFormat(format)
+  function onExported(label: string) {
+    setExportedFormat(label)
     api.getState().setExported(true)
     setShowSuccess(true)
   }

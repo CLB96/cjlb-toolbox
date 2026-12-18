@@ -159,6 +159,8 @@
 .vz-features { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .vz-features p { margin: 0; text-align: right; }
 .vz-opt--chip { width: fit-content; padding: 4px 10px; font-size: 0.85rem; }
+.vz-tol { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vz-tol .vz-field { width: 150px; }
 
 /* paso 4: piezas */
 .vz-piecebar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-radius: var(--radius-lg); }

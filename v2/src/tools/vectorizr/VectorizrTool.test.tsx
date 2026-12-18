@@ -282,8 +282,10 @@ describe('VectorizrTool', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Exportar' }))
       const dlg = screen.getByRole('dialog', { name: 'Exportar — 1 trazo(s)' })
       fireEvent.click(within(dlg).getByRole('button', { name: label }))
+      // el DXF abre antes su ventana de opciones
+      if (fmt === 'DXF') fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Exportar DXF' }))
       const ok = await screen.findByRole('dialog', { name: '¡Exportación exitosa!' })
-      expect(ok).toHaveTextContent(`Tu vectorización fue exportada como ${fmt} correctamente.`)
+      expect(ok).toHaveTextContent(`Tu vectorización fue exportada como ${fmt === 'DXF' ? 'DXF R12' : fmt} correctamente.`)
       fireEvent.click(within(ok).getByRole('button', { name: 'Continuar editando' }))
     }
     await exportAs('📐 DXF (AutoCAD / CNC)', 'DXF')
@@ -468,6 +470,7 @@ describe('VectorizrTool', () => {
     it('todo en un archivo baja un solo vectorizr.dxf', async () => {
       const dlg = await openExport()
       fireEvent.click(within(dlg).getByRole('button', { name: '📐 DXF (AutoCAD / CNC)' }))
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Exportar DXF' }))
       await screen.findByRole('dialog', { name: '¡Exportación exitosa!' })
       expect(downloads).toEqual(['vectorizr.dxf'])
     })
@@ -477,6 +480,7 @@ describe('VectorizrTool', () => {
       fireEvent.click(within(dlg).getByRole('button', { name: 'Descarga individual →' }))
       fireEvent.click(within(dlg).getByRole('checkbox', { name: 'Manga' }))
       fireEvent.click(within(dlg).getByRole('button', { name: 'DXF (2)' }))
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Exportar DXF' }))
       await screen.findByRole('dialog', { name: '¡Exportación exitosa!' })
       expect(downloads).toEqual(['Frente.dxf', 'Espalda.dxf'])
     })
@@ -904,6 +908,77 @@ describe('VectorizrTool', () => {
     })
   })
 
+  describe('opciones del DXF', () => {
+    const lastBlob = async () => {
+      const blob = vi.mocked(URL.createObjectURL).mock.calls.slice(-1)[0]![0] as Blob
+      return new Promise<string>((resolve) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result))
+        reader.readAsText(blob)
+      })
+    }
+    const openDxfOptions = async () => {
+      await seedStep4()
+      renderTool()
+      await inEditor()
+      fireEvent.click(screen.getByRole('button', { name: 'Exportar' }))
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '📐 DXF (AutoCAD / CNC)' }))
+      return screen.getByRole('dialog', { name: 'Opciones del DXF' })
+    }
+
+    it('pulsar DXF abre las opciones y todavía no exporta; Volver regresa al diálogo', async () => {
+      const dlg = await openDxfOptions()
+      expect(downloads).toEqual([])
+      fireEvent.click(within(dlg).getByRole('button', { name: 'Volver' }))
+      expect(screen.getByRole('dialog', { name: 'Exportar — 1 trazo(s)' })).toBeInTheDocument()
+    })
+
+    it('la versión elegida se escribe en el archivo, sale en el éxito y se recuerda', async () => {
+      const dlg = await openDxfOptions()
+      const select = within(dlg).getByLabelText('Versión del DXF') as HTMLSelectElement
+      expect([...select.options].map((o) => o.value)).toEqual(['R12', '2000', '2004', '2007', '2010', '2013', '2018'])
+      fireEvent.change(select, { target: { value: '2007' } })
+      fireEvent.click(within(dlg).getByRole('button', { name: 'Exportar DXF' }))
+      const ok = await screen.findByRole('dialog', { name: '¡Exportación exitosa!' })
+      expect(ok).toHaveTextContent('Tu vectorización fue exportada como DXF 2007 correctamente.')
+      expect(await lastBlob()).toContain('AC1021')
+      expect(localStorage.getItem('vz.dxfVersion')).toBe('2007')
+    })
+
+    it('con la tolerancia apagada no hay campo ni capas TOL; encendida pide el valor y genera las capas', async () => {
+      const dlg = await openDxfOptions()
+      expect(within(dlg).queryByLabelText('Tolerancia ±')).not.toBeInTheDocument()
+      fireEvent.click(within(dlg).getByRole('checkbox', { name: 'Generar tolerancia de corte' }))
+      const mm = within(dlg).getByLabelText('Tolerancia ±') as HTMLInputElement
+      expect(mm.value).toBe('2')
+      fireEvent.change(mm, { target: { value: '3' } })
+      fireEvent.click(within(dlg).getByRole('button', { name: 'Exportar DXF' }))
+      await screen.findByRole('dialog', { name: '¡Exportación exitosa!' })
+      const text = await lastBlob()
+      expect(text).toContain('NOMINAL')
+      expect(text).toContain('TOL +3')
+      expect(text).toContain('TOL -3')
+    })
+
+    it('un valor vacío o inválido de tolerancia usa 2 mm', async () => {
+      const dlg = await openDxfOptions()
+      fireEvent.click(within(dlg).getByRole('checkbox', { name: 'Generar tolerancia de corte' }))
+      fireEvent.change(within(dlg).getByLabelText('Tolerancia ±'), { target: { value: '' } })
+      fireEvent.click(within(dlg).getByRole('button', { name: 'Exportar DXF' }))
+      await screen.findByRole('dialog', { name: '¡Exportación exitosa!' })
+      expect(await lastBlob()).toContain('TOL +2')
+    })
+
+    it('sin tolerancia el DXF sale como siempre, sin capas TOL', async () => {
+      const dlg = await openDxfOptions()
+      fireEvent.click(within(dlg).getByRole('button', { name: 'Exportar DXF' }))
+      await screen.findByRole('dialog', { name: '¡Exportación exitosa!' })
+      const text = await lastBlob()
+      expect(text).toContain('AC1009')
+      expect(text).not.toContain('TOL')
+    })
+  })
+
   describe('capa de notches al exportar', () => {
     const withNotch = () => ({
       id: 'a', name: 'Frente', quantity: 1, contourPoints: square, paths: [],
@@ -937,6 +1012,7 @@ describe('VectorizrTool', () => {
       const box = screen.getByRole('checkbox', { name: /Agregar features/ })
       expect(box).not.toBeChecked()
       fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '📐 DXF (AutoCAD / CNC)' }))
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Exportar DXF' }))
       await screen.findByRole('dialog', { name: '¡Exportación exitosa!' }, { timeout: 3000 })
       const plain = await lastBlob()
       expect(plain).toContain('POLYLINE')
@@ -945,6 +1021,7 @@ describe('VectorizrTool', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Exportar' }))
       fireEvent.click(screen.getByRole('checkbox', { name: /Agregar features/ }))
       fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '📐 DXF (AutoCAD / CNC)' }))
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Exportar DXF' }))
       await waitFor(async () => expect(await lastBlob()).toContain('NOTCHES'))
       // el V ya no es un triángulo aparte: se corta en el contorno (3 vértices más) y el I va en NOTCHES (2)
       const vertices = (text: string) => (text.match(/VERTEX/g) ?? []).length

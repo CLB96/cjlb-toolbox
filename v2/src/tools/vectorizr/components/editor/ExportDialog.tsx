@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { Button } from '../../../../ui/Button'
 import { Dialog } from '../../../../ui/Dialog'
+import { FloatField } from '../../../../ui/FloatField'
 import { toast } from '../../../../ui/toastStore'
 import { useActionStatus } from '../../../../ui/useActionStatus'
 import { useVectorizrApi } from '../../VectorizrStoreProvider'
 import { useVzT } from '../../i18n'
-import { DEFAULT_EXPORT_OPTIONS, exportAllInOne, exportIndividual, type ExportFormat } from '../../logic/exportPieces'
+import { ACADVER, DXF_VERSIONS, type DxfVersion } from '../../logic/dxfDocument'
+import { loadDxfVersion, saveDxfVersion } from '../../logic/dxfPrefs'
+import { exportAllInOne, exportIndividual, type ExportFormat } from '../../logic/exportPieces'
+import { DEFAULT_TOLERANCE, clampTolerance } from '../../logic/offset'
 import { pieceLabel } from '../../logic/pieces'
 import { piecesNow } from '../../store'
 import { Icon } from '../icons'
@@ -13,21 +17,32 @@ import { Icon } from '../icons'
 interface Props {
   open: boolean
   onClose: () => void
-  /** Se llama tras exportar bien, con el formato. */
-  onDone: (format: ExportFormat) => void
+  /** Se llama tras exportar bien, con el nombre del formato (el DXF lleva su versión: «DXF R12»). */
+  onDone: (label: string) => void
 }
+
+type View = 'all' | 'individual' | 'dxf'
 
 const FORMATS: ExportFormat[] = ['DXF', 'SVG', 'PDF']
 /** La palomita se ve este rato antes de cerrar el diálogo. */
 const DONE_VISIBLE_MS = 600
 
-/** Diálogo de exportar: todo en un archivo (como siempre) o descarga individual por pieza. */
+const versionLabel = (v: DxfVersion): string => (v === 'R12' ? `R12 (${ACADVER.R12})` : v)
+
+/**
+ * Diálogo de exportar: todo en un archivo (como siempre) o descarga individual por pieza. El DXF abre antes
+ * una ventana con su versión y la tolerancia de corte; SVG y PDF exportan directo.
+ */
 export function ExportDialog({ open, onClose, onDone }: Props) {
   const { t } = useVzT()
   const api = useVectorizrApi()
-  const [view, setView] = useState<'all' | 'individual'>('all')
+  const [view, setView] = useState<View>('all')
+  const [dxfFrom, setDxfFrom] = useState<'all' | 'individual'>('all')
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set())
   const [withNotches, setWithNotches] = useState(false)
+  const [version, setVersion] = useState<DxfVersion>(loadDxfVersion)
+  const [withTolerance, setWithTolerance] = useState(false)
+  const [toleranceText, setToleranceText] = useState(String(DEFAULT_TOLERANCE))
   const action = useActionStatus()
 
   const pieces = open ? piecesNow(api.getState()) : []
@@ -40,12 +55,14 @@ export function ExportDialog({ open, onClose, onDone }: Props) {
     setView('all')
     setUnchecked(new Set())
     setWithNotches(false)
+    setWithTolerance(false)
+    setToleranceText(String(DEFAULT_TOLERANCE))
     onClose()
   }
 
   async function run(format: ExportFormat, individual: boolean) {
     const { scaleFactor } = api.getState()
-    const opts = { ...DEFAULT_EXPORT_OPTIONS, withNotches }
+    const opts = { withNotches, dxfVersion: version, tolerance: withTolerance ? clampTolerance(toleranceText) : null }
     try {
       const ok = await action.run(`${individual ? 'ind' : 'all'}:${format}`, async () => {
         if (individual) await exportIndividual(format, selected, scaleFactor, opts)
@@ -57,9 +74,17 @@ export function ExportDialog({ open, onClose, onDone }: Props) {
       toast('error', t('errExport'))
       return
     }
+    if (format === 'DXF') saveDxfVersion(version)
     await new Promise((resolve) => setTimeout(resolve, DONE_VISIBLE_MS))
     close()
-    onDone(format)
+    onDone(format === 'DXF' ? `DXF ${version}` : format)
+  }
+
+  /** SVG y PDF exportan directo; el DXF pasa antes por sus opciones. */
+  function choose(format: ExportFormat, individual: boolean) {
+    if (format !== 'DXF') return void run(format, individual)
+    setDxfFrom(individual ? 'individual' : 'all')
+    setView('dxf')
   }
 
   const toggle = (id: string) => setUnchecked((u) => new Set(u.has(id) ? [...u].filter((x) => x !== id) : [...u, id]))
@@ -75,19 +100,55 @@ export function ExportDialog({ open, onClose, onDone }: Props) {
     </div>
   )
 
+  if (view === 'dxf') {
+    return (
+      <Dialog open={open} onClose={close} title={t('dxfOptionsTitle')}>
+        <div className="vz-dialog-col">
+          <FloatField label={t('dxfVersion')} select>
+            <select value={version} onChange={(e) => setVersion(e.target.value as DxfVersion)}>
+              {DXF_VERSIONS.map((v) => (
+                <option key={v} value={v}>
+                  {versionLabel(v)}
+                </option>
+              ))}
+            </select>
+          </FloatField>
+          <div className="vz-tol">
+            <label className="vz-opt">
+              <input type="checkbox" checked={withTolerance} onChange={(e) => setWithTolerance(e.target.checked)} />
+              {t('dxfTolerance')}
+            </label>
+            {withTolerance && (
+              <FloatField label={t('dxfToleranceValue')} unit="mm">
+                <input type="number" min="0" step="0.1" value={toleranceText} onChange={(e) => setToleranceText(e.target.value)} />
+              </FloatField>
+            )}
+          </div>
+          <div className="vz-dialog-row">
+            <Button variant="ghost" onClick={() => setView(dxfFrom)}>
+              <Icon name="back" inline />
+              {t('back')}
+            </Button>
+            <Button status={action.statusOf(`${dxfFrom === 'individual' ? 'ind' : 'all'}:DXF`)} onClick={() => void run('DXF', dxfFrom === 'individual')}>
+              {t('exportDxfNow')}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    )
+  }
+
   return (
     <Dialog open={open} onClose={close} title={t('exportTitle', totalPaths)}>
       {view === 'all' ? (
         <div className="vz-dialog-col">
           <p className="vz-muted vz-small">{t('exportDesc', totalPaths)}</p>
           {notchOption}
-          <Button status={action.statusOf('all:DXF')} onClick={() => void run('DXF', false)}>
-            {t('exportDxf')}
-          </Button>
-          <Button variant="ghost" status={action.statusOf('all:SVG')} onClick={() => void run('SVG', false)}>
+          <Button onClick={() => choose('DXF', false)}>{t('exportDxf')}</Button>
+          <Button variant="ghost" status={action.statusOf('all:SVG')} onClick={() => choose('SVG', false)}>
             {t('exportSvg')}
           </Button>
-          <Button variant="ghost" status={action.statusOf('all:PDF')} onClick={() => void run('PDF', false)}>
+          <Button variant="ghost" status={action.statusOf('all:PDF')} onClick={() => choose('PDF', false)}>
             {t('exportPdf')}
           </Button>
           {pieces.length > 1 && (
@@ -117,7 +178,7 @@ export function ExportDialog({ open, onClose, onDone }: Props) {
                 variant={i === 0 ? 'primary' : 'ghost'}
                 status={action.statusOf(`ind:${f}`)}
                 disabled={selected.length === 0}
-                onClick={() => void run(f, true)}
+                onClick={() => choose(f, true)}
               >
                 {t('formatCount', f, selected.length)}
               </Button>
