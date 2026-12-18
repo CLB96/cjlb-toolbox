@@ -9,6 +9,7 @@
 body.claro{--bg:linear-gradient(160deg,#f6ecff,#e4e2ff 55%,#d9ecff);--fg:#251a40;--muted:#6d6290;--glass:rgba(255,255,255,.55);--dense:rgba(255,255,255,.8);--solid:#fff;--edge:rgba(120,90,200,.22);--a1:#9b3fe0;--a2:#4a5fe8;--btn:#fff;--line:#251a40}
 body.lima{--bg:radial-gradient(ellipse at 70% 0%,#2b2f27 0%,#17181a 50%,#0e0f10 100%);--fg:#f1f4ea;--muted:#a9b09f;--solid:#222420;--a1:#b8f23c;--a2:#7ed957;--btn:#12140d}
 *{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
 body{font-family:Inter,system-ui,'Segoe UI',sans-serif;background:var(--bg) fixed;color:var(--fg);min-height:100vh;padding:20px}
 .wrap{max-width:980px;margin:0 auto}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;font-size:13px;align-items:center;color:var(--muted)}
@@ -32,7 +33,7 @@ select,input[type=number]{background:var(--dense);color:var(--fg);border:1px sol
 input[type=number]{width:76px}
 .badge{font-size:11px;padding:2px 9px;border-radius:99px;border:1px dashed var(--a1);color:var(--a1);white-space:nowrap}
 .layers{display:flex;gap:6px;flex-wrap:wrap}
-.layers span{font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--edge);background:var(--dense)}
+.success{text-align:center;display:grid;gap:12px;justify-items:center}.check{width:64px;height:64px;border-radius:50%;background:linear-gradient(90deg,var(--a1),var(--a2));display:grid;place-items:center}.row-end{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.steps{display:flex;gap:6px;margin-bottom:10px}.layers span{font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--edge);background:var(--dense)}
 .col{display:flex;flex-direction:column;gap:10px}
 .off .tolbox{display:none}
 .tolfield{display:flex;gap:8px;align-items:center}
@@ -48,64 +49,91 @@ input[type=number]{width:76px}
   <div class="tools">Vista:
     <button data-t="" class="on">Nebulosa oscuro</button><button data-t="claro">Nebulosa claro</button><button data-t="lima">Grafito lima</button>
   </div>
-  <h2>Diálogo de exportar — dos controles nuevos, solo para el DXF</h2>
-  <p class="note">La casilla «Agregar features» queda donde está. Todo lo nuevo vive en un bloque «Opciones del DXF», así el SVG y el PDF no se confunden con él. Prueba la casilla de tolerancia y el selector de versión.</p>
+  <h2>Exportar: la versión y la tolerancia se eligen al pulsar DXF</h2>
+  <p class="note">El primer diálogo queda como hoy. Solo el botón DXF abre una ventana con las opciones del DXF; SVG y PDF exportan directo. Haz clic en los botones para recorrer el flujo.</p>
+  <div class="steps"><button data-s="1" class="on">1 · Diálogo de hoy</button><button data-s="2">2 · Opciones del DXF</button><button data-s="3">3 · Éxito</button></div>
 
   <div class="cols">
-    <div class="dialog" id="dlg">
-      <h3>Exportar — 3 trazo(s)</h3>
-      <p class="muted small">Se exportarán todos los trazos (3 en total).</p>
-      <label class="opt"><input type="checkbox" checked> Agregar features</label>
+    <div>
+      <div class="dialog" id="s1">
+        <h3>Exportar — 3 trazo(s)</h3>
+        <p class="muted small">Se exportarán todos los trazos (3 en total).</p>
+        <label class="opt"><input type="checkbox" checked> Agregar features</label>
+        <button class="primary" id="goDxf">📐 DXF (AutoCAD / CNC)</button>
+        <button>🖼 SVG</button>
+        <button>📄 PDF</button>
+        <button>Exportar individual</button>
+      </div>
 
-      <div class="group off" id="grp">
-        <b>Opciones del DXF</b>
+      <div class="dialog" id="s2" hidden>
+        <h3>Opciones del DXF</h3>
         <div class="row">
           <label class="k" for="ver">Versión del DXF</label>
           <select id="ver">
             <option value="R12">R12 (AC1009)</option><option>2000</option><option>2004</option><option>2007</option><option>2010</option><option>2013</option><option>2018</option>
           </select>
-          <span class="badge" id="verBadge">Se guardará como R12</span>
         </div>
-        <label class="opt"><input type="checkbox" id="tol"> Generar tolerancia de corte</label>
-        <div class="tolbox col">
-          <div class="tolfield"><label class="k muted" for="mm">Tolerancia ±</label><input type="number" id="mm" value="2" min="0.1" max="20" step="0.1"> <span class="muted">mm</span></div>
-          <div class="layers" id="layers"></div>
-          <p class="muted small">El notch V se corta en el contorno; los notches I y T no llevan offset. Los drills sí.</p>
+        <div class="group off" id="grp">
+          <label class="opt"><input type="checkbox" id="tol"> Generar tolerancia de corte</label>
+          <div class="tolbox col">
+            <div class="tolfield"><label class="muted" for="mm">Tolerancia ±</label><input type="number" id="mm" value="2" min="0.1" max="20" step="0.1"> <span class="muted">mm</span></div>
+            <div class="layers" id="layers"></div>
+            <p class="muted small">El notch V se corta en el contorno; los notches I y T no llevan offset. Los drills sí.</p>
+          </div>
         </div>
+        <div class="row-end"><button id="back">Atrás</button><button class="primary" id="doExport">Exportar DXF</button></div>
       </div>
 
-      <button class="primary">📐 DXF (AutoCAD / CNC)</button>
-      <button>🖼 SVG</button>
-      <button>📄 PDF</button>
-      <button>Exportar individual</button>
+      <div class="dialog" id="s3" hidden>
+        <h3>¡Exportación exitosa!</h3>
+        <div class="success">
+          <div class="check"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <p class="muted">Tu vectorización fue exportada como <strong style="color:var(--a1)" id="okFmt">DXF R12</strong> correctamente.</p>
+          <div class="row-end"><button class="primary">Continuar editando</button><button>Ir al inicio</button></div>
+        </div>
+      </div>
     </div>
 
-    <div class="col">
+    <div class="col" id="prevCol">
       <div class="preview">
-        <svg viewBox="0 0 320 170" aria-label="Cómo queda el DXF con tolerancia">
-          <g fill="none" stroke="var(--line)" stroke-width="1.6" stroke-linejoin="miter">
-            <path id="pOut" d="M20 30 H138 L160 76 L182 30 H300 V146 H20 Z" stroke-dasharray="6 4"/>
-            <path d="M32 42 H144 L160 92 L176 42 H288 V134 H32 Z"/>
-            <path id="pIn" d="M44 54 H150 L160 108 L170 54 H276 V122 H44 Z" stroke-dasharray="2 4"/>
-          </g>
-        </svg>
+        <svg viewBox="0 0 300 160" id="svg" aria-label="Cómo queda el DXF con tolerancia"></svg>
         <div class="legend"><span><i class="d"></i>TOL +</span><span><i></i>NOMINAL</span><span><i class="t"></i>TOL −</span></div>
-        <p class="muted small" style="margin-top:8px">Todo en negro al imprimir; las capas separan nominal y tolerancias. El V ya no lleva la base recta: el offset sigue la punta.</p>
+        <p class="muted small" style="margin-top:8px">Los offsets son paralelos al contorno, con el V incluido y sin la base recta. + (hacia afuera) cierra el V; − (hacia adentro) lo abre. Todo en negro al imprimir.</p>
       </div>
     </div>
   </div>
 </div>
 <script>
 const $=s=>document.querySelector(s)
-const grp=$('#grp'),mm=$('#mm'),layers=$('#layers')
-function paint(){
-  const n=Number(mm.value)>0?Math.min(20,Number(mm.value)):2
-  layers.innerHTML=['NOMINAL','NOTCHES','TOL +'+n,'TOL -'+n].map(x=>'<span>'+x+'</span>').join('')
-  $('#verBadge').textContent='Se guardará como '+$('#ver').value.replace(/ \(.*/,'')
-  grp.classList.toggle('off',!$('#tol').checked)
+// offset de polígono con esquinas en punta (miter), solo para dibujar el ejemplo
+function offset(pts,d){
+  const n=pts.length
+  let a=0;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];a+=p[0]*q[1]-q[0]*p[1]}
+  const sg=a>0?1:-1
+  const nor=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy);return[sg*dy/l,-sg*dx/l]}
+  return pts.map((c,i)=>{
+    const p=pts[(i-1+n)%n],q=pts[(i+1)%n],n1=nor(p,c),n2=nor(c,q),k=1+n1[0]*n2[0]+n1[1]*n2[1]
+    return[c[0]+(n1[0]+n2[0])/k*d,c[1]+(n1[1]+n2[1])/k*d]
+  })
 }
-$('#tol').onchange=paint;mm.oninput=paint;$('#ver').onchange=paint;paint()
+const nominal=[[30,30],[120,30],[140,82],[160,30],[270,30],[270,140],[30,140]]
+const path=p=>'M'+p.map(x=>x.map(v=>v.toFixed(1)).join(' ')).join(' L')+' Z'
+$('#svg').innerHTML='<g fill="none" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="miter">'+
+  '<path d="'+path(offset(nominal,12))+'" stroke-dasharray="6 4"/>'+
+  '<path d="'+path(nominal)+'"/>'+
+  '<path d="'+path(offset(nominal,-12))+'" stroke-dasharray="2 4"/></g>'
+const show=n=>{['s1','s2','s3'].forEach((id,i)=>$('#'+id).hidden=i+1!==n);$('#prevCol').style.display=n===2?'':'none';document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s==n))}
+function paint(){
+  const n=Number($('#mm').value)>0?Math.min(20,Number($('#mm').value)):2
+  $('#layers').innerHTML=['NOMINAL','NOTCHES','TOL +'+n,'TOL -'+n].map(x=>'<span>'+x+'</span>').join('')
+  $('#grp').classList.toggle('off',!$('#tol').checked)
+  $('#okFmt').textContent='DXF '+$('#ver').value.replace(/ \(.*/,'')
+}
+$('#tol').onchange=paint;$('#mm').oninput=paint;$('#ver').onchange=paint;paint()
+$('#goDxf').onclick=()=>show(2);$('#back').onclick=()=>show(1);$('#doExport').onclick=()=>show(3)
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>show(+b.dataset.s))
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b))})
+show(1)
 </script>
 </body>
 </html>
