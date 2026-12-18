@@ -20,7 +20,7 @@ h2{font-size:15px;margin:6px 0 4px}
 .note{font-size:13px;color:var(--muted);margin-bottom:12px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
 @media (max-width:820px){.cols{grid-template-columns:1fr}}
-.dialog{background:var(--solid);border:1px solid var(--edge);border-radius:20px 12px 12px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 40px #0005}
+.dialog{max-width:600px;background:var(--solid);border:1px solid var(--edge);border-radius:20px 12px 12px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 40px #0005}
 .dialog h3{font-size:16px}
 .muted{color:var(--muted)}.small{font-size:12.5px}
 .opt{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--dense);width:fit-content;font-size:13.5px}
@@ -67,14 +67,14 @@ input[type=number]{width:76px}
 
       <div class="dialog" id="s2" hidden>
         <h3>Opciones del DXF</h3>
-        <div class="row" style="flex-wrap:nowrap">
+        <div class="row" style="flex-wrap:nowrap;justify-content:center">
           <label class="k" for="ver">Versión del DXF</label>
           <select id="ver">
             <option value="R12">R12 (AC1009)</option><option>2000</option><option>2004</option><option>2007</option><option>2010</option><option>2013</option><option>2018</option>
           </select>
           <label class="opt"><input type="checkbox" id="tol"> Generar tolerancia de corte</label>
+          <div class="tolfield tolbox"><label class="muted" for="mm">Tolerancia ±</label><input type="number" id="mm" value="2" min="0.1" max="20" step="0.1"> <span class="muted">mm</span></div>
         </div>
-        <div class="tolfield tolbox"><label class="muted" for="mm">Tolerancia ±</label><input type="number" id="mm" value="2" min="0.1" max="20" step="0.1"> <span class="muted">mm</span></div>
         <div class="row-end"><button id="back">Atrás</button><button class="primary" id="doExport">Exportar DXF</button></div>
       </div>
 
