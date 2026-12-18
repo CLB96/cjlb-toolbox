@@ -3,6 +3,7 @@ import { Circle, Group, Line } from 'react-konva'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { nearestOnContour, notchAngleToward, notchGeometry, notchOwnerPoints } from '../../logic/notches'
 import { activeNotches } from '../../store'
+import { ROTATE_CURSOR, grabCursor, holdCursor, holdCursorFor, releaseCursor, setCursor } from './cursors'
 
 interface Props {
   selectedNotchId: string | null
@@ -15,15 +16,14 @@ const SELECTED = '#d16bff'
 const GRAB_PX = 12
 const HIT_STROKE_PX = 14
 
-const setCursor = (e: KonvaEventObject<MouseEvent>, cursor: string) => {
-  const container = e.target.getStage()?.container()
-  if (container) container.style.cursor = cursor
-}
-
 /**
  * Notches como línea fantasma punteada (solo visual, no se exportan). Un clic sobre el dibujo o su base los
  * selecciona; arrastrando la base se deslizan por el contorno en vivo; Supr los borra (ver Step4Editor).
  */
+/** Cursor al pasar sobre la base de un notch: mano abierta, o el de giro si se tiene Ctrl/Cmd pulsado. */
+const hoverCursor = (e: KonvaEventObject<MouseEvent>) =>
+  e.evt.ctrlKey || e.evt.metaKey ? ROTATE_CURSOR : grabCursor(false)
+
 export function NotchLayer({ selectedNotchId, onSelect }: Props) {
   const api = useVectorizrApi()
   const notches = useVectorizr((s) => activeNotches(s))
@@ -56,7 +56,9 @@ export function NotchLayer({ selectedNotchId, onSelect }: Props) {
         /** Desliza el notch al punto más cercano del contorno mientras se arrastra; con Ctrl se queda fijo y solo gira. */
         const follow = (e: KonvaEventObject<DragEvent>) => {
           e.cancelBubble = true
-          if (e.evt?.ctrlKey || e.evt?.metaKey) {
+          const rotating = !!(e.evt?.ctrlKey || e.evt?.metaKey)
+          holdCursor(e, holdCursorFor(rotating))
+          if (rotating) {
             // el puntero se mide en el sistema del grupo (el del dibujo), no en el del círculo que se arrastra
             const p = e.target.getParent()?.getRelativePointerPosition()
             const angle = p ? notchAngleToward(n, owner(), p.x, p.y) : null
@@ -91,8 +93,11 @@ export function NotchLayer({ selectedNotchId, onSelect }: Props) {
               strokeWidth={selected ? 1.5 / zoom : 0}
               draggable
               onClick={select}
-              onMouseEnter={(e) => setCursor(e, 'grab')}
+              onMouseEnter={(e) => setCursor(e, hoverCursor(e))}
+              onMouseMove={(e) => setCursor(e, hoverCursor(e))}
               onMouseLeave={(e) => setCursor(e, '')}
+              onMouseDown={(e) => holdCursor(e, holdCursorFor(!!(e.evt.ctrlKey || e.evt.metaKey)))}
+              onMouseUp={(e) => releaseCursor(e, hoverCursor(e))}
               onDragStart={(e) => {
                 e.cancelBubble = true
                 onSelect(n.id)
@@ -100,6 +105,7 @@ export function NotchLayer({ selectedNotchId, onSelect }: Props) {
               onDragMove={follow}
               onDragEnd={(e) => {
                 follow(e)
+                releaseCursor(e, grabCursor(false))
                 // si el punto no cambió, react-konva no mueve el nodo: se devuelve a la base dibujada
                 const hit = nearestOnContour(owner(), e.target.x(), e.target.y())
                 e.target.position({ x: hit?.x ?? g.base.x, y: hit?.y ?? g.base.y })

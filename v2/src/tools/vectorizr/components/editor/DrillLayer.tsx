@@ -1,8 +1,8 @@
-import type { KonvaEventObject } from 'konva/lib/Node'
 import { Circle, Group } from 'react-konva'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { drillRadiusPx } from '../../logic/drills'
 import { activeDrills } from '../../store'
+import { holdCursor, releaseCursor, setCursor } from './cursors'
 
 interface Props {
   /** Abre el diálogo de dimensión del drill. */
@@ -14,11 +14,6 @@ interface Props {
 
 const COLOR = '#e0a400'
 const HIT_STROKE_PX = 12
-
-const setCursor = (e: KonvaEventObject<MouseEvent>, cursor: string) => {
-  const container = e.target.getStage()?.container()
-  if (container) container.style.cursor = cursor
-}
 
 /** Drills como círculos a escala real. Un clic abre su dimensión; arrastrarlos los mueve libremente. */
 export function DrillLayer({ onEdit, selectedId, onSelect }: Props) {
@@ -38,6 +33,7 @@ export function DrillLayer({ onEdit, selectedId, onSelect }: Props) {
             stroke={COLOR}
             strokeWidth={(d.id === selectedId ? 3.5 : 2) / zoom}
             fill={d.id === selectedId ? 'rgba(224,164,0,0.45)' : 'rgba(224,164,0,0.25)'}
+            shadowEnabled={d.id === selectedId}
             shadowColor={COLOR}
             shadowBlur={d.id === selectedId ? 10 / zoom : 0}
             hitStrokeWidth={HIT_STROKE_PX / zoom}
@@ -57,10 +53,13 @@ export function DrillLayer({ onEdit, selectedId, onSelect }: Props) {
             }}
             onDragEnd={(e) => {
               e.cancelBubble = true
+              releaseCursor(e, 'pointer')
               api.getState().updateDrill(d.id, { x: e.target.x(), y: e.target.y() })
             }}
             onMouseEnter={(e) => setCursor(e, 'pointer')}
             onMouseLeave={(e) => setCursor(e, '')}
+            onMouseDown={(e) => holdCursor(e)}
+            onMouseUp={(e) => releaseCursor(e, 'pointer')}
           />
           <Circle x={d.x} y={d.y} radius={2 / zoom} fill={COLOR} listening={false} />
         </Group>
