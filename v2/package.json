@@ -13,6 +13,7 @@
   "dependencies": {
     "chart.js": "4.4.4",
     "chartjs-plugin-annotation": "3.0.1",
+    "clipper-lib": "^6.4.2",
     "exceljs": "4.4.0",
     "firebase": "^11.10.0",
     "idb-keyval": "^6.3.0",
@@ -35,6 +36,7 @@
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/coverage-v8": "^2.1.9",
+    "dxf-parser": "^1.1.2",
     "fake-indexeddb": "^6.2.7",
     "firebase-tools": "^15.34.2",
     "jsdom": "^25.0.1",
