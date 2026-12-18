@@ -948,7 +948,10 @@ describe('VectorizrTool', () => {
     it('con la tolerancia apagada no hay campo ni capas TOL; encendida pide el valor y genera las capas', async () => {
       const dlg = await openDxfOptions()
       expect(within(dlg).queryByLabelText('Tolerancia ±')).not.toBeInTheDocument()
-      fireEvent.click(within(dlg).getByRole('checkbox', { name: 'Generar tolerancia de corte' }))
+      // el lugar de los mm está reservado aun apagado, para que la ventana no crezca al encender el interruptor
+      expect(dlg.querySelector('.vz-tolcard__slot')).toBeInTheDocument()
+      fireEvent.click(within(dlg).getByRole('switch', { name: 'Generar tolerancia de corte' }))
+      expect(dlg.querySelector('.vz-tolcard__slot')).toContainElement(within(dlg).getByLabelText('Tolerancia ±'))
       const mm = within(dlg).getByLabelText('Tolerancia ±') as HTMLInputElement
       expect(mm.value).toBe('2')
       fireEvent.change(mm, { target: { value: '3' } })
@@ -962,7 +965,7 @@ describe('VectorizrTool', () => {
 
     it('un valor vacío o inválido de tolerancia usa 2 mm', async () => {
       const dlg = await openDxfOptions()
-      fireEvent.click(within(dlg).getByRole('checkbox', { name: 'Generar tolerancia de corte' }))
+      fireEvent.click(within(dlg).getByRole('switch', { name: 'Generar tolerancia de corte' }))
       fireEvent.change(within(dlg).getByLabelText('Tolerancia ±'), { target: { value: '' } })
       fireEvent.click(within(dlg).getByRole('button', { name: 'Exportar DXF' }))
       await screen.findByRole('dialog', { name: '¡Exportación exitosa!' })

@@ -103,26 +103,32 @@ export function ExportDialog({ open, onClose, onDone }: Props) {
   if (view === 'dxf') {
     return (
       <Dialog open={open} onClose={close} title={t('dxfOptionsTitle')}>
-        <div className="vz-dialog-col vz-dxfopts">
-          <div className="vz-tol">
-            <FloatField label={t('dxfVersion')} select>
-              <select value={version} onChange={(e) => setVersion(e.target.value as DxfVersion)}>
-                {DXF_VERSIONS.map((v) => (
-                  <option key={v} value={v}>
-                    {versionLabel(v)}
-                  </option>
-                ))}
-              </select>
-            </FloatField>
-            <label className="vz-opt">
-              <input type="checkbox" checked={withTolerance} onChange={(e) => setWithTolerance(e.target.checked)} />
+        <div className="vz-dialog-col">
+          <FloatField label={t('dxfVersion')} select className="vz-dxf-version">
+            <select value={version} onChange={(e) => setVersion(e.target.value as DxfVersion)}>
+              {DXF_VERSIONS.map((v) => (
+                <option key={v} value={v}>
+                  {versionLabel(v)}
+                </option>
+              ))}
+            </select>
+          </FloatField>
+          {/* la tarjeta reserva el lugar de los mm: al encender el interruptor la ventana no cambia de alto */}
+          <div className="vz-tolcard">
+            <label className="vz-tolcard__switch">
+              <span className="vz-sw">
+                <input type="checkbox" role="switch" checked={withTolerance} onChange={(e) => setWithTolerance(e.target.checked)} />
+                <i aria-hidden="true" />
+              </span>
               {t('dxfTolerance')}
             </label>
-            {withTolerance && (
-              <FloatField label={t('dxfToleranceValue')} unit="mm">
-                <input type="number" min="0" step="0.1" value={toleranceText} onChange={(e) => setToleranceText(e.target.value)} />
-              </FloatField>
-            )}
+            <div className="vz-tolcard__slot">
+              {withTolerance && (
+                <FloatField label={t('dxfToleranceValue')} unit="mm">
+                  <input type="number" min="0" step="0.1" value={toleranceText} onChange={(e) => setToleranceText(e.target.value)} />
+                </FloatField>
+              )}
+            </div>
           </div>
           <div className="vz-dialog-row vz-dialog-row--center">
             <Button variant="ghost" onClick={() => setView(dxfFrom)}>

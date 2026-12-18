@@ -159,9 +159,22 @@
 .vz-features { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .vz-features p { margin: 0; text-align: right; }
 .vz-opt--chip { width: fit-content; padding: 4px 10px; font-size: 0.85rem; }
-.vz-tol { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: nowrap; }
-.vz-tol .ff { flex: 0 1 150px; min-width: 110px; }
-.dialog:has(.vz-dxfopts) { width: min(600px, 100%); }
+.vz-dxf-version { width: 230px; align-self: center; }
+.vz-tolcard {
+  display: flex; align-items: center; justify-content: center; gap: 16px; box-sizing: border-box; min-height: 76px;
+  padding: 12px 16px; border-radius: var(--radius-lg); border: 1px solid var(--edge); background: var(--glass-dense);
+}
+.vz-tolcard__switch { display: flex; align-items: center; gap: 10px; white-space: nowrap; cursor: pointer; }
+.vz-tolcard__slot { width: 150px; flex: none; min-height: 46px; }
+.vz-sw { position: relative; display: inline-block; width: 40px; height: 22px; flex: none; }
+.vz-sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.vz-sw i { position: absolute; inset: 0; border-radius: 99px; background: var(--glass); border: 1px solid var(--edge); transition: background 0.2s; }
+.vz-sw i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--fg); transition: left 0.2s; }
+.vz-sw input:checked + i { background: linear-gradient(90deg, var(--accent-1), var(--accent-2, var(--accent-1))); border-color: transparent; }
+.vz-sw input:checked + i::after { left: 20px; background: var(--btn-fg, #160c2e); }
+.vz-sw input:focus-visible + i { outline: 2px solid var(--accent-1); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .vz-sw i, .vz-sw i::after { transition: none; } }
+.vz-dialog-row--center { justify-content: center; }
 .vz-tol .vz-opt { flex: none; white-space: nowrap; }
 .vz-dialog-row--center { justify-content: center; }
 
