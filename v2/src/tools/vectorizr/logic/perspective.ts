@@ -152,6 +152,14 @@ export function planRectify(corners: ImagePoint[], ratio: number, srcW: number, 
   if (!(rw > 1) || !(rh > 1)) return null
   const h0 = solveHomography(corners, [{ x: 0, y: 0 }, { x: rw, y: 0 }, { x: rw, y: rh }, { x: 0, y: rh }])
   if (!h0) return null
+  return fitPlan(h0, rw, rh, srcW, srcH)
+}
+
+/**
+ * Plan completo a partir de una homografía `h0` (foto → resultado) con un rectángulo de referencia de rw×rh en el resultado:
+ * decide la región de salida (la foto entera enderezada) y la limita a MAX_SIDE y a unos 16 millones de píxeles.
+ */
+export function fitPlan(h0: Mat3, rw: number, rh: number, srcW: number, srcH: number): RectifyPlan {
   // Región de salida: la foto entera transformada, limitada a un entorno del rectángulo si se dispara
   let x0 = -2 * rw
   let y0 = -2 * rh

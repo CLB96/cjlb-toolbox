@@ -29,7 +29,21 @@ function canvasOf(plan: RectifyPlan, src: ImageData): HTMLCanvasElement {
   return canvas
 }
 
-/** La foto enderezada como imagen nueva (JPEG, fondo blanco donde no hay foto), lista para guardarse. */
+/** La foto enderezada con un plan ya calculado, como imagen nueva (JPEG, fondo blanco donde no hay foto). */
+export async function rectifyWithPlan(
+  img: HTMLImageElement,
+  width: number,
+  height: number,
+  plan: RectifyPlan,
+): Promise<{ blob: Blob; image: HTMLImageElement; width: number; height: number }> {
+  const canvas = canvasOf(plan, pixelsOf(img, width, height))
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo codificar la imagen'))), 'image/jpeg', JPEG_QUALITY)
+  })
+  return { blob, image: await loadImageFromBlob(blob), width: plan.width, height: plan.height }
+}
+
+/** La foto enderezada con las 4 esquinas de un rectángulo de proporción `ratio`. */
 export async function rectifyPhoto(
   img: HTMLImageElement,
   width: number,
@@ -39,11 +53,7 @@ export async function rectifyPhoto(
 ): Promise<{ blob: Blob; image: HTMLImageElement; width: number; height: number }> {
   const plan = planRectify(corners, ratio, width, height)
   if (!plan) throw new Error('Las esquinas no forman un rectángulo')
-  const canvas = canvasOf(plan, pixelsOf(img, width, height))
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo codificar la imagen'))), 'image/jpeg', JPEG_QUALITY)
-  })
-  return { blob, image: await loadImageFromBlob(blob), width: plan.width, height: plan.height }
+  return rectifyWithPlan(img, width, height, plan)
 }
 
 /** Vista previa liviana del resultado (parte de una copia reducida); con `grid` dibuja cuadros iguales sobre el rectángulo. */
