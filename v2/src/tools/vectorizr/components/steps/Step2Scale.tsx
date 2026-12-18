@@ -272,7 +272,7 @@ export function Step2Scale() {
                   {p1 && p2 && line(p1, p2)}
                 </div>
               )}
-              {rotated && perspOpen && !persp.showAfter && persp.mode === 'rect' && (
+              {rotated && perspOpen && !persp.showAfter && persp.mode !== 'rulers' && (
                 <PerspectiveHandles
                   corners={persp.corners}
                   toPercent={toDisplayPercent}
@@ -288,7 +288,7 @@ export function Step2Scale() {
                   {persp.rulerPts.length === 4 && line(persp.rulerPts[2]!, persp.rulerPts[3]!)}
                 </div>
               )}
-              {rotated && perspOpen && persp.mode === 'rect' && persp.checkPts.length > 0 && !previewing && (
+              {rotated && perspOpen && persp.mode !== 'rulers' && persp.checkPts.length > 0 && !previewing && (
                 <div className="vz-scale-overlay">
                   {persp.checkPts.map((c, i) => dot(c, `c${i}`))}
                   {persp.checkPts.length >= 2 && line(persp.checkPts[0]!, persp.checkPts[1]!)}

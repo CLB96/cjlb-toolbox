@@ -5,6 +5,7 @@ import { useVzT } from '../../i18n'
 import { STABLE_LIMIT } from '../../logic/perspective'
 import { RulersPanelBody } from './RulersPanelBody'
 import { Segmented } from './Segmented'
+import { SheetPanelBody } from './SheetPanelBody'
 import type { PerspMode, usePerspective } from './usePerspective'
 
 type Persp = ReturnType<typeof usePerspective>
@@ -61,14 +62,15 @@ export function PerspectivePanel({ persp, open, onClose }: Props) {
           options={[
             { value: 'rect', label: t('perspModeRect') },
             { value: 'rulers', label: t('perspModeRulers') },
+            { value: 'sheet', label: t('perspModeSheet') },
           ]}
         />
         {persp.mode === 'rulers' ? (
           <RulersPanelBody persp={persp} />
         ) : (
           <>
-        <p className="vz-muted vz-small">{t('perspHelp')}</p>
-        {est && (
+        {persp.mode === 'sheet' ? <SheetPanelBody persp={persp} /> : <p className="vz-muted vz-small">{t('perspHelp')}</p>}
+        {persp.mode === 'rect' && est && (
           <>
             <div className="vz-persp__ratio">
               <span>{t('perspRatio')}</span>
@@ -102,8 +104,8 @@ export function PerspectivePanel({ persp, open, onClose }: Props) {
           </p>
         )}
         <div className="vz-persp__row">
-          <Button onClick={apply} disabled={persp.busy || (persp.mode === 'rulers' ? !persp.rulerPlan : !est)}>
-            {persp.busy ? t('perspWorking') : persp.mode === 'rulers' ? t('rulersApply') : t('perspApply')}
+          <Button onClick={apply} disabled={persp.busy || (persp.mode === 'rulers' ? !persp.rulerPlan : persp.mode === 'sheet' ? !persp.sheet : !est)}>
+            {persp.busy ? t('perspWorking') : persp.mode === 'rulers' ? t('rulersApply') : persp.mode === 'sheet' ? t('sheetApply') : t('perspApply')}
           </Button>
           <Button variant="ghost" onClick={() => void persp.remove()} disabled={persp.busy || !persp.canRemove}>
             {t('perspRemove')}

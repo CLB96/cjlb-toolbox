@@ -679,6 +679,58 @@ describe('VectorizrTool', () => {
     })
   })
 
+  describe('corregir perspectiva con una hoja', () => {
+    async function openSheet() {
+      await seedStep4({ step: 2, contourPoints: [] })
+      renderTool()
+      fireEvent.click(await screen.findByRole('button', { name: 'Corregir perspectiva' }))
+      const panel = screen.getByRole('complementary', { name: 'Corregir perspectiva' })
+      fireEvent.click(within(panel).getByRole('button', { name: 'Con hoja' }))
+      return panel
+    }
+
+    beforeEach(() => {
+      rectifyWithPlan.mockReset()
+      rectifyWithPlan.mockResolvedValue({ blob: new NodeBlob(['recta']) as unknown as Blob, image: new Image(), width: 420, height: 320 })
+    })
+
+    it('«Con hoja» ofrece Carta por defecto, A4 y otra medida, y muestra las esquinas y la escala', async () => {
+      const panel = await openSheet()
+      expect(within(panel).getByLabelText('Tamaño de la hoja')).toHaveValue('letter')
+      expect(screen.getAllByRole('button', { name: /^Esquina / })).toHaveLength(4)
+      expect(within(panel).getByText(/Escala: 1 px = [\d.]+ mm/)).toBeInTheDocument()
+      expect(within(panel).getByRole('button', { name: 'Aplicar y calibrar' })).toBeEnabled()
+    })
+
+    it('«Otra medida» pide ancho y alto; una medida vacía no deja aplicar', async () => {
+      const panel = await openSheet()
+      fireEvent.change(within(panel).getByLabelText('Tamaño de la hoja'), { target: { value: 'other' } })
+      fireEvent.change(within(panel).getByLabelText('Ancho (mm)'), { target: { value: '' } })
+      expect(within(panel).getByRole('button', { name: 'Aplicar y calibrar' })).toBeDisabled()
+    })
+
+    it('Girar 90° cambia la orientación detectada', async () => {
+      const panel = await openSheet()
+      const before = within(panel).getByText(/Orientación detectada: (vertical|horizontal)/).textContent
+      fireEvent.click(within(panel).getByRole('button', { name: 'Girar 90°' }))
+      expect(within(panel).getByText(/Orientación detectada/).textContent).not.toBe(before)
+    })
+
+    it('Aplicar y calibrar endereza con la hoja, deja la escala puesta y pasa al paso 3', async () => {
+      const panel = await openSheet()
+      fireEvent.click(within(panel).getByRole('button', { name: 'Aplicar y calibrar' }))
+      await waitFor(() => expect(rectifyWithPlan).toHaveBeenCalledTimes(1))
+      expect(await screen.findByRole('button', { name: /Detección automática/ })).toBeInTheDocument()
+    })
+
+    it('un error al enderezar se avisa y se queda en el paso 2', async () => {
+      rectifyWithPlan.mockRejectedValue(new Error('x'))
+      const panel = await openSheet()
+      fireEvent.click(within(panel).getByRole('button', { name: 'Aplicar y calibrar' }))
+      expect(await within(panel).findByRole('alert')).toHaveTextContent('No se pudo corregir la foto')
+    })
+  })
+
   describe('baja resolución (paso 3)', () => {
     const drawImage = () => (fakeCtx as unknown as { drawImage: ReturnType<typeof vi.fn> }).drawImage
     async function openAuto() {
