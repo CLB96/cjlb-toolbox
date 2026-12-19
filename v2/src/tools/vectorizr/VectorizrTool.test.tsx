@@ -34,7 +34,7 @@ vi.mock('react-konva', () => {
   const Box = ({ children }: { children?: ReactNode }) => createElement('div', null, children)
   const Stage = forwardRef<HTMLDivElement, { children?: ReactNode }>(({ children }, ref) => createElement('div', { ref }, children))
   const Leaf = () => null
-  return { Stage, Layer: Box, Group: Box, Image: Leaf, Path: Leaf, Circle: Leaf, Line: Leaf, Text: Leaf }
+  return { Stage, Layer: Box, Group: Box, Label: Box, Image: Leaf, Path: Leaf, Circle: Leaf, Line: Leaf, Arrow: Leaf, Tag: Leaf, Text: Leaf }
 })
 
 const { downloadPdf } = await import('./logic/exportPdf')

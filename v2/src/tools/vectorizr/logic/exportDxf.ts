@@ -1,5 +1,7 @@
 // Exportación DXF (R12, AC1009). Igual que Digitalizacion/src/lib/export-dxf.ts salvo M3: los tramos
-// Bezier se exportan aplanados como en el canvas. La Y NO se invierte (M2 rechazada por el dueño).
+// Bezier se exportan aplanados como en el canvas. Esta función es la original y no invierte la Y (M2): la app ya no la usa
+// al exportar (la exportación real es buildDxfDocument, que sí refleja la Y para que el DXF salga como se ve en pantalla,
+// decisión del dueño del 2026-12-18); se conserva para las pruebas diferenciales contra el original.
 import type { ContourPoint } from '../types'
 import { flattenContour } from './contourPath'
 import { downloadBlob } from './download'

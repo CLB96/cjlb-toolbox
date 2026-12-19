@@ -63,6 +63,18 @@ function drillTolerance(pieces: PieceGeometry[], scaleFactor: number, tolerance:
   return out
 }
 
+/**
+ * El DXF tiene la Y hacia arriba y la foto hacia abajo: sin este reflejo el dibujo saldría en espejo vertical respecto
+ * a lo que se ve en pantalla. Se refleja sobre el centro de la caja de los contornos nominales, así el dibujo no se
+ * mueve de sitio (las coordenadas siguen siendo positivas y la caja de Y es la misma).
+ */
+function mirrorY(nominal: DxfPolyline[], rest: DxfPolyline[]): DxfPolyline[] {
+  const ys = nominal.flatMap((poly) => poly.points.map((p) => p.y))
+  if (ys.length === 0) return [...nominal, ...rest]
+  const axis = Math.min(...ys) + Math.max(...ys)
+  return [...nominal, ...rest].map((poly) => ({ ...poly, points: poly.points.map((p) => ({ x: p.x, y: axis - p.y })) }))
+}
+
 /** Documento DXF de las piezas; el contorno de la primera es el trazo activo (así sirve para todo-en-uno y para una pieza sola). */
 export function buildDxfDocument(pieces: PieceGeometry[], scaleFactor: number, opts: ExportOptions): DxfDocument {
   const { tolerance, withNotches } = opts
@@ -83,5 +95,5 @@ export function buildDxfDocument(pieces: PieceGeometry[], scaleFactor: number, o
     : []
   if (withNotches && layers && tolerance !== null) offsets.push(...drillTolerance(pieces, scaleFactor, tolerance, layers))
 
-  return { polylines: [...nominal, ...marks, ...offsets] }
+  return { polylines: mirrorY(nominal, [...marks, ...offsets]) }
 }

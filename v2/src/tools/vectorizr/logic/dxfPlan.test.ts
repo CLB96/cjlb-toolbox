@@ -20,13 +20,57 @@ const onLayer = (polys: DxfPolyline[], layer: string) => polys.filter((p) => p.l
 const layers = (polys: DxfPolyline[]) => [...new Set(polys.map((p) => p.layer))]
 const width = (poly: { points: ImagePoint[] }) => Math.max(...poly.points.map((p) => p.x)) - Math.min(...poly.points.map((p) => p.x))
 
+const ys = (poly: { points: ImagePoint[] }) => poly.points.map((p) => p.y)
+const triangle = (): ContourPoint[] => [pt(0, 0), pt(100, 0), pt(50, 80)]
+
+describe('orientación del DXF: sale como se ve en pantalla (Y hacia arriba)', () => {
+  it('la punta que en la foto está abajo queda abajo en el DXF', () => {
+    const doc = buildDxfDocument([piece({ contourPoints: triangle() })], 1, opts())
+    const [a, b, tip] = doc.polylines[0]!.points
+    expect(tip!.y).toBeLessThan(a!.y)
+    expect(a!.y).toBe(b!.y)
+  })
+
+  it('el dibujo no se mueve de sitio: la caja de Y es la misma de la foto', () => {
+    const doc = buildDxfDocument([piece({ contourPoints: triangle() })], 0.5, opts())
+    expect(Math.min(...ys(doc.polylines[0]!))).toBeCloseTo(0)
+    expect(Math.max(...ys(doc.polylines[0]!))).toBeCloseTo(40)
+  })
+
+  it('con varias piezas todas se reflejan sobre la misma línea y conservan su posición relativa', () => {
+    const a = piece({ contourPoints: [pt(0, 0), pt(10, 0), pt(10, 10), pt(0, 10)] })
+    const b = piece({ contourPoints: [pt(50, 80), pt(60, 80), pt(60, 100), pt(50, 100)] })
+    const doc = buildDxfDocument([a, b], 1, opts())
+    const tops = doc.polylines.map((p) => Math.max(...ys(p))).sort((x, y) => x - y)
+    // la pieza que en la foto estaba arriba (a) queda arriba en el DXF
+    expect(tops).toEqual([20, 100])
+  })
+
+  it('notches, drills y tolerancias se reflejan igual que el contorno', () => {
+    const p = piece({ contourPoints: rect(0, 0, 100), notches: [notch(50, 0, 'I')], drills: [drill(20, 10, 4)] })
+    const doc = buildDxfDocument([p], 1, opts({ withNotches: true, tolerance: 2 }))
+    const mark = onLayer(doc.polylines, 'NOTCHES').find((l) => l.points.length === 2)!
+    // la marca nace en el borde de arriba de la foto (y = 0) y entra al interior: en el DXF el borde de arriba es Y = 100
+    expect(Math.max(...ys(mark))).toBeCloseTo(100)
+    const circle = onLayer(doc.polylines, 'NOTCHES').find((l) => l.points.length > 20)!
+    const cy = ys(circle).reduce((s, v) => s + v, 0) / circle.points.length
+    expect(cy).toBeCloseTo(90, 0)
+    const nominal = onLayer(doc.polylines, 'NOMINAL')[0]!
+    const plus = onLayer(doc.polylines, 'TOL +2')[0]!
+    expect(Math.max(...ys(plus))).toBeGreaterThan(Math.max(...ys(nominal)))
+  })
+})
+
 describe('buildDxfDocument sin tolerancia', () => {
-  it('sin notches el DXF R12 es idéntico al de hoy, con las mismas capas y orden', () => {
+  it('sin notches el contorno trae las mismas capas y orden que el DXF original, con la Y reflejada', () => {
     const a = piece({ paths: [rect(10, 10, 20)] })
     const b = piece({ contourPoints: rect(200, 0, 50), paths: [rect(210, 10, 10)] })
     const { active, extra } = allInOneArgs([a, b] as never)
     const doc = buildDxfDocument([a, b], 1, opts())
-    expect(writeDxf(doc, 'R12')).toBe(pointsToDxf(active, 1, extra))
+    const legacy = pointsToDxf(active, 1, extra)
+    const layersOf = (dxf: string) => [...dxf.matchAll(/POLYLINE\n8\n(\w+)/g)].map((m) => m[1])
+    expect(layersOf(writeDxf(doc, 'R12'))).toEqual(layersOf(legacy))
+    expect(doc.polylines.map((p) => p.points.length)).toEqual([4, 4, 4, 4])
   })
 
   it('aplica la escala en mm por píxel', () => {

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · VectoriZr · Mover varios puntos a la vez (Ctrl + clic)</title>
+<style>
+:root{--bg:radial-gradient(ellipse at 70% 0%,#3b1a5e 0%,#160c2e 45%,#07061a 100%);--fg:#efe9ff;--muted:#b3a6d9;--glass:rgba(255,255,255,.07);--solid:#241545;--edge:rgba(255,255,255,.16);--a1:#d16bff;--a2:#6a7bff;--ok:#7be0a8;--warn:#ffc46b;--table:#2a2540;--piece:#4a4150;--axx:#ff8a8a;--axy:#7be0a8}
+body.claro{--bg:linear-gradient(160deg,#f6ecff,#e4e2ff 55%,#d9ecff);--fg:#251a40;--muted:#6d6290;--glass:rgba(255,255,255,.55);--solid:#fff;--edge:rgba(120,90,200,.22);--a1:#9b3fe0;--a2:#4a5fe8;--ok:#1f9d55;--warn:#c97415;--table:#e9e6f4;--piece:#8f8699;--axx:#d03a3a;--axy:#1f9d55}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,'Segoe UI',sans-serif;background:var(--bg) fixed;color:var(--fg);min-height:100vh;padding:20px}
+.wrap{max-width:1100px;margin:0 auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:13px;align-items:center;color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--edge);background:var(--glass);color:var(--fg);padding:7px 12px}
+button.on{background:linear-gradient(90deg,var(--a1),var(--a2));color:#160c2e;border-color:transparent;font-weight:600}
+.stage{display:grid;grid-template-columns:52px 1fr 300px;gap:14px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:1fr}}
+.tools{background:var(--glass);border:1px solid var(--edge);border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.ib{width:38px;height:38px;border-radius:10px;border:1px solid var(--edge);display:grid;place-items:center;font-size:16px;background:transparent;padding:0}
+.ib.is-on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#160c2e}
+.canvas{background:var(--solid);border:1px solid var(--edge);border-radius:20px 12px 12px;padding:10px;position:relative}
+svg{width:100%;height:auto;display:block;border-radius:10px}
+.status{margin-top:8px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.status b{color:var(--fg)}
+.panel{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--edge);border-radius:20px 12px 12px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.panel h3{font-size:15px}
+.muted{color:var(--muted);font-size:12px;line-height:1.55}
+kbd{border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:11px;background:var(--glass)}
+.rule{border:1px dashed var(--edge);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.note{font-size:13px;color:var(--muted);margin:14px 0 4px;max-width:900px;line-height:1.55}
+.note b{color:var(--fg)}
+.pt{fill:var(--solid);stroke:#6a7bff;stroke-width:2}
+.pt.sel{fill:var(--a1);stroke:#fff}
+.ghost{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.tag{font-size:12.5px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">Vista:
+    <button data-t="" class="on">Nebulosa oscuro</button><button data-t="claro">Nebulosa claro</button>
+    <span style="margin-left:12px">Paso:</span>
+    <button data-s="1" class="on">1 · Ctrl + clic</button><button data-s="2">2 · Arrastrar</button><button data-s="3">3 · Listo</button>
+  </div>
+  <div class="stage">
+    <div class="tools" aria-label="Herramientas">
+      <button class="ib" title="Seleccionar">⌖</button>
+      <button class="ib is-on" title="Editar punto (E)">✎</button>
+      <button class="ib" title="Tipo de segmento">∿</button>
+      <button class="ib" title="Agregar punto (A)">＋</button>
+      <button class="ib" title="Eliminar punto (D)">⌫</button>
+      <button class="ib" title="Medir (M)">⟷</button>
+    </div>
+    <div class="canvas">
+      <svg viewBox="0 0 640 330" id="svg"></svg>
+      <div class="status"><span id="st1"></span><span id="st2"></span></div>
+    </div>
+    <aside class="panel">
+      <h3>Mover varios puntos</h3>
+      <p class="muted">Con la herramienta <b>Editar punto</b>: mantén <kbd>Ctrl</kbd> y haz clic en cada punto que quieras sumar al grupo. Después arrastra cualquiera de ellos y todos se mueven juntos.</p>
+      <div class="rule">
+        <span class="muted"><b>Mientras arrastras</b></span>
+        <span class="muted">Se dibujan los <b>dos ejes</b> del movimiento desde donde estaba el punto: uno horizontal (<span style="color:var(--axx)">X</span>) y uno vertical (<span style="color:var(--axy)">Y</span>), cada uno con sus milímetros.</span>
+        <span class="muted">Además se ve la <b>distancia total</b> en mm y cuántos puntos llevas.</span>
+        <span class="muted">Con <kbd>Shift</kbd> el movimiento se bloquea al eje que más estés usando (solo horizontal o solo vertical).</span>
+      </div>
+      <div class="rule">
+        <span class="muted"><b>Siempre</b></span>
+        <span class="muted"><kbd>Ctrl</kbd> + clic en un punto del grupo lo quita.</span>
+        <span class="muted"><kbd>Esc</kbd> o clic en vacío: se suelta el grupo.</span>
+        <span class="muted"><kbd>Ctrl</kbd>+<kbd>Z</kbd>: deshace el movimiento completo de una vez.</span>
+      </div>
+      <p class="muted">Sin grupo, todo funciona como hoy: arrastrar un punto mueve solo ese punto (también con sus mm).</p>
+    </aside>
+  </div>
+  <p class="note"><b>Qué ves aquí:</b> el caso de la punta levantada. En el paso 1 se suman los puntos de la punta con Ctrl + clic (los números muestran el orden); en el 2 se arrastran juntos hacia atrás: la línea punteada es dónde estaban y los dos ejes dicen cuánto se movieron; en el 3 queda el contorno corregido. Ninguna medida calculada cambia: solo mueves los puntos que tú elijas.</p>
+  <p class="note"><b>Los milímetros</b> salen de la escala de tu foto (la de la hoja o las reglas), así que −6.0 mm son 6 mm reales de la pieza.</p>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg'
+const base=[[40,150],[130,142],[230,136],[330,130],[410,124],[470,108],[520,98],[545,126],[526,146],[548,170],[520,198],[536,228],[498,252],[380,246],[250,240],[120,250],[44,236]]
+const tip=[5,6,7,8,9,10,11,12]
+const shift=[-38,6]
+const PXMM=6.3
+let step=1
+const svg=document.getElementById('svg')
+const el=(n,a,p=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const poly=(pts,a)=>el('polygon',{points:pts.map(p=>p.join(',')).join(' '),...a})
+const txt=(x,y,s,a={})=>{const t=el('text',{x,y,class:'tag',...a});t.textContent=s;return t}
+function pill(x,y,w,s,color){el('rect',{x,y:y-15,width:w,height:22,rx:8,fill:'var(--solid)',stroke:'var(--edge)'});txt(x+8,y,s,{fill:color})}
+function render(){
+  svg.innerHTML=''
+  const defs=el('defs',{})
+  ;[['ahx','#ff8a8a'],['ahy','#7be0a8'],['ahw','#ffc46b']].forEach(([id,c])=>{const m=el('marker',{id,markerWidth:8,markerHeight:8,refX:6,refY:4,orient:'auto'},defs);el('path',{d:'M0,0 L8,4 L0,8 z',fill:c},m)})
+  el('rect',{width:640,height:330,fill:'var(--table)'})
+  const moved=base.map((p,i)=>tip.includes(i)?[p[0]+shift[0],p[1]+shift[1]]:p)
+  const cur=step===1?base:moved
+  poly(cur,{fill:'var(--piece)',stroke:'#d16bff','stroke-width':2})
+  if(step===2) poly(base,{class:'ghost'})
+  cur.forEach((p,i)=>{
+    const sel=tip.includes(i)&&step<3
+    el('circle',{cx:p[0],cy:p[1],r:sel?7:5.5,class:'pt'+(sel?' sel':'')})
+  })
+  if(step===1){
+    tip.forEach((i,k)=>{const p=base[i];if(k<6){el('circle',{cx:p[0]+13,cy:p[1]-12,r:8,fill:'#160c2e',stroke:'#fff','stroke-width':1});txt(p[0]+10,p[1]-8,String(k+1),{fill:'#fff','font-size':11})}})
+    // cursor con Ctrl
+    const p=base[9]
+    el('path',{d:'M0,0 L0,16 L4.5,12 L8,19 L10.5,18 L7,11 L13,11 Z',transform:`translate(${p[0]+10},${p[1]+8})`,fill:'#fff',stroke:'#160c2e'})
+    el('rect',{x:p[0]+26,y:p[1]+22,width:44,height:20,rx:7,fill:'#ffc46b'});txt(p[0]+33,p[1]+36,'Ctrl',{fill:'#160c2e','font-size':12})
+  }
+  if(step===2){
+    const g=base[8], c=moved[8]
+    // ejes del movimiento
+    el('line',{x1:g[0],y1:g[1],x2:c[0]+6,y2:g[1],stroke:'#ff8a8a','stroke-width':2.5,'marker-end':'url(#ahx)'})
+    el('line',{x1:c[0],y1:g[1],x2:c[0],y2:c[1]-(shift[1]>0?6:-6),stroke:'#7be0a8','stroke-width':2.5,'marker-end':'url(#ahy)'})
+    el('line',{x1:g[0],y1:g[1],x2:c[0]+5,y2:c[1]-3,stroke:'#ffc46b','stroke-width':1.5,'stroke-dasharray':'4 3','marker-end':'url(#ahw)'})
+    el('line',{x1:20,y1:g[1],x2:620,y2:g[1],stroke:'#ff8a8a','stroke-width':.8,'stroke-dasharray':'2 6',opacity:.6})
+    el('line',{x1:c[0],y1:20,x2:c[0],y2:310,stroke:'#7be0a8','stroke-width':.8,'stroke-dasharray':'2 6',opacity:.6})
+    pill(c[0]+22,g[1]-12,112,'X  −6.0 mm','#ff8a8a')
+    pill(c[0]-118,c[1]+22,112,'Y  +1.0 mm','#7be0a8')
+    pill(c[0]-70,g[1]-64,168,'8 puntos · 6.1 mm','#ffc46b')
+  }
+  const n=tip.length
+  document.getElementById('st1').innerHTML=step===1?'<b>Editar punto</b> · Ctrl + clic para sumar puntos · <b>6</b> de 8 elegidos':step===2?'<b>'+n+' puntos</b> en el grupo · arrastra cualquiera · <kbd>Shift</kbd> bloquea el eje':'Contorno corregido · Ctrl+Z lo deshace de una vez'
+  document.getElementById('st2').innerHTML=step===2?'ΔX <b>−6.0 mm</b> · ΔY <b>+1.0 mm</b> · total <b>6.1 mm</b>':step===3?'<span style="color:var(--ok)">Listo</span>':''
+}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{step=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));render()})
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.body.className=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b))})
+render()
+</script>
+</body>
+</html>

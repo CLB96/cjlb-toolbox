@@ -3,6 +3,7 @@ import { Button } from '../../../../ui/Button'
 import { Dialog } from '../../../../ui/Dialog'
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { useVzT } from '../../i18n'
+import { pruneGroup } from '../../logic/groupMove'
 import { insertPointOnContour } from '../../logic/insertPoint'
 import type { ContourPoint } from '../../types'
 import { Icon } from '../icons'
@@ -22,10 +23,13 @@ export function Step4Editor({ active }: { active: boolean }) {
   const zoom = useVectorizr((s) => s.zoom)
   const activePieceId = useVectorizr((s) => s.activePieceId)
   const imageRotation = useVectorizr((s) => s.imageRotation)
+  const activeToolId = useVectorizr((s) => s.activeToolId)
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedNotchId, setSelectedNotchId] = useState<string | null>(null)
   const [selectedDrillId, setSelectedDrillId] = useState<string | null>(null)
+  /** Puntos que se mueven juntos (Ctrl + clic). */
+  const [groupIds, setGroupIds] = useState<string[]>([])
   const [showExport, setShowExport] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [confirmStart, setConfirmStart] = useState(false)
@@ -33,6 +37,22 @@ export function Step4Editor({ active }: { active: boolean }) {
   const [centerTrigger, setCenterTrigger] = useState(0)
 
   useEditorShortcuts(active)
+
+  // Esc suelta el grupo
+  useEffect(() => {
+    if (!active || groupIds.length === 0) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || isTyping(e.target)) return
+      setGroupIds([])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [active, groupIds.length])
+  // Si un punto del grupo desaparece (borrar, deshacer) o cambia la herramienta o la pieza, el grupo se ajusta o se suelta
+  useEffect(() => setGroupIds((g) => (g.length === 0 ? g : pruneGroup(g, contourPoints))), [contourPoints])
+  useEffect(() => {
+    if (activeToolId !== 'select' && activeToolId !== 'edit-point') setGroupIds([])
+  }, [activeToolId])
 
   // Supr o Retroceso borran el notch o el drill seleccionado (no dentro de campos ni de diálogos)
   useEffect(() => {
@@ -54,6 +74,7 @@ export function Step4Editor({ active }: { active: boolean }) {
     setSelectedId(null)
     setSelectedNotchId(null)
     setSelectedDrillId(null)
+    setGroupIds([])
   }, [activePieceId])
   // Un notch y un drill no se seleccionan a la vez
   const selectNotch = (id: string | null) => {
@@ -158,6 +179,8 @@ export function Step4Editor({ active }: { active: boolean }) {
         <EditorCanvas
           selectedId={selectedId}
           onSelect={setSelectedId}
+          groupIds={groupIds}
+          onGroupChange={setGroupIds}
           selectedNotchId={selectedNotchId}
           onSelectNotch={selectNotch}
           selectedDrillId={selectedDrillId}

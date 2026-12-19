@@ -55,7 +55,7 @@ describe('DXF', () => {
     const layers = [...dxf.matchAll(/POLYLINE\n8\n(\w+)/g)].map((m) => m[1])
     expect(layers).toEqual(['1', '2', '0'])
   })
-  it('Y is not flipped (M2 rejected)', () => {
+  it('original pointsToDxf: Y is not flipped (the app export reflects it in dxfPlan since 2026-12-18)', () => {
     expect(pointsToDxf(SQUARE, 1)).toContain('20\n80.000000')
   })
   it('bezier segments are exported flattened', () => {

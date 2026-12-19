@@ -201,6 +201,7 @@
 .vz-overlay { position: absolute; font-size: 11px; padding: 3px 8px; border-radius: 999px; pointer-events: none; }
 .vz-overlay--keys { top: 10px; right: 10px; background: rgba(0, 0, 0, 0.45); color: rgba(255, 255, 255, 0.55); }
 .vz-overlay--measure { bottom: 10px; right: 10px; background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.4); color: #fbbf24; }
+.vz-overlay--group { bottom: 10px; left: 10px; background: rgba(209, 107, 255, 0.16); border: 1px solid rgba(209, 107, 255, 0.5); color: #e7b6ff; }
 .vz-status { display: flex; gap: 16px; padding: 7px 14px; font-size: 12px; color: var(--fg-muted); flex-wrap: wrap; border-radius: var(--radius-lg); }
 .vz-paths { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px 12px; border-radius: var(--radius-lg); }
 .vz-path-chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 8px; font-size: 12px; background: var(--glass-dense); border: 1px solid var(--edge); }

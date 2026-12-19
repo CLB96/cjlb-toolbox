@@ -5,7 +5,9 @@ import { Circle, Group, Image as KImage, Layer, Line, Path, Stage, Text } from '
 import { useVectorizr, useVectorizrApi } from '../../VectorizrStoreProvider'
 import { useVzT } from '../../i18n'
 import { buildPath } from '../../logic/contourPath'
+import { toggleInGroup } from '../../logic/groupMove'
 import { pxToMm } from '../../logic/scale'
+import { stageToImageCoords } from '../../logic/stageCoords'
 import type { ImagePoint } from '../../types'
 import { fitZoom } from '../fit'
 import { canvasCursor, grabCursor, holdCursor, preloadCursors, releaseCursor, setCursor } from './cursors'
@@ -15,7 +17,9 @@ import { HandleLayer } from './HandleLayer'
 import { HoverRing } from './HoverRing'
 import { NotchDepthDialog } from './NotchDepthDialog'
 import { NotchLayer } from './NotchLayer'
+import { MoveOverlay } from './MoveOverlay'
 import { NotchMenu } from './NotchMenu'
+import { useGroupDrag } from './useGroupDrag'
 import { useNotchMenu } from './useNotchMenu'
 
 interface Props {
@@ -25,6 +29,9 @@ interface Props {
   onSelectNotch: (id: string | null) => void
   selectedDrillId: string | null
   onSelectDrill: (id: string | null) => void
+  /** Puntos del grupo que se mueven juntos (se arma con Ctrl + clic). */
+  groupIds: string[]
+  onGroupChange: (ids: string[]) => void
   onPointMove: (id: string, x: number, y: number) => void
   onAddPoint: (x: number, y: number) => void
   onDeletePoint: (id: string) => void
@@ -39,25 +46,9 @@ const FIT_PADDING = 40
 /** Al pasar el ratón el punto crece un 15% */
 const HOVER_GROW = 1.15
 
-/** Deshace la rotación del Group alrededor del centro de la imagen (:46-60). */
-export function stageToImageCoords(sx: number, sy: number, imgW: number, imgH: number, rotDeg: number): ImagePoint {
-  const cx = imgW / 2
-  const cy = imgH / 2
-  const dx = sx - cx
-  const dy = sy - cy
-  switch (((rotDeg % 360) + 360) % 360) {
-    case 90:
-      return { x: cx + dy, y: cy - dx }
-    case 180:
-      return { x: cx - dx, y: cy - dy }
-    case 270:
-      return { x: cx - dy, y: cy + dx }
-    default:
-      return { x: sx, y: sy }
-  }
-}
+export { stageToImageCoords }
 
-export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNotch, selectedDrillId, onSelectDrill, onPointMove, onAddPoint, onDeletePoint, onToggleSegmentType, centerTrigger }: Props) {
+export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNotch, selectedDrillId, onSelectDrill, groupIds, onGroupChange, onPointMove, onAddPoint, onDeletePoint, onToggleSegmentType, centerTrigger }: Props) {
   const { t } = useVzT()
   const api = useVectorizrApi()
   const image = useVectorizr((s) => s.image)
@@ -78,6 +69,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
   const [panning, setPanning] = useState(false)
   const [hoverId, setHoverId] = useState<string | null>(null)
   const [dragId, setDragId] = useState<string | null>(null)
+  const drag = useGroupDrag(groupIds, onPointMove)
   const onAddPointRef = useRef(onAddPoint)
   onAddPointRef.current = onAddPoint
   const blockClickRef = useRef(false)
@@ -219,6 +211,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
     if (e.target !== e.target.getStage()) return
     if (activeToolId === 'select' || activeToolId === 'edit-point') {
       onSelect(null)
+      onGroupChange([])
       onSelectNotch(null)
       onSelectDrill(null)
     }
@@ -279,15 +272,16 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
               const bez = pt.type === 'bezier'
               // Al pasar el ratón: crece 15% y se pinta del color del aro; al sostenerlo desaparece (la cruz del cursor hace de punto)
               const hot = hoverId === pt.id && dragId === null
+              const inGroup = groupIds.length >= 2 && groupIds.includes(pt.id)
               const dragging = dragId === pt.id
               return (
                 <Circle
                   key={pt.id}
                   x={pt.x}
                   y={pt.y}
-                  radius={(sel ? 7 : 5) * (hot ? HOVER_GROW : 1) / zoom}
-                  fill={hot ? ringColor : bez ? (sel ? '#a855f7' : 'rgba(168,85,247,0.7)') : sel ? '#ea580c' : 'white'}
-                  stroke={hot ? '#ffffff' : sel ? (bez ? '#a855f7' : '#ea580c') : '#4a7eff'}
+                  radius={(sel || inGroup ? 7 : 5) * (hot ? HOVER_GROW : 1) / zoom}
+                  fill={hot ? ringColor : inGroup ? '#d16bff' : bez ? (sel ? '#a855f7' : 'rgba(168,85,247,0.7)') : sel ? '#ea580c' : 'white'}
+                  stroke={hot || inGroup ? '#ffffff' : sel ? (bez ? '#a855f7' : '#ea580c') : '#4a7eff'}
                   strokeWidth={2 / zoom}
                   opacity={dragging ? 0 : 1}
                   draggable={draggablePoints}
@@ -310,19 +304,30 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
                     e.cancelBubble = true
                     if (activeToolId === 'delete-point') return onDeletePoint(pt.id)
                     if (activeToolId === 'segment-type') return onToggleSegmentType(pt.id)
+                    // Ctrl (o Cmd) + clic suma o quita el punto del grupo; un clic normal lo deja como único seleccionado
+                    if (draggablePoints && (e.evt.ctrlKey || e.evt.metaKey)) {
+                      onGroupChange(toggleInGroup(groupIds.length > 0 ? groupIds : selectedId ? [selectedId] : [], pt.id))
+                      return
+                    }
+                    onGroupChange([])
                     onSelect(pt.id)
                   }}
-                  onDragStart={() => setDragId(pt.id)}
+                  onDragStart={() => {
+                    setDragId(pt.id)
+                    drag.begin(pt)
+                  }}
                   onDragMove={(e) => {
-                    // el contorno sigue al puntero en vivo; el paso del historial se guarda al soltar
-                    api.getState().setContourPoints(api.getState().contourPoints.map((p) => (p.id === pt.id ? { ...p, x: e.target.x(), y: e.target.y() } : p)))
+                    // el contorno (o el grupo entero) sigue al puntero en vivo; el paso del historial se guarda al soltar
+                    drag.move({ x: e.target.x(), y: e.target.y() }, !!e.evt?.shiftKey)
                   }}
                   onDragEnd={(e) => {
                     e.cancelBubble = true
                     setDragId(null)
                     setHoverId(pt.id)
                     releaseCursor(e, grabCursor(false))
-                    onPointMove(pt.id, e.target.x(), e.target.y())
+                    // el punto vuelve a donde dicen los datos (con Shift el ratón pudo soltarse fuera del eje bloqueado)
+                    const final = drag.end(pt)
+                    if (final) e.target.position(final)
                   }}
                 />
               )
@@ -330,6 +335,11 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
             {contourPoints.map((pt) =>
               hoverId === pt.id && dragId === null ? <HoverRing key={`ring-${pt.id}`} x={pt.x} y={pt.y} color={ringColor} zoom={zoom} /> : null,
             )}
+            {groupIds.length >= 2 && groupIds.length <= 20 && dragId === null &&
+              groupIds.map((id, i) => {
+                const p = contourPoints.find((q) => q.id === id)
+                return p ? <Text key={`gn-${id}`} x={p.x + 9 / zoom} y={p.y - 19 / zoom} text={String(i + 1)} fontSize={13 / zoom} fontStyle="bold" fill="#160c2e" stroke="#ffffff" strokeWidth={2.5 / zoom} fillAfterStrokeEnabled listening={false} /> : null
+              })}
             <HandleLayer />
             <NotchLayer selectedNotchId={selectedNotchId} onSelect={onSelectNotch} />
             <DrillLayer onEdit={setDrillFor} selectedId={selectedDrillId} onSelect={onSelectDrill} />
@@ -350,6 +360,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
               </>
             )}
           </Group>
+          {drag.info && <MoveOverlay info={drag.info} />}
         </Layer>
       </Stage>
       )}
@@ -364,6 +375,7 @@ export function EditorCanvas({ selectedId, onSelect, selectedNotchId, onSelectNo
           {measurePts.length === 2 && t('measureDist', distMm.toFixed(2))}
         </div>
       )}
+      {groupIds.length >= 2 && <div className="vz-overlay vz-overlay--group">{t('groupHint', groupIds.length)}</div>}
       <div className="vz-overlay vz-overlay--keys">{t('keysHint')}</div>
     </div>
   )
